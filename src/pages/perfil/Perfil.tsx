@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { nomeDoUsuario, useAuth } from '../../auth/contexto'
+import { useSair } from '../../auth/useSair'
+import { Avatar } from '../../components/site/Avatar'
 import { Icone } from '../../components/Icone'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
 import { ErroCarga, Esqueleto } from '../../components/site/Estados'
@@ -36,7 +38,9 @@ function textoPosicao(p: PosicaoTime | null): string {
 
 export default function Perfil() {
   useSeo('Meu perfil', 'Seu território, seu time e os dados da sua conta.')
-  const { usuario, perfil, recarregarPerfil, sair } = useAuth()
+  const { usuario, perfil, recarregarPerfil } = useAuth()
+  const sair = useSair()
+  const { hash } = useLocation()
   const { times, timePorId } = useCatalogo()
   const [dialogo, setDialogo] = useState<DialogoAberto>(null)
   const [trocas, setTrocas] = useState<{ time: Date | null; endereco: Date | null; agora: number } | null>(null)
@@ -55,6 +59,11 @@ export default function Perfil() {
       vigente = false
     }
   }, [versao])
+
+  // "Excluir conta" do menu do avatar: /perfil#excluir-conta rola até a seção.
+  useEffect(() => {
+    if (hash === '#excluir-conta') document.getElementById('excluir-conta')?.scrollIntoView({ block: 'center' })
+  }, [hash])
 
   const bairroId = perfil?.bairroId ?? null
   useEffect(() => {
@@ -100,9 +109,7 @@ export default function Perfil() {
     <div className="s-pagina">
       <div className="s-container">
         <header className="perfil-cabecalho">
-          <span className="s-avatar perfil-cabecalho__avatar" aria-hidden="true">
-            {nome.charAt(0).toUpperCase()}
-          </span>
+          <Avatar usuario={usuario} className="perfil-cabecalho__avatar" />
           <div>
             <p className="s-sobretitulo">Meu perfil</p>
             <h1 className="s-h1">{nome}</h1>
@@ -271,14 +278,14 @@ export default function Perfil() {
               </button>
             </section>
 
-            <section className="s-cartao perfil-perigo" aria-labelledby="perfil-perigo">
+            <section id="excluir-conta" className="s-cartao perfil-perigo" aria-labelledby="perfil-perigo">
               <h2 id="perfil-perigo" className="s-h3">
-                Zona de perigo
+                Excluir conta
               </h2>
-              <p className="s-texto-2">Excluir a conta apaga seus dados e tira você do mapa e do ranking. Não dá para desfazer.</p>
+              <p className="s-texto-2">Apaga sua conta, seu endereço, seu time e seu histórico de trocas, e tira você do mapa e dos rankings. Não dá para desfazer.</p>
               <button type="button" className="s-botao s-botao--perigo s-botao--pequeno" onClick={() => setDialogo('excluir')}>
                 <Icone nome="delete_forever" tamanho={18} />
-                Excluir conta
+                Excluir minha conta
               </button>
             </section>
           </div>

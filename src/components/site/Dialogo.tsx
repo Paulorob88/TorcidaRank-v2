@@ -18,7 +18,11 @@ export function Dialogo({ titulo, onFechar, children }: { titulo: string; onFech
       ref={ref}
       className="s-dialogo"
       aria-labelledby={id}
-      onClose={onFechar}
+      // No modo estrito (dev) o efeito roda duas vezes: o close() da limpeza dispara o evento
+      // "close" depois que o diálogo já foi reaberto. Só fecha de verdade se ele está fechado.
+      onClose={() => {
+        if (!ref.current?.open) onFechar()
+      }}
       onClick={(e) => {
         // Clique no fundo (fora do corpo) fecha.
         if (e.target === ref.current) ref.current?.close()

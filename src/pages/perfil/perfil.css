@@ -178,7 +178,13 @@
   display: grid;
   justify-items: start;
   gap: var(--s-3);
-  border-color: rgba(255, 77, 94, 0.35);
+  border: 1px solid rgba(255, 77, 94, 0.45);
+  background: linear-gradient(rgba(255, 77, 94, 0.05), rgba(255, 77, 94, 0.05)), var(--tr-card);
+  scroll-margin-top: calc(var(--s-topo) + 24px);
+}
+
+.perfil-cabecalho__avatar .s-avatar__foto {
+  border-radius: 50%;
 }
 
 .perfil-perigo h2 {

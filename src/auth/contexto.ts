@@ -35,3 +35,12 @@ export function nomeDoUsuario(usuario: Pick<User, 'user_metadata' | 'email'> | n
   }
   return usuario?.email?.split('@')[0] ?? ''
 }
+
+/** Foto do Google: avatar_url (Supabase) ou picture (OpenID). Só https. */
+export function fotoDoUsuario(usuario: Pick<User, 'user_metadata'> | null): string | null {
+  for (const chave of ['avatar_url', 'picture']) {
+    const url: unknown = usuario?.user_metadata?.[chave]
+    if (typeof url === 'string' && url.startsWith('https://')) return url
+  }
+  return null
+}

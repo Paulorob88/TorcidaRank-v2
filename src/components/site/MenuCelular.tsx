@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { nomeDoUsuario, useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
+import { useSair } from '../../auth/useSair'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { Icone } from '../Icone'
 import { Marca } from '../Marca'
+import { Avatar } from './Avatar'
 import { BotaoEntrar } from './BotaoEntrar'
 import { Monograma } from './Monograma'
 import { LINKS_PRINCIPAIS } from './navegacao'
@@ -16,7 +18,8 @@ const FOCAVEIS = 'a[href], button:not([disabled]), input, select, [tabindex]:not
  * navegar; o foco fica preso dentro dele enquanto aberto.
  */
 export function MenuCelular({ onFechar }: { onFechar: () => void }) {
-  const { status, usuario, perfil, etapa, sair } = useAuth()
+  const { status, usuario, perfil, etapa } = useAuth()
+  const sair = useSair()
   const { timePorId } = useCatalogo()
   const painel = useRef<HTMLDivElement>(null)
   const local = useLocation()
@@ -81,7 +84,8 @@ export function MenuCelular({ onFechar }: { onFechar: () => void }) {
         {status === 'autenticado' ? (
           <>
             <div className="s-time">
-              {meuTime ? <Monograma time={meuTime} tamanho={40} decorativo /> : <span className="s-avatar">{nomeDoUsuario(usuario).slice(0, 1)}</span>}
+              <Avatar usuario={usuario} className="s-avatar--40" />
+              {meuTime && <Monograma time={meuTime} tamanho={28} decorativo />}
               <div>
                 <strong>{nomeDoUsuario(usuario)}</strong>
                 {meuTime && <p className="s-legenda">Torcedor do {meuTime.nome}</p>}
@@ -111,6 +115,10 @@ export function MenuCelular({ onFechar }: { onFechar: () => void }) {
               <Icone nome="logout" tamanho={20} />
               Sair
             </button>
+            <Link className="s-menu__excluir" to="/perfil#excluir-conta" onClick={onFechar}>
+              <Icone nome="delete_forever" tamanho={20} />
+              Excluir conta
+            </Link>
           </>
         ) : (
           <BotaoEntrar className="s-botao s-botao--secundario s-botao--contorno-cyan" />

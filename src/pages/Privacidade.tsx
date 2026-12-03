@@ -26,8 +26,9 @@ export default function Privacidade() {
           <li>
             <strong>Dados da sua conta Google</strong> — o login é só com o Google (contas @gmail.com). Ao entrar, o
             Google nos envia seu <strong>nome</strong>, seu <strong>e-mail</strong> e o endereço da sua{' '}
-            <strong>foto de perfil</strong>. Usamos o nome e o e-mail para identificar sua conta. A foto fica guardada
-            pelo serviço de autenticação junto com a conta, mas o site não a exibe. Não recebemos sua senha do Google
+            <strong>foto de perfil</strong>. Usamos o nome, o e-mail e a foto só para identificar sua conta e exibi-los no seu
+            perfil e no menu da conta, visíveis apenas para você. A foto é carregada direto dos servidores do Google
+            (sem enviar a página de origem). Não recebemos sua senha do Google
             nem acesso a outros dados da sua conta.
           </li>
           <li>

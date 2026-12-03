@@ -140,6 +140,9 @@ export async function salvarDadosPessoais(userId: string, nome: string, sexo: Se
 export async function excluirConta(): Promise<void> {
   const { error } = await supabase.rpc('delete_own_account')
   if (error) throw error
-  // O usuário já não existe no servidor: limpa só a sessão local.
+}
+
+/** Depois da exclusão o usuário já não existe no servidor: limpa só a sessão local. */
+export async function encerrarSessaoLocal(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' })
 }
