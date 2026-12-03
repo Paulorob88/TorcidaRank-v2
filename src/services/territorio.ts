@@ -219,3 +219,37 @@ export async function centroBairro(bairroId: number): Promise<[number, number] |
   if (!data || data.centroid_lat === null || data.centroid_lon === null) return null
   return [data.centroid_lon, data.centroid_lat]
 }
+
+export interface MeuTerritorio {
+  territorio: Territorio
+  centro: [number, number] | null
+  /** Times por total em cada nível, para a posição do meu time. */
+  bairro: { timeId: number; total: number }[]
+  cidade: { timeId: number; total: number }[]
+  estado: { timeId: number; total: number }[]
+}
+
+/** "Meu território" do perfil (ux-site §5.7): cadeia do bairro e os times de cada nível. */
+export async function buscarMeuTerritorio(bairroId: number): Promise<MeuTerritorio> {
+  const t = await resolverTerritorio('bairro', bairroId)
+  const municipioId = t.municipio?.id ?? null
+  const [porBairro, porCidade, porEstado] = await Promise.all([
+    municipioId ? contar(['bairro_id', 'time_id'], { municipioIbgeId: municipioId }) : Promise.resolve([]),
+    municipioId ? contar(['time_id'], { municipioIbgeId: municipioId }) : Promise.resolve([]),
+    t.estado ? contar(['time_id'], { estadoDbId: t.estado.id }) : Promise.resolve([]),
+  ])
+  const centro =
+    t.bairro && t.bairro.lat !== null && t.bairro.lon !== null
+      ? ([t.bairro.lon, t.bairro.lat] as [number, number])
+      : t.municipio && t.municipio.lat !== null && t.municipio.lon !== null
+        ? ([t.municipio.lon, t.municipio.lat] as [number, number])
+        : null
+  const mapear = (l: { time_id: number; total: number }) => ({ timeId: l.time_id, total: l.total })
+  return {
+    territorio: t,
+    centro,
+    bairro: porBairro.filter((l) => l.bairro_id === bairroId).map(mapear),
+    cidade: porCidade.map(mapear),
+    estado: porEstado.map(mapear),
+  }
+}

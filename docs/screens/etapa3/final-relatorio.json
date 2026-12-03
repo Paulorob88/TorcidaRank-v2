@@ -1,0 +1,158 @@
+[
+  {
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "rota": "/mapa",
+    "tela": "1440",
+    "urlFinal": "/mapa?z=3.40&c=-54.0000%2C-15.0000",
+    "erros": []
+  },
+  {
+    "rota": "/ranking",
+    "tela": "1440",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "rota": "/ranking?nivel=bairro",
+    "tela": "1440",
+    "urlFinal": "/ranking?nivel=bairro",
+    "erros": []
+  },
+  {
+    "rota": "/ranking/panorama",
+    "tela": "1440",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  },
+  {
+    "rota": "/times",
+    "tela": "1440",
+    "urlFinal": "/times",
+    "erros": []
+  },
+  {
+    "rota": "/times/palmeiras",
+    "tela": "1440",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  },
+  {
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=palmeiras&b=atletico-mg",
+    "erros": []
+  },
+  {
+    "rota": "/entrar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "rota": "/cadastro",
+    "tela": "1440",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "rota": "/recuperar-senha",
+    "tela": "1440",
+    "urlFinal": "/recuperar-senha",
+    "erros": []
+  },
+  {
+    "rota": "/privacidade",
+    "tela": "1440",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "rota": "/rota-que-nao-existe",
+    "tela": "1440",
+    "urlFinal": "/rota-que-nao-existe",
+    "erros": []
+  },
+  {
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "rota": "/mapa",
+    "tela": "390",
+    "urlFinal": "/mapa?z=3.40&c=-54.0000%2C-15.0000",
+    "erros": []
+  },
+  {
+    "rota": "/ranking",
+    "tela": "390",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "rota": "/ranking?nivel=bairro",
+    "tela": "390",
+    "urlFinal": "/ranking?nivel=bairro",
+    "erros": []
+  },
+  {
+    "rota": "/ranking/panorama",
+    "tela": "390",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  },
+  {
+    "rota": "/times",
+    "tela": "390",
+    "urlFinal": "/times",
+    "erros": []
+  },
+  {
+    "rota": "/times/palmeiras",
+    "tela": "390",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  },
+  {
+    "rota": "/comparar",
+    "tela": "390",
+    "urlFinal": "/comparar?a=palmeiras&b=atletico-mg",
+    "erros": []
+  },
+  {
+    "rota": "/entrar",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "rota": "/cadastro",
+    "tela": "390",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "rota": "/recuperar-senha",
+    "tela": "390",
+    "urlFinal": "/recuperar-senha",
+    "erros": []
+  },
+  {
+    "rota": "/privacidade",
+    "tela": "390",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "rota": "/rota-que-nao-existe",
+    "tela": "390",
+    "urlFinal": "/rota-que-nao-existe",
+    "erros": []
+  }
+]

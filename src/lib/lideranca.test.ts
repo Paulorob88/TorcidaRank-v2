@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { areasLideradas, calcularLideranca, mostraPercentual, rotuloTorcedores } from './lideranca'
+import { areasLideradas, calcularLideranca, mostraPercentual, posicaoDoTime, rotuloTorcedores } from './lideranca'
 
 describe('calcularLideranca', () => {
   it('vazio sem torcedores', () => {
@@ -51,5 +51,22 @@ describe('areasLideradas', () => {
     ]
     expect(areasLideradas(linhas, 2)).toEqual([1, 2])
     expect(areasLideradas(linhas, 15)).toEqual([4])
+  })
+})
+
+describe('posicaoDoTime', () => {
+  const times = [
+    { timeId: 2, total: 5 },
+    { timeId: 15, total: 3 },
+    { timeId: 9, total: 3 },
+    { timeId: 1, total: 1 },
+  ]
+  it('posição pelo total, empate divide a posição', () => {
+    expect(posicaoDoTime(times, 2)).toEqual({ posicao: 1, empatado: false, total: 5 })
+    expect(posicaoDoTime(times, 9)).toEqual({ posicao: 2, empatado: true, total: 3 })
+    expect(posicaoDoTime(times, 1)).toEqual({ posicao: 4, empatado: false, total: 1 })
+  })
+  it('null sem torcedores no território', () => {
+    expect(posicaoDoTime(times, 99)).toBeNull()
   })
 })

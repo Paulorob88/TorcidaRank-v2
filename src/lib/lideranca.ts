@@ -57,3 +57,19 @@ export function areasLideradas(linhas: LinhaAreaTime[], timeId: number): number[
   }
   return resultado.sort((a, b) => a - b)
 }
+
+export interface PosicaoTime {
+  /** 1 = líder. Empate no total divide a mesma posição. */
+  posicao: number
+  empatado: boolean
+  total: number
+}
+
+/** Posição de um time entre os times de um território (null se ele não tem torcedores ali). */
+export function posicaoDoTime(times: TimeComTotal[], timeId: number): PosicaoTime | null {
+  const meu = times.find((t) => t.timeId === timeId && t.total > 0)
+  if (!meu) return null
+  const acima = times.filter((t) => t.total > meu.total).length
+  const empatado = times.some((t) => t.timeId !== timeId && t.total === meu.total)
+  return { posicao: acima + 1, empatado, total: meu.total }
+}

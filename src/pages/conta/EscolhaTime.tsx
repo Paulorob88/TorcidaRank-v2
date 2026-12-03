@@ -1,36 +1,13 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/contexto'
 import { ErroFormulario } from '../../components/conta/CampoTexto'
+import { EscolhaDeTime } from '../../components/conta/EscolhaDeTime'
 import { LayoutConta, Stepper } from '../../components/conta/LayoutConta'
-import { Icone } from '../../components/Icone'
 import { ErroCarga, Esqueleto } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
-import { filtrarTimes } from '../../lib/busca'
 import { useSeo } from '../../lib/seo'
 import { listarTimes, type Time } from '../../services/catalogo'
 import { salvarPrimeiroTime } from '../../services/cadastro'
-
-function GradeTimes({ titulo, times, selecionado, onEscolher }: { titulo: string; times: Time[]; selecionado: Time | null; onEscolher: (t: Time) => void }) {
-  const id = useId()
-  if (times.length === 0) return null
-  return (
-    <section aria-labelledby={id} className="conta-times__secao">
-      <h2 id={id} className="s-sobretitulo">
-        {titulo}
-      </h2>
-      <ul className="conta-times__grade">
-        {times.map((t) => (
-          <li key={t.id}>
-            <button type="button" className="conta-times__time" aria-pressed={selecionado?.id === t.id} onClick={() => onEscolher(t)}>
-              <Monograma time={t} tamanho={40} decorativo />
-              <span>{t.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 /**
  * Etapa 4 do cadastro (team_selection_screen.dart): grade com busca, os
@@ -40,11 +17,9 @@ function GradeTimes({ titulo, times, selecionado, onEscolher }: { titulo: string
 export default function EscolhaTime() {
   useSeo('Seu time', 'Escolha o time do seu coração.')
   const { usuario, recarregarPerfil, sair } = useAuth()
-  const idBusca = useId()
   const [times, setTimes] = useState<Time[] | null>(null)
   const [erroLista, setErroLista] = useState(false)
   const [tentativa, setTentativa] = useState(0)
-  const [busca, setBusca] = useState('')
   const [selecionado, setSelecionado] = useState<Time | null>(null)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -67,9 +42,6 @@ export default function EscolhaTime() {
     }
   }, [tentativa])
 
-  const filtrados = useMemo(() => (times ? filtrarTimes(times, busca) : []), [times, busca])
-  const serieA = busca ? [] : filtrados.filter((t) => t.serie === 'A')
-  const demais = busca ? filtrados : filtrados.filter((t) => t.serie !== 'A')
 
   async function confirmar() {
     if (!selecionado || !usuario || salvando) return
@@ -112,20 +84,9 @@ export default function EscolhaTime() {
 
         {!selecionado && (
           <>
-            <div className="s-campo">
-              <label className="s-campo__rotulo" htmlFor={idBusca}>
-                Buscar time
-              </label>
-              <div className="s-campo__caixa">
-                <Icone nome="search" tamanho={20} />
-                <input id={idBusca} type="search" placeholder="Nome, sigla ou UF" value={busca} onChange={(e) => setBusca(e.target.value)} autoComplete="off" />
-              </div>
-            </div>
             {erroLista && <ErroCarga mensagem="Não foi possível carregar os times." onTentar={() => setTentativa((n) => n + 1)} />}
             {!erroLista && times === null && <Esqueleto altura={320} raio={16} />}
-            {times && filtrados.length === 0 && <p className="s-texto-2">Nenhum time encontrado.</p>}
-            <GradeTimes titulo="Série A" times={serieA} selecionado={selecionado} onEscolher={setSelecionado} />
-            <GradeTimes titulo={busca ? 'Resultados' : 'Séries B, C e D'} times={demais} selecionado={selecionado} onEscolher={setSelecionado} />
+            {times && <EscolhaDeTime times={times} selecionado={selecionado} onEscolher={setSelecionado} />}
           </>
         )}
 

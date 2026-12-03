@@ -12,7 +12,7 @@ const Times = lazy(() => import('./pages/times/Times'))
 const TimePagina = lazy(() => import('./pages/times/Time'))
 const Comparar = lazy(() => import('./pages/comparar/Comparar'))
 const Panorama = lazy(() => import('./pages/ranking/Panorama'))
-const PerfilPagina = lazy(() => import('./pages/perfil/PerfilPagina'))
+const Perfil = lazy(() => import('./pages/perfil/Perfil'))
 const Entrar = lazy(() => import('./pages/conta/Entrar'))
 const Cadastro = lazy(() => import('./pages/conta/Cadastro'))
 const RecuperarSenha = lazy(() => import('./pages/conta/RecuperarSenha'))
@@ -40,7 +40,7 @@ export default function App() {
             <Route path="/cadastro/time" element={<RotaEtapa etapa="time"><EscolhaTime /></RotaEtapa>} />
             <Route path="/cadastro/pronto" element={<RotaLogada><NoMapa /></RotaLogada>} />
             <Route path="/recuperar-senha" element={<RecuperarSenha />} />
-            <Route path="/perfil" element={<RotaLogada><PerfilPagina /></RotaLogada>} />
+            <Route path="/perfil" element={<RotaLogada><Perfil /></RotaLogada>} />
             <Route path="/privacidade" element={<Privacidade />} />
 
             {/* Compatibilidade com rotas antigas (ux-site §3) */}

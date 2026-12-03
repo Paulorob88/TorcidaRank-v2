@@ -1,0 +1,207 @@
+/* Perfil (ux-site §5.7) */
+.perfil-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  margin-bottom: var(--s-8);
+}
+
+.perfil-cabecalho h1,
+.perfil-cabecalho p {
+  margin: 0;
+}
+
+.perfil-cabecalho__avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+}
+
+.perfil-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: var(--s-6);
+}
+
+.perfil-territorio {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.perfil-territorio h2 {
+  margin: 0;
+}
+
+.perfil-territorio__mapa {
+  position: relative;
+  height: 280px;
+  border-radius: var(--tr-r-lg);
+  overflow: hidden;
+}
+
+.perfil-territorio__mapa .s-mapa {
+  position: absolute;
+  inset: 0;
+}
+
+.perfil-territorio__local {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-weight: 600;
+}
+
+.perfil-posicoes {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.perfil-posicoes > p {
+  margin: 0;
+}
+
+.perfil-posicoes__lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.perfil-posicoes__lista > div {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--tr-r-lg);
+  border: 1px solid var(--s-borda);
+  background: var(--tr-card-dk);
+}
+
+.perfil-posicoes__lista dt {
+  display: grid;
+  min-width: 0;
+}
+
+.perfil-posicoes__lista dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.perfil-posicoes__lugar {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.perfil-posicoes__lider {
+  border-color: var(--tr-border-gd) !important;
+}
+
+.perfil-posicoes__lider dd {
+  color: var(--tr-gold);
+}
+
+.perfil-territorio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.perfil-conta {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.perfil-conta .s-cartao__titulo h2 {
+  margin: 0;
+}
+
+.perfil-conta p {
+  margin: 0;
+}
+
+.perfil-prazo {
+  margin-top: var(--s-2) !important;
+}
+
+.perfil-dados {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.perfil-dados > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.perfil-dados dt {
+  color: var(--tr-t2);
+}
+
+.perfil-dados dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.perfil-links {
+  display: grid;
+  padding: var(--s-2);
+}
+
+.perfil-links__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--tr-r-md);
+  background: none;
+  color: var(--tr-t1);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.perfil-links__item:hover {
+  background: var(--tr-card-hi);
+}
+
+.perfil-perigo {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  border-color: rgba(255, 77, 94, 0.35);
+}
+
+.perfil-perigo h2 {
+  margin: 0;
+}
+
+.perfil-form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.perfil-confirmar {
+  justify-items: center;
+}
+
+@media (max-width: 1023px) {
+  .perfil-colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .perfil-posicoes__lista {
+    grid-template-columns: 1fr;
+  }
+}

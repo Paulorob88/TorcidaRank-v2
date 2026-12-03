@@ -1330,3 +1330,44 @@ button:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.s-dialogo__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.s-dialogo__cabecalho h2 {
+  margin: 0;
+}
+
+/* ── Texto longo (privacidade) ──────────────────────────── */
+.s-texto-longo {
+  max-width: calc(760px + 2 * var(--s-margem));
+  line-height: 1.7;
+}
+
+.s-texto-longo h2 {
+  margin: var(--s-10) 0 var(--s-3);
+  font-size: var(--s-fs-h3);
+}
+
+.s-texto-longo p,
+.s-texto-longo li {
+  color: var(--tr-t2);
+}
+
+.s-texto-longo strong {
+  color: var(--tr-t1);
+}
+
+.s-texto-longo ul {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: var(--s-5);
+}
+
+.s-texto-longo a {
+  color: var(--tr-cyan);
+}
