@@ -5,7 +5,7 @@ import { ROTA_ETAPA } from '../../auth/rotas'
 import { useSair } from '../../auth/useSair'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { Icone } from '../Icone'
-import { Marca } from '../Marca'
+import { MarcaComEscudo } from '../Marca'
 import { Avatar } from './Avatar'
 import { BotaoEntrar } from './BotaoEntrar'
 import { MenuCelular } from './MenuCelular'
@@ -159,7 +159,7 @@ export function Topo({ transparente }: { transparente: boolean }) {
     <header className={classe}>
       <div className="s-container s-topo__barra">
         <Link className="s-topo__marca" to="/" aria-label="TorcidaRank, página inicial">
-          <Marca tamanho={17} />
+          <MarcaComEscudo />
         </Link>
         <nav className="s-topo__nav" aria-label="Principal">
           {LINKS_PRINCIPAIS.map((l) => (

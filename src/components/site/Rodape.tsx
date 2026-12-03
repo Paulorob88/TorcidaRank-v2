@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { EMAIL_CONTATO } from '../../lib/site'
-import { Marca } from '../Marca'
+import { EMAIL_CONTATO, SLOGAN } from '../../lib/site'
 
 /** Rodapé do site (ux-site §4.3). Sem redes sociais por decisão de 2026-12-03. */
 export function Rodape() {
@@ -9,8 +8,8 @@ export function Rodape() {
       <div className="s-container">
         <div className="s-rodape__grade">
           <div className="s-rodape__marca">
-            <Marca tamanho={18} />
-            <p className="s-texto-2">O mapa de calor das torcidas do Brasil, do estado ao bairro.</p>
+            <img className="s-rodape__logo" src="/brand/logo-horizontal-600.png" alt="TorcidaRank" width={177} height={44} loading="lazy" decoding="async" />
+            <p className="s-texto-2">{SLOGAN}</p>
           </div>
           <nav className="s-rodape__coluna" aria-label="Explorar">
             <h2 className="s-rodape__titulo">Explorar</h2>

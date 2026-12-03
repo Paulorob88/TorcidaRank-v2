@@ -1,0 +1,72 @@
+[
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/entrar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/cadastro",
+    "tela": "1440",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/privacidade",
+    "tela": "1440",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/entrar",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/cadastro",
+    "tela": "390",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/privacidade",
+    "tela": "390",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  }
+]

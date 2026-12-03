@@ -1,0 +1,97 @@
+[
+  {
+    "tela": "1440",
+    "passo": "navegação: Ranking com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "navegação: Times com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "navegação: Comparar com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "navegação: Mapa com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "avatar com a foto do Google (no-referrer)",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "menu: Meu perfil → /perfil",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "menu: Estatísticas → /ranking/panorama",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "menu pelo teclado (Enter, Esc, setas, Espaço)",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "excluir conta: diálogo, confirmação exata, erro sem deslogar",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "menu: Sair → home deslogada",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "sem erro de console",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "navegação: Ranking com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "navegação: Times com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "navegação: Comparar com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "navegação: Mapa com 1 clique",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "menu do celular: Meu perfil → /perfil",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "menu do celular: Sair → home",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "sem erro de console",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "foto com falha → inicial no avatar",
+    "erros": []
+  }
+]

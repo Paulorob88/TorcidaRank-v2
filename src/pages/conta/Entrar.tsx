@@ -27,6 +27,7 @@ export function PaginaGoogle({ modo }: { modo: 'entrar' | 'cadastro' }) {
       <div className="conta-form">
         {cadastro && <Stepper atual={1} />}
         <header className="conta-form__cabecalho">
+          <img className="conta-form__escudo" src="/brand/escudo-256.png" alt="" width={88} height={96} decoding="async" />
           <p className="s-sobretitulo">{cadastro ? 'Criar conta' : 'Entrar'}</p>
           <h1 className="s-h1">
             Entre na <span className="s-gold">arena</span>

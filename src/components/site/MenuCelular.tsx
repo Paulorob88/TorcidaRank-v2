@@ -5,7 +5,7 @@ import { ROTA_ETAPA } from '../../auth/rotas'
 import { useSair } from '../../auth/useSair'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { Icone } from '../Icone'
-import { Marca } from '../Marca'
+import { MarcaComEscudo } from '../Marca'
 import { Avatar } from './Avatar'
 import { BotaoEntrar } from './BotaoEntrar'
 import { Monograma } from './Monograma'
@@ -62,8 +62,8 @@ export function MenuCelular({ onFechar }: { onFechar: () => void }) {
   return (
     <div className="s-menu" id="menu-celular" role="dialog" aria-modal="true" aria-label="Menu" ref={painel}>
       <div className="s-menu__cabeca">
-        <Link to="/" className="s-topo__marca" onClick={onFechar}>
-          <Marca tamanho={17} />
+        <Link to="/" className="s-topo__marca" onClick={onFechar} aria-label="TorcidaRank, página inicial">
+          <MarcaComEscudo />
           <span className="so-leitor">Página inicial</span>
         </Link>
         <button type="button" className="s-botao-icone s-botao-icone--sem-borda" aria-label="Fechar menu" onClick={onFechar}>

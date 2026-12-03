@@ -58,7 +58,7 @@ export async function ligarSessaoDeTeste(contexto, { fotoFalha = false } = {}) {
     const referer = rota.request().headers().referer
     if (referer) REFERERS_DA_FOTO.push(referer)
     if (fotoFalha) return rota.abort('failed')
-    return rota.fulfill({ contentType: 'image/png', body: readFileSync('public/icons/icone-192.png') })
+    return rota.fulfill({ contentType: 'image/png', body: readFileSync('public/brand/icon-192.png') })
   })
   if (!SUPABASE_URL || !CHAVE_PUBLICA) throw new Error('VITE_SUPABASE_URL/PUBLISHABLE_KEY ausentes no .env.local')
   const sessao = { access_token: TOKEN_TESTE, refresh_token: 'teste', token_type: 'bearer', expires_in: 6 * 3600, expires_at: EXPIRA, user: USUARIO_TESTE }

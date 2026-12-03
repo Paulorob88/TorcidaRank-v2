@@ -6,3 +6,5 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || window.location.origin
 
 export const EMAIL_CONTATO = 'noreply@torcidarank.com.br'
 
+/** Slogan oficial (decisão de 2026-12-04). */
+export const SLOGAN = 'O ranking das maiores torcidas'

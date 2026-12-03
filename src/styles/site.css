@@ -1669,3 +1669,24 @@ button:disabled {
   background: rgba(6, 21, 33, 0.82);
   backdrop-filter: blur(6px);
 }
+
+/* Marca do topo: escudo (36 px) + wordmark, 10 px entre eles. */
+.marca-escudo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marca-escudo__escudo {
+  display: block;
+  width: auto;
+  height: 36px;
+  flex: none;
+}
+
+/* Logo completo no rodapé (~44 px): tamanho grande o bastante para manter a nitidez. */
+.s-rodape__logo {
+  display: block;
+  width: auto;
+  height: 44px;
+}

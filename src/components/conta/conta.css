@@ -395,3 +395,17 @@
 .s-botao--google:hover:not(:disabled) {
   background: #f2f2f2;
 }
+
+/* Escudo oficial em destaque acima do título: 96 px no desktop, 72 px no celular. */
+.conta-form__escudo {
+  display: block;
+  width: auto;
+  height: 96px;
+  margin-bottom: var(--s-3);
+}
+
+@media (max-width: 767px) {
+  .conta-form__escudo {
+    height: 72px;
+  }
+}
