@@ -13,6 +13,9 @@ export interface CidadeDuelo {
 
 export interface Duelo extends ResumoDuelo {
   cidades: Map<number, CidadeDuelo>
+  /** Estados em que cada lado tem mais torcedores que o outro. */
+  estadosA: number
+  estadosB: number
 }
 
 async function porCidade(timeId: number) {
@@ -20,10 +23,16 @@ async function porCidade(timeId: number) {
   return linhas.map((l) => ({ areaId: l.municipio_ibge_id, total: l.total }))
 }
 
+async function porEstado(timeId: number) {
+  const linhas = await contar(['estado_db_id'], { timeId })
+  return linhas.map((l) => ({ areaId: l.estado_db_id, total: l.total }))
+}
+
 /** Time × Time por cidade (ux-site §5.5): totais, cidades lideradas e coordenadas para o mapa. */
 export async function buscarDuelo(timeA: number, timeB: number): Promise<Duelo> {
-  const [a, b, estados] = await Promise.all([porCidade(timeA), porCidade(timeB), listarEstados()])
+  const [a, b, ufA, ufB, estados] = await Promise.all([porCidade(timeA), porCidade(timeB), porEstado(timeA), porEstado(timeB), listarEstados()])
   const resumo = cruzarDuelo(a, b)
+  const porUf = cruzarDuelo(ufA, ufB)
   const ids = resumo.areas.map((x) => x.areaId)
   const cidades = new Map<number, CidadeDuelo>()
   const sigla = new Map(estados.map((e) => [e.idIbge, e.sigla]))
@@ -37,7 +46,7 @@ export async function buscarDuelo(timeA: number, timeB: number): Promise<Duelo> 
       cidades.set(m.id, { id: m.id, nome: m.nome, uf: m.estado_id_ibge ? (sigla.get(m.estado_id_ibge) ?? null) : null, lat: m.centroid_lat, lon: m.centroid_lon })
     }
   }
-  return { ...resumo, cidades }
+  return { ...resumo, cidades, estadosA: porUf.cidadesA, estadosB: porUf.cidadesB }
 }
 
 /** Os dois times com mais torcedores (dado real; menos de 2 com torcida → lista menor). */

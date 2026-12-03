@@ -1,0 +1,14 @@
+[
+  {
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=palmeiras&b=atletico-mg",
+    "erros": []
+  },
+  {
+    "rota": "/comparar",
+    "tela": "390",
+    "urlFinal": "/comparar?a=palmeiras&b=atletico-mg",
+    "erros": []
+  }
+]
