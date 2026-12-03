@@ -8,10 +8,15 @@ export const BOUNDS_BRASIL: [[number, number], [number, number]] = [
   [-34.7, 5.3],
 ]
 
-/** Limite de arrasto: o Brasil com folga, para não perder o país de vista. */
+/**
+ * Limite de arrasto: o Brasil com folga, para não perder o país de vista.
+ * Largo em longitude porque o MapLibre aproxima o zoom até a tela caber no
+ * limite: um mapa baixo e largo (1240×420) precisa de ~140° para mostrar o
+ * Brasil inteiro.
+ */
 export const LIMITES_ARRASTO: [[number, number], [number, number]] = [
-  [-105, -60],
-  [-5, 28],
+  [-140, -62],
+  [30, 36],
 ]
 
 /** Cor do fundo (--tr-bg), que o MapLibre não lê de variável CSS. */

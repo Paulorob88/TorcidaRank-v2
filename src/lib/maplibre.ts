@@ -16,9 +16,17 @@ const URL_ESTILO = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key
 /** Folga do enquadramento do Brasil (px), além do padding do próprio mapa. */
 const FOLGA_BRASIL = 24
 
+/** Marca dos eventos de movimento disparados por enquadrarBrasil. */
+export const MOVIMENTO_BRASIL = { enquadramentoBrasil: true }
+
 /** Câmera que mostra o Brasil inteiro (respeita o padding atual do mapa). */
 export function enquadrarBrasil(mapa: MapaLibre, animar = true): void {
-  mapa.fitBounds(BOUNDS_BRASIL, { padding: FOLGA_BRASIL, duration: animar ? 1200 : 0, essential: true })
+  mapa.fitBounds(BOUNDS_BRASIL, { padding: FOLGA_BRASIL, duration: animar ? 1200 : 0, essential: true }, MOVIMENTO_BRASIL)
+}
+
+/** O evento de movimento veio de enquadrarBrasil? */
+export function ehEnquadramentoBrasil(evento: object): boolean {
+  return 'enquadramentoBrasil' in evento
 }
 
 let estiloEmCache: Promise<StyleSpecification> | null = null

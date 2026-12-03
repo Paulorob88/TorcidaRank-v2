@@ -4,6 +4,8 @@ import contornoBrasil from '../../data/brazil-border.json'
 import {
   carregarEstilo,
   criarMapa,
+  ehEnquadramentoBrasil,
+  enquadrarBrasil,
   type GeoJSONSource,
   type MapaLibre,
   type MapLayerMouseEvent,
@@ -107,6 +109,10 @@ export function MapaCalor({
     let ativo = true
     let mapa: MapaLibre | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
+    // Sem centro: o mapa abre no Brasil inteiro e volta a enquadrá-lo se o
+    // container mudar de tamanho (CSS da rota carregado depois, rotação),
+    // até o primeiro movimento que não seja esse enquadramento.
+    let noBrasil = visaoInicial.current.centro === undefined
 
     carregarEstilo().then(
       (estilo) => {
@@ -221,6 +227,10 @@ export function MapaCalor({
           void recarregar()
         })
 
+        m.on('movestart', (e) => {
+          if (!ehEnquadramentoBrasil(e)) noBrasil = false
+        })
+
         m.on('moveend', () => {
           clearTimeout(timer)
           timer = setTimeout(() => void recarregar(), DEBOUNCE_MS)
@@ -251,7 +261,11 @@ export function MapaCalor({
     )
 
     // O container pode mudar de tamanho depois da criação (CSS da rota, folha, rotação do celular).
-    const observador = new ResizeObserver(() => mapa?.resize())
+    const observador = new ResizeObserver(() => {
+      if (!mapa) return
+      mapa.resize()
+      if (noBrasil) enquadrarBrasil(mapa, false)
+    })
     observador.observe(container)
 
     return () => {
