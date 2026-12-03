@@ -1,0 +1,84 @@
+import type { Feature, FeatureCollection, Polygon, Position } from 'geojson'
+import type { FilterSpecification, StyleSpecification } from 'maplibre-gl'
+import contornoBrasil from '../data/brazil-border.json'
+
+/** Bounds do contorno do Brasil (Natural Earth 1:110m). */
+export const BOUNDS_BRASIL: [[number, number], [number, number]] = [
+  [-74.0, -33.8],
+  [-34.7, 5.3],
+]
+
+/** Limite de arrasto: o Brasil com folga, para não perder o país de vista. */
+export const LIMITES_ARRASTO: [[number, number], [number, number]] = [
+  [-105, -60],
+  [-5, 28],
+]
+
+/** Cor do fundo (--tr-bg), que o MapLibre não lê de variável CSS. */
+const COR_FUNDO = '#061521'
+
+function areaAssinada(anel: Position[]): number {
+  let soma = 0
+  for (let i = 0; i < anel.length - 1; i++) soma += anel[i][0] * anel[i + 1][1] - anel[i + 1][0] * anel[i][1]
+  return soma / 2
+}
+
+/** Garante a orientação pedida (anti-horária = área positiva) sem alterar os pontos. */
+function orientar(anel: Position[], antiHorario: boolean): Position[] {
+  return areaAssinada(anel) > 0 === antiHorario ? anel : [...anel].reverse()
+}
+
+/** "Mundo menos o Brasil": retângulo do mundo com o contorno do Brasil como furo. */
+export function mascaraMundoMenosBrasil(contorno: FeatureCollection = contornoBrasil as FeatureCollection): FeatureCollection<Polygon> {
+  const mundo: Position[] = [
+    [-180, -85],
+    [180, -85],
+    [180, 85],
+    [-180, 85],
+    [-180, -85],
+  ]
+  const furos = contorno.features.flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map((p) => p[0]) : []))
+  const feicao: Feature<Polygon> = {
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'Polygon', coordinates: [orientar(mundo, true), ...furos.map((a) => orientar(a, false))] },
+  }
+  return { type: 'FeatureCollection', features: [feicao] }
+}
+
+/** Camada de rótulo de país (source-layer place, class country)? */
+function ehRotuloDePais(filtro: unknown): boolean {
+  const t = JSON.stringify(filtro ?? '')
+  return /"class"/.test(t) && /"country"/.test(t) && !/"!in"/.test(t)
+}
+
+/**
+ * Foco no Brasil em todos os mapas: máscara escura sobre o resto do mundo
+ * (acima do mapa base, abaixo das camadas do site) e só o rótulo de país
+ * do Brasil. A máscara some a partir do zoom de cidade, onde o contorno
+ * simplificado (1:110m) cortaria a costa.
+ */
+export function focarNoBrasil(estilo: StyleSpecification): StyleSpecification {
+  const layers = estilo.layers.map((camada) => {
+    if (camada.type !== 'symbol' || camada['source-layer'] !== 'place' || !ehRotuloDePais(camada.filter)) return camada
+    const filtro = ['all', camada.filter, ['==', 'iso_a2', 'BR']] as unknown as FilterSpecification
+    return { ...camada, filter: filtro }
+  })
+  return {
+    ...estilo,
+    sources: { ...estilo.sources, 'mascara-brasil': { type: 'geojson', data: mascaraMundoMenosBrasil() } },
+    layers: [
+      ...layers,
+      {
+        id: 'mascara-brasil',
+        type: 'fill',
+        source: 'mascara-brasil',
+        paint: {
+          'fill-color': COR_FUNDO,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.75, 8, 0],
+          'fill-antialias': false,
+        },
+      },
+    ],
+  }
+}

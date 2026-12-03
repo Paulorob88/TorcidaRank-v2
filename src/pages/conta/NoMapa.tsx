@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/contexto'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
 import { Monograma } from '../../components/site/Monograma'
-import { CENTRO_BRASIL, ZOOM_BRASIL, type MapaLibre } from '../../lib/maplibre'
+import type { MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { centroBairro } from '../../services/territorio'
@@ -53,8 +53,6 @@ export default function NoMapa() {
       <MapaCalor
         filtros={FILTROS}
         interativo={false}
-        centro={CENTRO_BRASIL}
-        zoom={ZOOM_BRASIL}
         destaque={ponto}
         className="no-mapa__mapa"
         rotulo="Mapa voando até o seu bairro"

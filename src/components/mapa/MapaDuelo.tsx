@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FeatureCollection, Point } from 'geojson'
 import contornoBrasil from '../../data/brazil-border.json'
-import { carregarEstilo, CENTRO_BRASIL, criarMapa, ZOOM_BRASIL, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
+import { carregarEstilo, criarMapa, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
 import type { Duelo } from '../../services/duelo'
 
 const FONTE = 'duelo'
@@ -39,7 +39,7 @@ export function MapaDuelo({ duelo, rotulo, interativo = true, className }: { due
     carregarEstilo().then(
       (estilo) => {
         if (!ativo) return
-        mapa = criarMapa({ container, estilo, centro: CENTRO_BRASIL, zoom: ZOOM_BRASIL, interativo })
+        mapa = criarMapa({ container, estilo, interativo })
         const m = mapa
         m.on('load', () => {
           m.addSource('contorno-duelo', { type: 'geojson', data: contornoBrasil as FeatureCollection })

@@ -11,7 +11,8 @@ import { Seletor } from '../../components/site/Seletor'
 import { guardarCepPendente } from '../../lib/cepPendente'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
-import { CENTRO_BRASIL, ZOOM_BRASIL, type MapaLibre } from '../../lib/maplibre'
+import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
+import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { tempoRelativo } from '../../lib/tempo'
 import { useCatalogo } from '../../lib/useCatalogo'
@@ -102,9 +103,10 @@ export default function Home() {
 function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings: Carga<Rankings>; timePorId: Map<number, Time> }) {
   const navegar = useNavigate()
   const mapaRef = useRef<MapaLibre | null>(null)
-  const visao = useRef<{ centro: [number, number]; zoom: number }>({ centro: CENTRO_BRASIL, zoom: ZOOM_BRASIL })
+  const visao = useRef<{ centro: [number, number]; zoom: number } | null>(null)
   const [pausado, setPausado] = useState(false)
-  const [paradas, setParadas] = useState<{ centro: [number, number]; zoom: number }[]>([])
+  // null = Brasil inteiro (enquadrado pelos bounds, que dependem do tamanho da tela).
+  const [paradas, setParadas] = useState<({ centro: [number, number]; zoom: number } | null)[]>([])
 
   const cidadeLider = rankings.tipo === 'ok' ? (rankings.valor.municipio[0] ?? null) : null
   const estadoLider = rankings.tipo === 'ok' ? (rankings.valor.estado[0] ?? null) : null
@@ -116,7 +118,7 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
     Promise.all([resolverTerritorio('estado', estadoLider.id), resolverTerritorio('municipio', cidadeLider.id)]).then(
       ([uf, cidade]) => {
         if (!vigente) return
-        const lista: { centro: [number, number]; zoom: number }[] = [{ centro: CENTRO_BRASIL, zoom: ZOOM_BRASIL }]
+        const lista: ({ centro: [number, number]; zoom: number } | null)[] = [null]
         if (uf.estado) lista.push({ centro: [uf.estado.lon, uf.estado.lat], zoom: 5.4 })
         const m = cidade.municipio
         if (m && m.lat !== null && m.lon !== null) lista.push({ centro: [m.lon, m.lat], zoom: 9 })
@@ -136,7 +138,10 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
     const t = setInterval(() => {
       i = (i + 1) % paradas.length
       const p = paradas[i]
-      mapaRef.current?.flyTo({ center: p.centro, zoom: p.zoom, duration: 3200, essential: false })
+      const m = mapaRef.current
+      if (!m) return
+      if (p) m.flyTo({ center: p.centro, zoom: p.zoom, duration: 3200, essential: false })
+      else m.fitBounds(BOUNDS_BRASIL, { padding: 24, duration: 3200 })
     }, PASSO_TOUR_MS)
     return () => clearInterval(t)
   }, [pausado, paradas])
@@ -144,10 +149,11 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
   const aoCriar = useCallback((m: MapaLibre) => {
     mapaRef.current = m
     if (window.matchMedia('(min-width: 1024px)').matches) {
-      m.setPadding({ top: 0, bottom: 0, right: 0, left: Math.round(window.innerWidth * 0.4) })
+      m.setPadding({ top: 64, bottom: 0, right: 0, left: Math.round(window.innerWidth * 0.4) })
     } else {
-      m.setPadding({ top: 0, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.3) })
+      m.setPadding({ top: 64, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.3) })
     }
+    enquadrarBrasil(m, false)
   }, [])
 
   const aoMover = useCallback((centro: [number, number], zoom: number) => {
@@ -155,6 +161,7 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
   }, [])
 
   function abrirMapa() {
+    if (!visao.current) return navegar('/mapa')
     const { centro, zoom } = visao.current
     navegar(`/mapa?z=${zoom.toFixed(2)}&c=${centro[0].toFixed(4)},${centro[1].toFixed(4)}`)
   }

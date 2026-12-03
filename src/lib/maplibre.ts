@@ -5,6 +5,7 @@ import { AttributionControl, Map as MapaLibre, setWorkerUrl, type MapOptions, ty
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { traduzirEstilo } from './estiloPt'
+import { BOUNDS_BRASIL, focarNoBrasil, LIMITES_ARRASTO } from './focoBrasil'
 
 setWorkerUrl(workerUrl)
 
@@ -12,19 +13,24 @@ export { AttributionControl, Map as MapaLibre, type GeoJSONSource, type MapLayer
 
 const URL_ESTILO = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${import.meta.env.VITE_MAPTILER_KEY}`
 
-export const CENTRO_BRASIL: [number, number] = [-54, -15]
-export const ZOOM_BRASIL = 3.4
+/** Folga do enquadramento do Brasil (px), além do padding do próprio mapa. */
+const FOLGA_BRASIL = 24
+
+/** Câmera que mostra o Brasil inteiro (respeita o padding atual do mapa). */
+export function enquadrarBrasil(mapa: MapaLibre, animar = true): void {
+  mapa.fitBounds(BOUNDS_BRASIL, { padding: FOLGA_BRASIL, duration: animar ? 1200 : 0, essential: true })
+}
 
 let estiloEmCache: Promise<StyleSpecification> | null = null
 
-/** Estilo do MapTiler já em português (uma busca por sessão). */
+/** Estilo do MapTiler já em português e com foco no Brasil (uma busca por sessão). */
 export function carregarEstilo(): Promise<StyleSpecification> {
   estiloEmCache ??= fetch(URL_ESTILO)
     .then((r) => {
       if (!r.ok) throw new Error(`estilo do mapa: HTTP ${r.status}`)
       return r.json() as Promise<StyleSpecification>
     })
-    .then(traduzirEstilo)
+    .then((e) => focarNoBrasil(traduzirEstilo(e)))
   estiloEmCache.catch(() => {
     estiloEmCache = null
   })
@@ -34,6 +40,7 @@ export function carregarEstilo(): Promise<StyleSpecification> {
 export interface OpcoesMapa {
   container: HTMLElement
   estilo: StyleSpecification
+  /** Sem centro: enquadra o Brasil inteiro. */
   centro?: [number, number]
   zoom?: number
   /** false: mapa de vitrine (home, painéis), sem capturar rolagem nem arrasto. */
@@ -44,22 +51,23 @@ export interface OpcoesMapa {
 
 /**
  * Cria um mapa com o padrão do site: sem rotação nem inclinação, atribuição
- * discreta (sem a pílula branca) e limites de zoom dos níveis do RPC.
+ * discreta (sem a pílula branca), limites de zoom dos níveis do RPC e
+ * arrasto limitado ao entorno do Brasil.
  */
 export function criarMapa({
   container,
   estilo,
-  centro = CENTRO_BRASIL,
-  zoom = ZOOM_BRASIL,
+  centro,
+  zoom,
   interativo = true,
-  minZoom = 2.5,
+  minZoom = 2,
   maxZoom = 14,
 }: OpcoesMapa): MapaLibre {
   const opcoes: MapOptions = {
     container,
     style: estilo,
-    center: centro,
-    zoom,
+    ...(centro ? { center: centro, zoom: zoom ?? 4 } : { bounds: BOUNDS_BRASIL, fitBoundsOptions: { padding: FOLGA_BRASIL } }),
+    maxBounds: LIMITES_ARRASTO,
     minZoom,
     maxZoom,
     dragRotate: false,

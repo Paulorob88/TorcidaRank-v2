@@ -8,7 +8,7 @@ import { MapaCalor, type PontoMapa } from '../../components/mapa/MapaCalor'
 import { CopiarLink } from '../../components/site/CopiarLink'
 import { Seletor } from '../../components/site/Seletor'
 import { linkRanking } from '../../lib/linksTerritorio'
-import { CENTRO_BRASIL, ZOOM_BRASIL, type MapaLibre } from '../../lib/maplibre'
+import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { ROTULO_SEXO, type Sexo } from '../../lib/sexo'
 import { escreverEstadoMapa, lerEstadoMapa, type EstadoMapaUrl, type NivelSelecao } from '../../lib/urlMapa'
@@ -40,7 +40,7 @@ export default function Explorador() {
   const { status, etapa, perfil } = useAuth()
   const mapaRef = useRef<MapaLibre | null>(null)
   const buscaRef = useRef<HTMLInputElement>(null)
-  const [visaoInicial] = useState(() => ({ centro: url.centro ?? CENTRO_BRASIL, zoom: url.zoom ?? ZOOM_BRASIL, veioDaUrl: url.centro !== null }))
+  const [visaoInicial] = useState(() => ({ centro: url.centro ?? undefined, zoom: url.zoom ?? undefined, veioDaUrl: url.centro !== null }))
 
   const timeFiltro = url.time ? (times.find((t) => t.slug === url.time) ?? null) : null
   const filtros = useMemo(
@@ -137,7 +137,7 @@ export default function Explorador() {
   function irParaEstado(estado: Estado | null) {
     atualizarUrl({ uf: estado?.sigla ?? null, selecao: null })
     if (estado) voar([estado.lon, estado.lat], ZOOM_DO_NIVEL.estado)
-    else voar(CENTRO_BRASIL, ZOOM_BRASIL)
+    else if (mapaRef.current) enquadrarBrasil(mapaRef.current)
   }
 
   function aoClicarPonto(p: PontoMapa) {
@@ -230,7 +230,8 @@ export default function Explorador() {
   // No celular a folha cobre a parte de baixo: o centro do mapa sobe junto com ela.
   function ajustarFolga(m: MapaLibre, a: AlturaFolha) {
     const celular = window.matchMedia('(max-width: 1023px)').matches
-    m.setPadding({ top: 0, left: 0, right: 0, bottom: celular ? Math.min(alturaPx(a), window.innerHeight * 0.5) : 0 })
+    // No celular a legenda flutua no topo do mapa: folga para ela não cobrir o norte do país.
+    m.setPadding({ top: celular ? 96 : 0, left: 0, right: 0, bottom: celular ? Math.min(alturaPx(a), window.innerHeight * 0.5) : 0 })
   }
 
   useEffect(() => {
@@ -403,6 +404,8 @@ export default function Explorador() {
           aoCriar={(m) => {
             mapaRef.current = m
             ajustarFolga(m, folha)
+            // Sem câmera na URL: o Brasil inteiro, já descontando a folha do celular.
+            if (!visaoInicial.veioDaUrl) enquadrarBrasil(m, false)
           }}
           aoResultado={aoResultado}
           aoClicar={aoClicarPonto}

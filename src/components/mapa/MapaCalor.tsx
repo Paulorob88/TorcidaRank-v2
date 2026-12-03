@@ -3,9 +3,7 @@ import type { FeatureCollection } from 'geojson'
 import contornoBrasil from '../../data/brazil-border.json'
 import {
   carregarEstilo,
-  CENTRO_BRASIL,
   criarMapa,
-  ZOOM_BRASIL,
   type GeoJSONSource,
   type MapaLibre,
   type MapLayerMouseEvent,
@@ -35,6 +33,7 @@ export interface MapaCalorProps {
   filtros: HeatmapFiltros
   rotulo: string
   className?: string
+  /** Sem centro: enquadra o Brasil inteiro. */
   centro?: [number, number]
   zoom?: number
   /** false: vitrine (home, painéis): sem arrasto, zoom nem clique. */
@@ -67,8 +66,8 @@ export function MapaCalor({
   filtros,
   rotulo,
   className,
-  centro = CENTRO_BRASIL,
-  zoom = ZOOM_BRASIL,
+  centro,
+  zoom,
   interativo = true,
   dica = false,
   destaque = null,
