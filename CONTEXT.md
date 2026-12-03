@@ -1,5 +1,36 @@
 # CONTEXT — estado de handoff
 
+## 2026-12-04 — site premium (branch `feat/site-premium`, sem merge)
+
+Branch `feat/site-premium`, tudo enviado ao origin. **Nenhum merge em `develop`/`main`**: o Paulo aprova
+depois de testar. `npm run build`, `npm run lint` (sem avisos), `npm test` (49 testes) e o QA de telas
+(`scripts/qa/capturar.mjs`, 13 rotas × 1440/390, zero erro de console, axe sem violações sérias) passam.
+
+### Parte A (banco) — pronta
+Regra do bairro por nome normalizado → polígono → centroide < 1 km → criação (ADR-009). `buscar_cep` v3 e
+`upsert_bairro` v6 publicadas. Nenhuma outra escrita no banco.
+
+### Parte B (site) — páginas na ordem do ux-site §11
+
+| Página | Commit |
+|---|---|
+| Base visual (topo, rodapé, tokens do site, estados) | `d4b583b` |
+| `/mapa` (explorador com painel do território, busca, filtros na URL) | `6d2d844` |
+| `/` home (hero com mapa vivo, CEP, ranking ao vivo, Time × Time, como funciona) | `ad6c231` |
+| `/ranking` e `/ranking/panorama` | `3212c72` |
+| `/times` e `/times/:slug` | `2f59321` |
+| `/comparar` | `1c9dae9` |
+| `/entrar`, `/cadastro` (4 etapas + `/cadastro/pronto`), `/recuperar-senha` | `d415a6e` |
+| `/perfil` e `/privacidade`; remoção do `app.css` e das telas antigas | `e96ac03` |
+
+Decisões de design em `docs/decisoes.md`; uma linha por página em `docs/progresso.md`; capturas em
+`docs/screens/etapa3/`.
+
+### O que não foi verificado aqui
+- Telas logadas (`/cadastro/endereco`, `/cadastro/time`, `/cadastro/pronto`, `/perfil`) e os diálogos de
+  troca: exigem uma sessão real. Tipos, lint e testes passam; o roteiro de teste está no TODO.
+- Pré-visualização na Cloudflare: wrangler sem login neste computador.
+
 ## 2026-12-03 — RELATÓRIO DA NOITE
 
 Branch `develop`, tudo enviado para o origin. `npm run build`, `npm run lint` (sem avisos) e
@@ -87,7 +118,7 @@ Detalhes em `TODO.md`, seção "Bloqueado — precisa do Paulo":
 ## Decisões tomadas
 
 - Domínio (2026-12-03): raiz `https://torcidarank.com.br`, www → raiz (301). `VITE_SITE_URL` define a URL dos redirects de Auth.
-- Acesso sem login (V-003 pendente em docs/produto.md): mapa, ranking e stats **exigem login** por enquanto.
+- Acesso sem login (2026-12-03, ux-site): mapa, ranking, panorama, times e comparar são **públicos**; o cadastro serve para participar e ter perfil.
 
 - Stack: React + Vite + TS + MapLibre GL JS, Cloudflare Workers (static assets), mesmo Supabase.
 - Repositório próprio `TorcidaRank-v2`; migrations e Edge Functions passam a viver aqui.

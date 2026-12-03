@@ -2,6 +2,16 @@
 
 ## Precisa do Paulo
 
+- [ ] **Testar e aprovar o branch `feat/site-premium`** (sem merge feito). Roteiro logado, com um
+      **e-mail novo** (não usar a conta principal para trocar time/endereço nem excluir):
+      1. Home → digitar um CEP de rua → "Marcar território" → /cadastro com o CEP guardado.
+      2. Cadastro: nome, e-mail novo, senha → código de 6 dígitos do e-mail (testar colar) →
+         endereço (CEP já consultado, CPF, celular, nascimento, sexo) → time → "Você está no mapa".
+      3. Sair, entrar de novo em /entrar; "Esqueceu a senha?" com o mesmo e-mail.
+      4. /perfil: conferir "Meu território" (mini mapa e posições), editar dados pessoais; com a conta
+         de teste, trocar time (fica bloqueado 180 dias) e endereço (90 dias); por último, se quiser,
+         excluir a **conta de teste** digitando EXCLUIR.
+      5. No celular: as mesmas telas em 390 px (cadastro só com o formulário, diálogos como sheet).
 - [ ] **Pré-visualizações na Cloudflare (wrangler sem login neste computador).** Rodar uma vez
       `npx wrangler login` e `npm run preview:criar`: cria o Worker separado `torcidarank-v2-preview` em
       *.workers.dev, **sem** o domínio. Depois, cada `npm run preview:versao` gera uma URL de versão para
@@ -20,7 +30,8 @@
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
 - [ ] **Google OAuth:** no Google Cloud, origens JS `https://torcidarank.com.br` e
       `http://localhost:5173`; redirect `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`.
-      O botão "Entrar com Google" ainda não existe no site e só deve ser criado depois disso.
+      O botão "Entrar com Google" já existe e está escondido: depois de configurar, ligar com
+      `VITE_GOOGLE_OAUTH=true` em `.env.production` (e testar em localhost antes).
 - [ ] **Cloudflare:** `npx wrangler login` e `npm run deploy` (cria os custom domains de `wrangler.jsonc`).
       Depois, criar a Redirect Rule www → raiz (passo a passo em `docs/operacao.md`, seção "Domínio").
 - [ ] **Template de e-mail OTP** (Supabase → Auth → Email Templates): conferir se "Magic Link" e
@@ -60,6 +71,8 @@
 - [ ] Mitigar a dedução por subtração (arredondamento das contagens demográficas), ver
       `docs/arquitetura.md` §5.1
 - [x] Perfil: dados pessoais, troca de time (180 dias), troca de endereço (90 dias), excluir conta, sair
+- [x] Site premium (ux-site §11): home, mapa, ranking/panorama, times, comparar, conta, perfil, privacidade
+      (branch `feat/site-premium`, 2026-12-04)
 
 ## Fase 4 — Lançamento
 
