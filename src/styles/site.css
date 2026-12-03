@@ -324,6 +324,24 @@ button:disabled {
   border-bottom: 1px solid transparent;
 }
 
+/* Topo transparente (hero da home): degradê do azul-noite para transparente,
+   um pouco além da barra, para nenhum rótulo do mapa ficar sob o menu. */
+.s-topo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--s-topo) + 48px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 21, 33, 0.96) 0%, rgba(6, 21, 33, 0.8) 45%, rgba(6, 21, 33, 0) 100%);
+  transition: opacity var(--s-medio) var(--s-curva);
+}
+
+.s-topo--solido::before,
+.s-topo--rolado::before {
+  opacity: 0;
+}
+
 .s-topo--solido,
 .s-topo--rolado {
   background: rgba(6, 21, 33, 0.85);
