@@ -35,16 +35,6 @@ export function Rodape() {
         </div>
         <div className="s-rodape__linha s-legenda">
           <p>Dados agregados de torcedores cadastrados. Atualização em tempo real.</p>
-          <p>
-            Mapa ©{' '}
-            <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">
-              MapTiler
-            </a>{' '}
-            ©{' '}
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-              colaboradores do OpenStreetMap
-            </a>
-          </p>
         </div>
       </div>
     </footer>

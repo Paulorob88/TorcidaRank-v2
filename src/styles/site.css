@@ -1133,18 +1133,19 @@ button:disabled {
   inset: 0;
 }
 
+/* Crédito único do mapa (MapTiler/OSM): discreto, mas legível sobre qualquer fundo. */
 .s-mapa .maplibregl-ctrl.maplibregl-ctrl-attrib {
-  background: none;
-  margin: 0;
-  padding: 0 6px 2px;
-  font-size: 10px;
-  line-height: 1.6;
+  margin: 0 8px 8px 0;
+  padding: 0 8px;
+  border-radius: var(--tr-r-pill);
+  background: rgba(6, 21, 33, 0.72);
+  font-size: 11px;
+  line-height: 1.8;
 }
 
 .s-mapa .maplibregl-ctrl-attrib,
 .s-mapa .maplibregl-ctrl-attrib a {
   color: var(--tr-t2);
-  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
 }
 
 .s-mapa .maplibregl-ctrl-attrib a {
