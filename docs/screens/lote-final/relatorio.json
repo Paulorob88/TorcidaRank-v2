@@ -1,0 +1,310 @@
+[
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/mapa",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking?nivel=bairro",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking/panorama",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/times",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/times/palmeiras",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/perfil",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/entrar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/cadastro",
+    "tela": "1440",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/privacidade",
+    "tela": "1440",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/rota-que-nao-existe",
+    "tela": "1440",
+    "urlFinal": "/rota-que-nao-existe",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/mapa",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking?nivel=bairro",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/ranking/panorama",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/times",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/times/palmeiras",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/comparar",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/perfil",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/entrar",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/cadastro",
+    "tela": "390",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/privacidade",
+    "tela": "390",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/rota-que-nao-existe",
+    "tela": "390",
+    "urlFinal": "/rota-que-nao-existe",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/mapa",
+    "tela": "1440",
+    "urlFinal": "/mapa?z=3.75&c=-54.3500%2C-15.1420",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking",
+    "tela": "1440",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking?nivel=bairro",
+    "tela": "1440",
+    "urlFinal": "/ranking?nivel=bairro",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking/panorama",
+    "tela": "1440",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/times",
+    "tela": "1440",
+    "urlFinal": "/times",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/times/palmeiras",
+    "tela": "1440",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/perfil",
+    "tela": "1440",
+    "urlFinal": "/perfil",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/mapa",
+    "tela": "390",
+    "urlFinal": "/mapa?z=2.00&c=-54.3500%2C-15.1420",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking",
+    "tela": "390",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking?nivel=bairro",
+    "tela": "390",
+    "urlFinal": "/ranking?nivel=bairro",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/ranking/panorama",
+    "tela": "390",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/times",
+    "tela": "390",
+    "urlFinal": "/times",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/times/palmeiras",
+    "tela": "390",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar",
+    "tela": "390",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/perfil",
+    "tela": "390",
+    "urlFinal": "/perfil",
+    "erros": []
+  }
+]
