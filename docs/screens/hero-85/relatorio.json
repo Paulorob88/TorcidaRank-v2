@@ -1,0 +1,30 @@
+[
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  }
+]

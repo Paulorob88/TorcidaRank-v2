@@ -24,15 +24,15 @@
   inset: 0;
 }
 
-/* Scrim: azul-noite sólido à esquerda até transparente em ~55% da largura,
-   para o texto nunca ficar sobre o mapa. */
+/* Scrim: o Brasil ocupa ~85% da altura e o oeste passa sob o texto; o azul-noite a 86–90%
+   deixa o país apenas sugerido ali e garante contraste AA do texto (medido no QA). */
 .home-hero__mapa::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #061521 0%, #061521 34%, rgba(6, 21, 33, 0.6) 42%, rgba(6, 21, 33, 0) 50%),
+    linear-gradient(90deg, rgba(6, 21, 33, 0.9) 0%, rgba(6, 21, 33, 0.86) 30%, rgba(6, 21, 33, 0.72) 42%, rgba(6, 21, 33, 0) 54%),
     linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0) 14%);
 }
 

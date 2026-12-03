@@ -14,7 +14,7 @@ export { AttributionControl, Map as MapaLibre, type GeoJSONSource, type MapLayer
 const URL_ESTILO = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${import.meta.env.VITE_MAPTILER_KEY}`
 
 /** Folga do enquadramento do Brasil (px), além do padding do próprio mapa. */
-const FOLGA_BRASIL = 24
+export const FOLGA_BRASIL = 24
 
 /** Marca dos eventos de movimento disparados por enquadrarBrasil. */
 export const MOVIMENTO_BRASIL = { enquadramentoBrasil: true }

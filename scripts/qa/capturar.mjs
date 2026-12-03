@@ -57,6 +57,7 @@ const RUIDO_AMBIENTE = /GL Driver Message|GPU stall due to ReadPixels/
 const RUIDO_CAPTURA = /^\[\.WebGL-/
 
 import { rodarCliques } from './cliques.mjs'
+import { medirContrasteHero } from './contrasteHero.mjs'
 import { ligarSessaoDeTeste } from './sessaoTeste.mjs'
 
 const TELAS = [
@@ -166,6 +167,11 @@ writeFileSync(join(saida, `${prefixo}relatorio.json`), JSON.stringify(relatorio,
 for (const r of relatorio) {
   console.log(`${r.erros.length ? 'ERRO' : 'ok  '} ${r.passada.padEnd(7)} ${r.tela} ${r.rota} -> ${r.urlFinal}`)
   for (const e of r.erros) console.log('     ' + e)
+}
+
+// Contraste do texto do hero sobre o mapa (o axe não mede texto sobre canvas): com a home no filtro.
+if (!nomes || nomes.includes('home')) {
+  if (!(await medirContrasteHero(base, saida))) falhou = true
 }
 
 // Cliques reais (topo, menu do avatar, teclado, exclusão): sem filtro de rotas, ou com "cliques" no filtro.

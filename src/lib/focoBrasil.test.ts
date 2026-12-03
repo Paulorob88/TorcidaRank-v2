@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StyleSpecification } from 'maplibre-gl'
-import { focarNoBrasil, mascaraMundoMenosBrasil } from './focoBrasil'
+import { focarNoBrasil, mascaraMundoMenosBrasil, paddingHeroBrasil, proporcaoBrasil } from './focoBrasil'
 
 function area(anel: number[][]): number {
   let s = 0
@@ -36,5 +36,25 @@ describe('focarNoBrasil', () => {
     const r = focarNoBrasil(estilo)
     expect(r.layers.at(-1)?.id).toBe('mascara-brasil')
     expect(r.sources['mascara-brasil']).toBeDefined()
+  })
+})
+
+describe('paddingHeroBrasil (Brasil com 85% da altura do hero)', () => {
+  const base = { largura: 1440, altura: 900, direita: 400, topo: 64, fracao: 0.85, folga: 24 }
+  it('a área livre tem a altura e a largura do país na altura pedida', () => {
+    const p = paddingHeroBrasil(base)
+    const alvo = 900 * 0.85
+    expect(900 - p.top - p.bottom).toBeCloseTo(alvo + 48, 0)
+    expect(1440 - p.left - p.right).toBeCloseTo(alvo * proporcaoBrasil() + 48, 0)
+    expect(p.right).toBe(400)
+  })
+  it('a proporção do Brasil na Mercator é quase quadrada', () => {
+    expect(proporcaoBrasil()).toBeGreaterThan(0.9)
+    expect(proporcaoBrasil()).toBeLessThan(1)
+  })
+  it('nunca devolve padding negativo', () => {
+    const p = paddingHeroBrasil({ ...base, largura: 900, altura: 1200 })
+    expect(p.left).toBe(0)
+    expect(p.bottom).toBeGreaterThanOrEqual(0)
   })
 })

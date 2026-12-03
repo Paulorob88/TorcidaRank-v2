@@ -14,8 +14,8 @@ import { Seletor } from '../../components/site/Seletor'
 import { coresComparacao, EMPATE } from '../../lib/coresComparacao'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
-import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
-import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
+import { BOUNDS_BRASIL, paddingHeroBrasil } from '../../lib/focoBrasil'
+import { enquadrarBrasil, FOLGA_BRASIL, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { useMidia } from '../../lib/useMidia'
 import { useCatalogo } from '../../lib/useCatalogo'
@@ -136,21 +136,14 @@ function prepararMapaHero(m: MapaLibre) {
   if (!window.matchMedia('(min-width: 1024px)').matches) m.dragPan.disable()
 }
 
-/** Borda direita do que está escrito no elemento (a caixa de um parágrafo vai além da linha mais longa). */
-function fimDoConteudo(el: Element): number {
-  const faixa = document.createRange()
-  faixa.selectNodeContents(el)
-  return faixa.getBoundingClientRect().right
-}
+/** Brasil com ~85% da altura do hero, encostado no painel; o oeste passa sob o degradê do texto. No celular, nos 55% de cima. */
+const FRACAO_BRASIL_HERO = 0.85
 
-/** Brasil no vão entre o texto (esquerda) e o painel ancorado à direita; no celular, nos 55% de cima. */
-function ajustarPaddingHero(m: MapaLibre, texto: HTMLElement | null, painel: HTMLElement | null) {
+function ajustarPaddingHero(m: MapaLibre, painel: HTMLElement | null) {
   if (window.matchMedia('(min-width: 1024px)').matches) {
-    // Largura da coluna de texto: subtítulo (44 caracteres), botão e link. O selo e o título não entram:
-    // o fim do título em 2 linhas passa da coluna, mas fica sobre o scrim.
-    const esquerda = texto ? Math.round(Math.max(...[...texto.querySelectorAll('.home-hero__apoio, .home-hero__acao, .home-hero__explorar')].map(fimDoConteudo))) : Math.round(window.innerWidth * 0.4)
+    const c = m.getContainer()
     const direita = painel ? Math.round(painel.getBoundingClientRect().width) : 400
-    m.setPadding({ top: 64, bottom: 0, left: esquerda, right: direita })
+    m.setPadding(paddingHeroBrasil({ largura: c.clientWidth, altura: c.clientHeight, direita, topo: 64, fracao: FRACAO_BRASIL_HERO, folga: FOLGA_BRASIL }))
   } else {
     m.setPadding({ top: 72, left: 16, right: 16, bottom: Math.round(m.getContainer().clientHeight * 0.06) })
   }
@@ -158,7 +151,6 @@ function ajustarPaddingHero(m: MapaLibre, texto: HTMLElement | null, painel: HTM
 
 function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: ReactNode }) {
   const mapaRef = useRef<MapaLibre | null>(null)
-  const textoRef = useRef<HTMLDivElement | null>(null)
   const painelRef = useRef<HTMLDivElement | null>(null)
   const [pausado, setPausado] = useState(false)
   const [mapaPronto, setMapaPronto] = useState(false)
@@ -166,7 +158,7 @@ function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: R
   const aoCriar = useCallback((m: MapaLibre) => {
     mapaRef.current = m
     prepararMapaHero(m)
-    ajustarPaddingHero(m, textoRef.current, painelRef.current)
+    ajustarPaddingHero(m, painelRef.current)
     enquadrarBrasil(m, false)
     setMapaPronto(true)
   }, [])
@@ -177,7 +169,7 @@ function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: R
       cancelAnimationFrame(quadro)
       quadro = requestAnimationFrame(() => {
         const m = mapaRef.current
-        if (m) ajustarPaddingHero(m, textoRef.current, painelRef.current)
+        if (m) ajustarPaddingHero(m, painelRef.current)
       })
     }
     window.addEventListener('resize', aoRedimensionar)
@@ -233,7 +225,7 @@ function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: R
       </div>
 
       <div className="s-container home-hero__conteudo">
-        <div className="home-hero__texto" ref={textoRef}>
+        <div className="home-hero__texto">
           <p className="home-hero__ao-vivo" aria-live="polite">
             <SeloAoVivo>
               {totais.tipo === 'ok' && !vazio && ` · ${rotuloTorcedores(totais.valor)}`}

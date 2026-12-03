@@ -8,6 +8,30 @@ export const BOUNDS_BRASIL: [[number, number], [number, number]] = [
   [-34.7, 5.3],
 ]
 
+/** Largura ÷ altura do Brasil na projeção Web Mercator (a do mapa). */
+export function proporcaoBrasil(): number {
+  const [[oeste, sul], [leste, norte]] = BOUNDS_BRASIL
+  const y = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
+  return ((leste - oeste) * Math.PI) / 180 / (y(norte) - y(sul))
+}
+
+/**
+ * Padding do mapa do hero (desktop) para o Brasil ter `fracao` da altura do hero:
+ * a área livre à direita do padding esquerdo tem a largura exata do país nessa
+ * altura (+ a folga do enquadramento); o que sobra à esquerda fica sob o degradê
+ * do texto. Embaixo, o padding fecha a altura pedida.
+ */
+export function paddingHeroBrasil({ largura, altura, direita, topo, fracao, folga }: { largura: number; altura: number; direita: number; topo: number; fracao: number; folga: number }) {
+  const alvo = altura * fracao
+  const larguraPais = alvo * proporcaoBrasil() + 2 * folga
+  return {
+    top: topo,
+    right: direita,
+    bottom: Math.max(0, Math.round(altura - topo - alvo - 2 * folga)),
+    left: Math.max(0, Math.round(largura - direita - larguraPais)),
+  }
+}
+
 /**
  * Limite de arrasto: o Brasil com folga, para não perder o país de vista.
  * Largo em longitude porque o MapLibre aproxima o zoom até a tela caber no
