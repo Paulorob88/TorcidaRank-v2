@@ -49,8 +49,9 @@
   --s-rampa: linear-gradient(90deg, rgba(0, 120, 255, 0.35), #0078ff 20%, #00d5ff 45%, #ffc928 70%, #ffe07a 85%, #fff);
 
   /* Comparar: lado A gold, lado B cyan (ux-site §5.5) */
-  --s-lado-a: var(--tr-gold);
-  --s-lado-b: var(--tr-cyan);
+  /* Time × Time: sobrescritas na página com as cores dos times (coresComparacao). */
+  --s-lado-a: var(--s-borda);
+  --s-lado-b: var(--s-borda);
   --s-empate: #8fa7c2;
 }
 
@@ -1196,6 +1197,26 @@ button:disabled {
 .s-dica-mapa strong {
   display: block;
   font-family: var(--tr-font-display);
+}
+
+.s-dica-mapa__lider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s-dica-mapa__placar {
+  display: block;
+  color: var(--tr-t2);
+}
+
+/* Bolinha de cor do Time × Time (legenda e dica), com o anel de 2 px do mapa. */
+.s-ponto-lado {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid;
 }
 
 /* ── Diálogo ────────────────────────────────────────────── */

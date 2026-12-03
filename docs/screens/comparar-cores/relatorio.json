@@ -1,0 +1,58 @@
+[
+  {
+    "passada": "anonimo",
+    "rota": "/comparar?a=flamengo&b=corinthians",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/comparar?a=flamengo&b=sao-paulo",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/comparar?a=flamengo&b=corinthians",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
+    "rota": "/comparar?a=flamengo&b=sao-paulo",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar?a=flamengo&b=corinthians",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar?a=flamengo&b=sao-paulo",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=flamengo&b=sao-paulo",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar?a=flamengo&b=corinthians",
+    "tela": "390",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
+    "erros": []
+  },
+  {
+    "passada": "logado",
+    "rota": "/comparar?a=flamengo&b=sao-paulo",
+    "tela": "390",
+    "urlFinal": "/comparar?a=flamengo&b=sao-paulo",
+    "erros": []
+  }
+]

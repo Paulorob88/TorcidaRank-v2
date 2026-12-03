@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icone } from '../../components/Icone'
-import { MapaDuelo } from '../../components/mapa/MapaDuelo'
+import { MapaDuelo, PontoLado, type LadosDuelo } from '../../components/mapa/MapaDuelo'
 import { CopiarLink } from '../../components/site/CopiarLink'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { Seletor } from '../../components/site/Seletor'
+import { corDoLadoA, coresComparacao, EMPATE } from '../../lib/coresComparacao'
 import { disputasApertadas } from '../../lib/duelo'
 import { formatarInteiro, formatarPercentual } from '../../lib/formatar'
 import { useSeo } from '../../lib/seo'
@@ -87,9 +88,12 @@ export default function Comparar() {
   }, [chave]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const atual = a && b && carga?.chave === chave ? carga : null
+  // Cores dos times com a regra de contraste; com um lado só, ele usa a própria cor.
+  const cores = a && b ? coresComparacao(a, b) : { a: a ? corDoLadoA(a) : null, b: b ? corDoLadoA(b) : null }
+  const estiloCores = { ...(cores.a && { '--s-lado-a': cores.a }), ...(cores.b && { '--s-lado-b': cores.b }) } as CSSProperties
 
   return (
-    <div className="s-pagina">
+    <div className="s-pagina" style={estiloCores}>
       <div className="s-container">
         <header className="s-pagina__cabecalho">
           <p className="s-sobretitulo">Comparar</p>
@@ -110,7 +114,9 @@ export default function Comparar() {
 
         {(!a || !b) && times.length > 0 && !precisaSugestao && (
           <Vazio icone="compare_arrows" titulo="Escolha dois times diferentes">
-            O lado dourado e o lado ciano aparecem assim que os dois estiverem escolhidos.
+            {a || b
+              ? `${(a ?? b)?.nome} já está escolhido. Escolha o outro time para ver o placar e o mapa, cada um na cor do próprio time.`
+              : 'Escolha o Time 1 e o Time 2 para ver o placar e o mapa, cada um na cor do próprio time.'}
           </Vazio>
         )}
         {a && b && !atual && (
@@ -120,7 +126,9 @@ export default function Comparar() {
           </div>
         )}
         {atual?.tipo === 'erro' && <ErroCarga onTentar={() => setTentativa((n) => n + 1)} />}
-        {a && b && atual?.tipo === 'ok' && <Resultado a={a} b={b} duelo={atual.duelo} />}
+        {a && b && atual?.tipo === 'ok' && cores.a && cores.b && (
+          <Resultado a={a} b={b} duelo={atual.duelo} lados={{ a: { nome: a.nome, cor: cores.a }, b: { nome: b.nome, cor: cores.b } }} />
+        )}
       </div>
     </div>
   )
@@ -130,7 +138,7 @@ function LadoSeletor({ lado, time, times, outro, onMudar }: { lado: 'a' | 'b'; t
   return (
     <div className={`comparar-lado comparar-lado--${lado}`}>
       <Monograma time={time} tamanho={40} decorativo />
-      <Seletor rotulo={lado === 'a' ? 'Time dourado' : 'Time ciano'} valor={time?.slug ?? ''} onMudar={(v) => onMudar(v || null)}>
+      <Seletor rotulo={lado === 'a' ? 'Time 1' : 'Time 2'} valor={time?.slug ?? ''} onMudar={(v) => onMudar(v || null)}>
         <option value="">Escolha um time</option>
         {times
           .filter((t) => t.id !== outro?.id)
@@ -162,7 +170,7 @@ function LinhaPlacar({ rotulo, a, b }: { rotulo: string; a: number; b: number })
   )
 }
 
-function Resultado({ a, b, duelo }: { a: Time; b: Time; duelo: Duelo }) {
+function Resultado({ a, b, duelo, lados }: { a: Time; b: Time; duelo: Duelo; lados: LadosDuelo }) {
   if (duelo.totalA + duelo.totalB === 0) {
     return (
       <Vazio
@@ -206,20 +214,21 @@ function Resultado({ a, b, duelo }: { a: Time; b: Time; duelo: Duelo }) {
         </h2>
         <MapaDuelo
           duelo={duelo}
+          lados={lados}
           className="comparar-mapa__mapa"
-          rotulo={`Mapa das cidades: dourado onde ${a.nome} tem mais torcedores, ciano onde ${b.nome} tem mais, cinza no empate. A tabela abaixo traz as disputas.`}
+          rotulo={`Mapa das cidades: um círculo por cidade na cor de ${a.nome} onde ele tem mais torcedores, na cor de ${b.nome} onde ele tem mais, cinza no empate. A tabela abaixo traz as disputas.`}
         />
         <ul className="comparar-legenda" aria-label="Legenda do mapa">
           <li>
-            <span className="comparar-legenda__ponto comparar-legenda__ponto--a" aria-hidden="true" />
-            {a.nome} lidera
+            <PontoLado cor={lados.a.cor} />
+            {a.nome} na frente
           </li>
           <li>
-            <span className="comparar-legenda__ponto comparar-legenda__ponto--b" aria-hidden="true" />
-            {b.nome} lidera
+            <PontoLado cor={lados.b.cor} />
+            {b.nome} na frente
           </li>
           <li>
-            <span className="comparar-legenda__ponto comparar-legenda__ponto--empate" aria-hidden="true" />
+            <PontoLado cor={EMPATE} />
             Empate
           </li>
           <li className="s-legenda">Tamanho do círculo = torcedores dos dois times somados</li>
@@ -240,10 +249,16 @@ function Resultado({ a, b, duelo }: { a: Time; b: Time; duelo: Duelo }) {
                 <tr>
                   <th scope="col">Cidade</th>
                   <th scope="col" className="comparar-tabela__num">
-                    {a.sigla}
+                    <span className="comparar-tabela__sigla">
+                      <PontoLado cor={lados.a.cor} />
+                      {a.sigla}
+                    </span>
                   </th>
                   <th scope="col" className="comparar-tabela__num">
-                    {b.sigla}
+                    <span className="comparar-tabela__sigla">
+                      <PontoLado cor={lados.b.cor} />
+                      {b.sigla}
+                    </span>
                   </th>
                   <th scope="col" className="comparar-tabela__num">
                     Diferença
@@ -260,8 +275,8 @@ function Resultado({ a, b, duelo }: { a: Time; b: Time; duelo: Duelo }) {
                         <Link to={`/mapa?sel=municipio:${d.areaId}`}>{c?.nome ?? 'Cidade'}</Link>
                         {c?.uf && <span className="s-legenda"> · {c.uf}</span>}
                       </th>
-                      <td className="comparar-tabela__num s-num comparar-tabela__a">{formatarInteiro(d.a)}</td>
-                      <td className="comparar-tabela__num s-num comparar-tabela__b">{formatarInteiro(d.b)}</td>
+                      <td className="comparar-tabela__num s-num">{formatarInteiro(d.a)}</td>
+                      <td className="comparar-tabela__num s-num">{formatarInteiro(d.b)}</td>
                       <td className="comparar-tabela__num s-num">
                         {d.a === d.b ? 'Empate' : soma >= 5 ? formatarPercentual(Math.abs(d.a - d.b) / soma) : formatarInteiro(Math.abs(d.a - d.b))}
                       </td>

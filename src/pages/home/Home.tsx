@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
 import { Icone } from '../../components/Icone'
 import { RankingBarras, type LinhaRankingBarras } from '../../components/RankingBarras'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
-import { MapaDuelo } from '../../components/mapa/MapaDuelo'
+import { MapaDuelo, PontoLado } from '../../components/mapa/MapaDuelo'
 import { BotaoGoogle } from '../../components/conta/BotaoGoogle'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 import { Seletor } from '../../components/site/Seletor'
+import { coresComparacao, EMPATE } from '../../lib/coresComparacao'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
 import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
@@ -457,6 +458,7 @@ function SecaoDuelo({ times, timePorId }: { times: Time[]; timePorId: Map<number
   }, [prontos]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const dados = carga.tipo === 'ok' ? carga.valor : null
+  const cores = dados ? coresComparacao(dados.a, dados.b) : null
 
   return (
     <section className="s-secao" aria-labelledby="home-duelo">
@@ -477,12 +479,13 @@ function SecaoDuelo({ times, timePorId }: { times: Time[]; timePorId: Map<number
         {carga.tipo === 'erro' && <ErroCarga />}
 
         {carga.tipo === 'ok' && dados && (
-          <div className="home-duelo">
+          <div className="home-duelo" style={{ '--s-lado-a': cores?.a, '--s-lado-b': cores?.b } as CSSProperties}>
             <MapaDuelo
               duelo={dados.duelo}
+              lados={{ a: { nome: dados.a.nome, cor: cores?.a ?? EMPATE }, b: { nome: dados.b.nome, cor: cores?.b ?? EMPATE } }}
               interativo={false}
               className="home-duelo__mapa"
-              rotulo={`Mapa das cidades: dourado onde ${dados.a.nome} tem mais torcedores, ciano onde ${dados.b.nome} tem mais, cinza no empate.`}
+              rotulo={`Mapa das cidades: um círculo por cidade na cor de ${dados.a.nome} onde ele tem mais torcedores, na cor de ${dados.b.nome} onde ele tem mais, cinza no empate.`}
             />
             <div className="home-duelo__placar">
               <div className="home-duelo__lado home-duelo__lado--a">
@@ -507,15 +510,15 @@ function SecaoDuelo({ times, timePorId }: { times: Time[]; timePorId: Map<number
               )}
               <ul className="home-duelo__legenda" aria-label="Legenda do mapa">
                 <li>
-                  <span className="home-duelo__ponto home-duelo__ponto--a" aria-hidden="true" />
+                  <PontoLado cor={cores?.a ?? EMPATE} />
                   {dados.a.nome} na frente
                 </li>
                 <li>
-                  <span className="home-duelo__ponto home-duelo__ponto--b" aria-hidden="true" />
+                  <PontoLado cor={cores?.b ?? EMPATE} />
                   {dados.b.nome} na frente
                 </li>
                 <li>
-                  <span className="home-duelo__ponto home-duelo__ponto--empate" aria-hidden="true" />
+                  <PontoLado cor={EMPATE} />
                   Empate
                 </li>
               </ul>

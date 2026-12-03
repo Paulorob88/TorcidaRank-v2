@@ -348,24 +348,6 @@
   gap: var(--s-2);
 }
 
-.home-duelo__ponto {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.home-duelo__ponto--a {
-  background: var(--s-lado-a);
-}
-
-.home-duelo__ponto--b {
-  background: var(--s-lado-b);
-}
-
-.home-duelo__ponto--empate {
-  background: var(--s-empate);
-}
-
 .home-duelo__escolha {
   display: grid;
   grid-template-columns: 1fr 1fr auto;

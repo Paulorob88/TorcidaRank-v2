@@ -333,16 +333,17 @@ torcedores aparecem esmaecidos com "sem torcedores ainda".
 │ Cidades lideradas  2                    0                                    │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ ▓▓▓▓▓▓ mapa "quem lidera onde" (círculo por cidade/bairro) ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-│ legenda:  ● A lidera (gold)   ● B lidera (cyan)   ◐ empate (cinza)  tamanho = soma A+B │
+│ legenda:  ● A na frente (cor de A)  ● B na frente (cor de B)  ● empate (cinza)  tamanho = A+B │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Disputas mais apertadas: cidades onde a diferença é ≤ 10 % (tabela)           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Cores A × B.** Lado A sempre **gold** e lado B sempre **cyan**, não as cores dos times. Dois
-  verdes, como Palmeiras e Goiás, seriam ilegíveis; gold × cyan já foi validado para daltonismo
-  na etapa anterior (skill dataviz). A identidade de cada time vem do monograma e do nome ao lado,
-  nunca só da cor.
+- **Cores A × B** (substituído em 2026-12-04; era gold × cyan fixo). Cada lado usa a cor do time pela
+  regra de contraste de `src/lib/coresComparacao.ts`: primária → secundária → branco → cyan, com ≥ 3:1
+  contra #0B1F33, e o lado B claramente distinto do A. Dois verdes ou dois vermelhos resolvem-se pela
+  regra (o B cai para a alternativa). A cor nunca é a única pista: nome do time na dica de cada
+  círculo, na legenda e no placar. Detalhes em `docs/decisoes.md`.
 - **Mapa.** É um MapLibre com camada `circle` por município (zoom < 8) ou bairro (zoom ≥ 12) a partir
   de `stats_contagem([municipio_ibge_id, time_id], time ∈ {A, B})`. O centroide vem de `municipios_ibge`.
 - **Celular.** O placar fica em cima, o mapa em 60 vh e a tabela embaixo.
@@ -539,7 +540,7 @@ Também redesenho a atribuição: texto pequeno `--tr-t3` no canto inferior dire
 2. **Estatísticas:** seção **"Panorama"** do ranking (públicas até 2026-12-04; agora exigem login, como o ranking) (`/ranking/panorama`; `/estatisticas`
    e `/stats` redirecionam para ela). Recortes com sexo ou idade respeitam o K = 5.
 3. **% do líder:** só aparece com ≥ 5 torcedores no território.
-4. **Comparar:** gold × cyan. As cores dos times aparecem só nos monogramas.
+4. **Comparar:** cores dos times com regra de contraste (2026-12-04; antes gold × cyan). Ver §5.5.
 5. **Heatmap:** escala adaptativa log + p90 + camada de presença, **com a correção de raio** do §8.
 6. **Cadastro incompleto** (revisto em 2026-12-04: as páginas que exigem login levam à etapa que falta)**:** navegava livremente por todo o site com o selo "Completar cadastro". Ele só **entra
    no mapa e no ranking** (nas contagens) depois de completo, o que já acontece nos dados: sem bairro e time,
