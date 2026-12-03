@@ -16,7 +16,6 @@
 import { chromium } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [base = 'http://localhost:5173', saida = 'docs/screens', prefixo = '', filtro = ''] = process.argv.slice(2)
@@ -41,7 +40,7 @@ const TODAS = [
 ]
 const nomes = filtro ? filtro.split(',').map((n) => n.trim()) : null
 const ROTAS = nomes ? TODAS.filter((r) => nomes.includes(r.nome)) : TODAS
-if (ROTAS.length === 0) {
+if (ROTAS.length === 0 && !nomes?.includes('cliques')) {
   console.error(`Nenhuma rota com esses nomes: ${filtro}. Opções: ${TODAS.map((r) => r.nome).join(', ')}`)
   process.exit(2)
 }
@@ -55,63 +54,8 @@ const RUIDO_AMBIENTE = /GL Driver Message|GPU stall due to ReadPixels/
 // são ignorados só durante a captura.
 const RUIDO_CAPTURA = /^\[\.WebGL-/
 
-// ── Sessão de teste (só no Playwright) ──
-function lerEnv(nome) {
-  for (const arquivo of ['.env.local', '.env']) {
-    try {
-      const linha = readFileSync(arquivo, 'utf8').split(/\r?\n/).find((l) => l.startsWith(nome + '='))
-      if (linha) return linha.slice(nome.length + 1).trim()
-    } catch {
-      // arquivo ausente
-    }
-  }
-  return ''
-}
-const SUPABASE_URL = lerEnv('VITE_SUPABASE_URL')
-const CHAVE_PUBLICA = lerEnv('VITE_SUPABASE_PUBLISHABLE_KEY')
-const REF = new URL(SUPABASE_URL || 'https://x.supabase.co').hostname.split('.')[0]
-const USUARIO_TESTE = {
-  id: '00000000-0000-4000-8000-00000000qa01'.replace('qa01', '0a01'),
-  aud: 'authenticated',
-  role: 'authenticated',
-  email: 'sessao.teste@gmail.com',
-  email_confirmed_at: '2026-12-04T00:00:00Z',
-  app_metadata: { provider: 'google', providers: ['google'] },
-  user_metadata: { full_name: 'Sessão de Teste' },
-  created_at: '2026-12-04T00:00:00Z',
-}
-const PERFIL_TESTE = {
-  bairro_id: 156982, // Vila Carbone, São Paulo (bairro real)
-  time_id: 2,
-  cep: '02752080',
-  city: 'São Paulo',
-  state: 'SP',
-  neighborhood: 'Vila Carbone',
-  latitude: null,
-  longitude: null,
-  sexo: 'prefiro_nao_informar',
-  data_nascimento: '1990-01-01',
-  cpf: null,
-  phone: null,
-}
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
-const EXPIRA = Math.floor(Date.now() / 1000) + 6 * 3600
-const TOKEN_TESTE = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: USUARIO_TESTE.id, email: USUARIO_TESTE.email, role: 'authenticated', exp: EXPIRA })}.teste`
-
-async function ligarSessaoDeTeste(contexto) {
-  if (!SUPABASE_URL || !CHAVE_PUBLICA) throw new Error('VITE_SUPABASE_URL/PUBLISHABLE_KEY ausentes no .env.local')
-  const sessao = { access_token: TOKEN_TESTE, refresh_token: 'teste', token_type: 'bearer', expires_in: 6 * 3600, expires_at: EXPIRA, user: USUARIO_TESTE }
-  await contexto.addInitScript(([chave, valor]) => localStorage.setItem(chave, valor), [`sb-${REF}-auth-token`, JSON.stringify(sessao)])
-  await contexto.route(`${SUPABASE_URL}/**`, async (rota) => {
-    const req = rota.request()
-    const url = req.url()
-    if (url.includes('/auth/v1/user')) return rota.fulfill({ json: USUARIO_TESTE })
-    if (url.includes('/auth/v1/')) return rota.fulfill({ status: 204, body: '' })
-    if (url.includes('/rest/v1/user_profiles') && req.method() === 'GET') return rota.fulfill({ json: PERFIL_TESTE })
-    const cabecalhos = { ...req.headers(), authorization: `Bearer ${CHAVE_PUBLICA}` }
-    return rota.continue({ headers: cabecalhos })
-  })
-}
+import { rodarCliques } from './cliques.mjs'
+import { ligarSessaoDeTeste } from './sessaoTeste.mjs'
 
 const TELAS = [
   { nome: '1440', viewport: { width: 1440, height: 900 }, mobile: false },
@@ -220,5 +164,11 @@ writeFileSync(join(saida, `${prefixo}relatorio.json`), JSON.stringify(relatorio,
 for (const r of relatorio) {
   console.log(`${r.erros.length ? 'ERRO' : 'ok  '} ${r.passada.padEnd(7)} ${r.tela} ${r.rota} -> ${r.urlFinal}`)
   for (const e of r.erros) console.log('     ' + e)
+}
+
+// Cliques reais (topo, menu do avatar, teclado, exclusão): sem filtro de rotas, ou com "cliques" no filtro.
+if (!nomes || nomes.includes('cliques')) {
+  const cliques = await rodarCliques(base, saida)
+  if (cliques.some((c) => c.erros.length)) falhou = true
 }
 process.exit(falhou ? 1 : 0)
