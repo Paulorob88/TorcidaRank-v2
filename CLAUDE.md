@@ -17,8 +17,9 @@
 
 Versão **web** do TorcidaRank (site instalável no celular), sucessora do app Flutter
 `TorcidaRank-app-v1` (congelado em 2026-12-01 por falta de recursos para publicar nas lojas).
-O usuário se cadastra informando o CEP e o time do coração, e vê o mapa de calor das
-torcidas do Brasil com drill-down estado → município → distrito → bairro, ranking e estatísticas.
+Site premium para desktop e celular (não um app portado). Mapa de calor e rankings são
+**públicos**; o cadastro (CEP + time) serve para participar, filtrar, comparar e ter perfil.
+Drill-down estado → município → distrito → bairro, ranking e estatísticas.
 
 ## Stack (aprovada em 2026-12-02)
 
@@ -43,7 +44,8 @@ torcidas do Brasil com drill-down estado → município → distrito → bairro,
 | `scripts/` | Pipeline IBGE/OSM em Dart standalone (manutenção do banco) | v1 |
 | `docs/`, `docs/adr/` | Produto, arquitetura, operação, ADRs 000–005 | v1 |
 | `docs/v1/` | `CHANGELOG.md` e `V1_LIMITATIONS.md` da v1 (histórico, só leitura) | v1 |
-| `design/reference/` | Protótipo React das telas v2 (`screens-v2.jsx`) — fonte da verdade visual | v1 |
+| `docs/ux-site.md` | **Fonte da verdade visual** do site (sitemap, fluxos, wireframes, decisões) — desde 2026-12-03 | novo |
+| `design/reference/` | Protótipo React das telas do app (`screens-v2.jsx`) — só referência de identidade (cores, tipografia, monogramas) | v1 |
 
 ## Como rodar
 

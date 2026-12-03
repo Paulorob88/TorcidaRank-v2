@@ -60,6 +60,16 @@
 
 ## Fase 4 — Lançamento
 
+- [ ] **Religar os 3 jobs do pg_cron antes do lançamento** (`enriquecer-bairros-pendentes`,
+      `popular-geom-poly-bairros`, `recalcular-heatmap-horario`). Ficam desligados durante o
+      desenvolvimento por decisão do Paulo (2026-12-03). Sem eles, bairros criados no cadastro
+      (`precisa_revisao`) não são enriquecidos.
+- [ ] Aplicar `backend/db/migrations/2026-12-04_k_anonimato_contagens.sql` (K = 5 em recortes com
+      sexo/idade, REVOKE de anon em change_team/change_address/delete_own_account/find_bairro_by_coords,
+      fim da leitura pública de `invite_codes`). Aguarda OK final do Paulo sobre o SQL.
+- [x] Códigos de convite: beta fechado descartado (2026-12-03). Tabela e dados mantidos; leitura pública
+      revogada na migration acima.
+
 - [x] PWA: manifest e ícones (sem service worker; offline não faz parte do escopo)
 - [x] Política de Privacidade pública em `/privacidade`
 - [ ] Remover seed (`DELETE FROM user_profiles WHERE origem = 'seed_dev'`)
