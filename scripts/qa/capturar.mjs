@@ -32,6 +32,8 @@ const TODAS = [
   { nome: 'comparar', caminho: '/comparar', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'comparar-fla-cor', caminho: '/comparar?a=flamengo&b=corinthians', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'comparar-fla-sao', caminho: '/comparar?a=flamengo&b=sao-paulo', esperaMapa: true, paginaInteira: true, protegida: true },
+  { nome: 'comparar-fla-cor-lidera', caminho: '/comparar?a=flamengo&b=corinthians&modo=lidera', esperaMapa: true, paginaInteira: true, protegida: true },
+  { nome: 'comparar-fla-sao-lidera', caminho: '/comparar?a=flamengo&b=sao-paulo&modo=lidera', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'perfil', caminho: '/perfil', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'entrar', caminho: '/entrar', esperaMapa: 'desktop', paginaInteira: true },
   { nome: 'cadastro', caminho: '/cadastro', esperaMapa: 'desktop', paginaInteira: true },

@@ -1,19 +1,25 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icone } from '../../components/Icone'
+import { MapaCalorDuelo } from '../../components/mapa/MapaCalorDuelo'
 import { MapaDuelo, PontoLado, type LadosDuelo } from '../../components/mapa/MapaDuelo'
 import { CopiarLink } from '../../components/site/CopiarLink'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { Seletor } from '../../components/site/Seletor'
-import { corDoLadoA, coresComparacao, EMPATE } from '../../lib/coresComparacao'
-import { disputasApertadas } from '../../lib/duelo'
+import { corDoLadoA, coresComparacao, EMPATE, misturarComBranco } from '../../lib/coresComparacao'
+import { disputasApertadas, type AreaDuelo } from '../../lib/duelo'
 import { formatarInteiro, formatarPercentual } from '../../lib/formatar'
 import { useSeo } from '../../lib/seo'
 import { useCatalogo } from '../../lib/useCatalogo'
 import type { Time } from '../../services/catalogo'
 import { buscarDuelo, timesMaisTorcedores, type Duelo } from '../../services/duelo'
 import './comparar.css'
+
+type ModoMapa = 'calor' | 'lidera'
+
+/** Cidades na tabela "Onde cada um lidera" (as de mais torcedores dos dois). */
+const CIDADES_NA_TABELA = 20
 
 type Carga = { chave: string; tipo: 'ok'; duelo: Duelo } | { chave: string; tipo: 'erro' }
 
@@ -46,7 +52,22 @@ export default function Comparar() {
     const p = new URLSearchParams()
     if (slugB) p.set('a', slugB)
     if (slugA) p.set('b', slugA)
+    if (modo === 'lidera') p.set('modo', 'lidera')
     setParams(p, { replace: true })
+  }
+
+  // Modo do mapa na URL (link copiável): calor (padrão) ou "quem lidera" (bolinhas).
+  const modo: ModoMapa = params.get('modo') === 'lidera' ? 'lidera' : 'calor'
+  function definirModo(novo: ModoMapa) {
+    setParams(
+      (atual) => {
+        const p = new URLSearchParams(atual)
+        if (novo === 'lidera') p.set('modo', 'lidera')
+        else p.delete('modo')
+        return p
+      },
+      { replace: true },
+    )
   }
 
   // Sem escolha: sugere os dois times com mais torcedores (ou completa o lado que falta).
@@ -127,7 +148,7 @@ export default function Comparar() {
         )}
         {atual?.tipo === 'erro' && <ErroCarga onTentar={() => setTentativa((n) => n + 1)} />}
         {a && b && atual?.tipo === 'ok' && cores.a && cores.b && (
-          <Resultado a={a} b={b} duelo={atual.duelo} lados={{ a: { nome: a.nome, cor: cores.a }, b: { nome: b.nome, cor: cores.b } }} />
+          <Resultado a={a} b={b} duelo={atual.duelo} lados={{ a: { nome: a.nome, cor: cores.a }, b: { nome: b.nome, cor: cores.b } }} modo={modo} onModo={definirModo} />
         )}
       </div>
     </div>
@@ -170,7 +191,8 @@ function LinhaPlacar({ rotulo, a, b }: { rotulo: string; a: number; b: number })
   )
 }
 
-function Resultado({ a, b, duelo, lados }: { a: Time; b: Time; duelo: Duelo; lados: LadosDuelo }) {
+function Resultado({ a, b, duelo, lados, modo, onModo }: { a: Time; b: Time; duelo: Duelo; lados: LadosDuelo; modo: ModoMapa; onModo: (m: ModoMapa) => void }) {
+  const [saturacao, setSaturacao] = useState<number | null>(null)
   if (duelo.totalA + duelo.totalB === 0) {
     return (
       <Vazio
@@ -209,31 +231,74 @@ function Resultado({ a, b, duelo, lados }: { a: Time; b: Time; duelo: Duelo; lad
       </section>
 
       <section className="comparar-mapa" aria-labelledby="comparar-mapa-titulo">
-        <h2 id="comparar-mapa-titulo" className="s-h3">
-          Quem lidera onde
-        </h2>
-        <MapaDuelo
-          duelo={duelo}
-          lados={lados}
-          className="comparar-mapa__mapa"
-          rotulo={`Mapa das cidades: um círculo por cidade na cor de ${a.nome} onde ele tem mais torcedores, na cor de ${b.nome} onde ele tem mais, cinza no empate. A tabela abaixo traz as disputas.`}
-        />
-        <ul className="comparar-legenda" aria-label="Legenda do mapa">
-          <li>
-            <PontoLado cor={lados.a.cor} />
-            {a.nome} na frente
-          </li>
-          <li>
-            <PontoLado cor={lados.b.cor} />
-            {b.nome} na frente
-          </li>
-          <li>
-            <PontoLado cor={EMPATE} />
-            Empate
-          </li>
-          <li className="s-legenda">Tamanho do círculo = torcedores dos dois times somados</li>
-        </ul>
+        <div className="comparar-mapa__cabecalho">
+          <h2 id="comparar-mapa-titulo" className="s-h3">
+            {modo === 'calor' ? 'Onde cada torcida está' : 'Quem lidera onde'}
+          </h2>
+          <div className="s-alternancia" role="group" aria-label="Visualização do mapa">
+            <button type="button" className="s-alternancia__botao" aria-pressed={modo === 'calor'} onClick={() => onModo('calor')}>
+              <Icone nome="local_fire_department" tamanho={18} />
+              Calor
+            </button>
+            <button type="button" className="s-alternancia__botao" aria-pressed={modo === 'lidera'} onClick={() => onModo('lidera')}>
+              <Icone nome="radio_button_checked" tamanho={18} />
+              Quem lidera
+            </button>
+          </div>
+        </div>
+        {modo === 'calor' ? (
+          <>
+            <MapaCalorDuelo
+              timeA={a.id}
+              timeB={b.id}
+              lados={lados}
+              className="comparar-mapa__mapa"
+              aoEscala={(e) => setSaturacao(e.saturacao)}
+              rotulo={`Mapa de calor: torcedores de ${a.nome} na cor de ${a.nome} e de ${b.nome} na cor de ${b.nome}, na mesma escala. A tabela "Onde cada um lidera" traz os números.`}
+            />
+            <div className="comparar-legenda comparar-legenda--calor" aria-label="Legenda do mapa de calor" role="group">
+              {(['a', 'b'] as const).map((lado) => (
+                <div key={lado} className="comparar-escala">
+                  <span className="comparar-escala__nome">
+                    <PontoLado cor={lados[lado].cor} />
+                    {lados[lado].nome}
+                  </span>
+                  <span className="comparar-escala__barra" style={{ background: `linear-gradient(90deg, transparent, ${lados[lado].cor} 60%, ${misturarComBranco(lados[lado].cor, 0.4)})` }} aria-hidden="true" />
+                </div>
+              ))}
+              <p className="s-legenda comparar-escala__numeros">
+                Intensidade = torcedores, na mesma escala para os dois (log): de 1 a {saturacao ? `${formatarInteiro(Math.round(saturacao))} ou mais` : '…'} por ponto
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <MapaDuelo
+              duelo={duelo}
+              lados={lados}
+              className="comparar-mapa__mapa"
+              rotulo={`Mapa das cidades: um círculo por cidade na cor de ${a.nome} onde ele tem mais torcedores, na cor de ${b.nome} onde ele tem mais, cinza no empate. A tabela "Onde cada um lidera" traz os números.`}
+            />
+            <ul className="comparar-legenda" aria-label="Legenda do mapa">
+              <li>
+                <PontoLado cor={lados.a.cor} />
+                {a.nome} na frente
+              </li>
+              <li>
+                <PontoLado cor={lados.b.cor} />
+                {b.nome} na frente
+              </li>
+              <li>
+                <PontoLado cor={EMPATE} />
+                Empate
+              </li>
+              <li className="s-legenda">Tamanho do círculo = torcedores dos dois times somados</li>
+            </ul>
+          </>
+        )}
       </section>
+
+      <TabelaLideranca a={a} b={b} duelo={duelo} />
 
       <section className="s-cartao" aria-labelledby="comparar-disputas">
         <h2 id="comparar-disputas" className="s-h3 s-cartao__titulo">
@@ -289,5 +354,70 @@ function Resultado({ a, b, duelo, lados }: { a: Time; b: Time; duelo: Duelo; lad
         )}
       </section>
     </>
+  )
+}
+
+const nomeLider = (lado: AreaDuelo['lado'], a: Time, b: Time) => (lado === 'a' ? a.nome : lado === 'b' ? b.nome : 'Empate')
+
+/** "Onde cada um lidera": os mesmos dados do mapa em texto (estados e as cidades com mais torcedores). */
+function TabelaLideranca({ a, b, duelo }: { a: Time; b: Time; duelo: Duelo }) {
+  const cidades = [...duelo.areas].sort((x, y) => y.a + y.b - (x.a + x.b)).slice(0, CIDADES_NA_TABELA)
+  return (
+    <section className="s-cartao comparar-lideranca" aria-labelledby="comparar-lideranca">
+      <h2 id="comparar-lideranca" className="s-h3 s-cartao__titulo">
+        Onde cada um lidera
+      </h2>
+      <div className="comparar-tabela-rolagem">
+        <table className="comparar-tabela">
+          <caption className="so-leitor">
+            Torcedores de {a.nome} e de {b.nome} por estado e nas {cidades.length} cidades com mais torcedores dos dois, e quem lidera em cada lugar
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Lugar</th>
+              <th scope="col" className="comparar-tabela__num">{a.sigla}</th>
+              <th scope="col" className="comparar-tabela__num">{b.sigla}</th>
+              <th scope="col">Quem lidera</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="comparar-tabela__grupo">
+              <th scope="colgroup" colSpan={4}>
+                Estados
+              </th>
+            </tr>
+            {duelo.estados.map((e) => (
+              <tr key={`uf-${e.areaId}`}>
+                <th scope="row">
+                  {e.nome} <span className="s-legenda">· {e.sigla}</span>
+                </th>
+                <td className="comparar-tabela__num s-num">{formatarInteiro(e.a)}</td>
+                <td className="comparar-tabela__num s-num">{formatarInteiro(e.b)}</td>
+                <td>{nomeLider(e.lado, a, b)}</td>
+              </tr>
+            ))}
+            <tr className="comparar-tabela__grupo">
+              <th scope="colgroup" colSpan={4}>
+                Cidades
+              </th>
+            </tr>
+            {cidades.map((x) => {
+              const c = duelo.cidades.get(x.areaId)
+              return (
+                <tr key={`cidade-${x.areaId}`}>
+                  <th scope="row">
+                    <Link to={`/mapa?sel=municipio:${x.areaId}`}>{c?.nome ?? 'Cidade'}</Link>
+                    {c?.uf && <span className="s-legenda"> · {c.uf}</span>}
+                  </th>
+                  <td className="comparar-tabela__num s-num">{formatarInteiro(x.a)}</td>
+                  <td className="comparar-tabela__num s-num">{formatarInteiro(x.b)}</td>
+                  <td>{nomeLider(x.lado, a, b)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }

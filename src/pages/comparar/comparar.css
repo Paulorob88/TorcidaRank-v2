@@ -121,6 +121,88 @@
   margin: 0;
 }
 
+.comparar-mapa__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+/* Alternância Calor | Quem lidera (grupo de botões com aria-pressed). */
+.s-alternancia {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--s-borda);
+  border-radius: var(--tr-r-pill);
+  background: var(--tr-card);
+}
+
+.s-alternancia__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--tr-r-pill);
+  background: none;
+  color: var(--tr-t2);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.s-alternancia__botao[aria-pressed='true'] {
+  background: var(--tr-card-hi);
+  color: var(--tr-t1);
+  box-shadow: inset 0 0 0 1px var(--tr-border);
+}
+
+.s-alternancia__botao:focus-visible {
+  outline: 2px solid var(--tr-cyan);
+  outline-offset: 2px;
+}
+
+.comparar-legenda.comparar-legenda--calor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: var(--s-2) var(--s-6);
+}
+
+.comparar-escala {
+  display: grid;
+  gap: 6px;
+}
+
+.comparar-escala__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.comparar-escala__barra {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.comparar-escala__numeros {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.comparar-lideranca {
+  margin-bottom: var(--s-8);
+}
+
+.comparar-tabela__grupo th {
+  padding-top: var(--s-5);
+  font-family: var(--tr-font-display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tr-cyan);
+}
+
 .comparar-mapa__mapa {
   height: 480px;
   border-radius: var(--tr-r-xl);

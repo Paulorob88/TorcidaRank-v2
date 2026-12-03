@@ -1,4 +1,4 @@
-import { cruzarDuelo, type ResumoDuelo } from '../lib/duelo'
+import { cruzarDuelo, type AreaDuelo, type ResumoDuelo } from '../lib/duelo'
 import { supabase } from '../lib/supabase'
 import { listarEstados } from './catalogo'
 import { contar } from './contagem'
@@ -11,7 +11,15 @@ export interface CidadeDuelo {
   lon: number | null
 }
 
+/** Estado no Time × Time: totais de cada lado e quem lidera. */
+export interface EstadoDuelo extends AreaDuelo {
+  nome: string
+  sigla: string
+}
+
 export interface Duelo extends ResumoDuelo {
+  /** Estados com torcedores de pelo menos um dos dois, do maior total para o menor. */
+  estados: EstadoDuelo[]
   cidades: Map<number, CidadeDuelo>
   /** Estados em que cada lado tem mais torcedores que o outro. */
   estadosA: number
@@ -46,7 +54,14 @@ export async function buscarDuelo(timeA: number, timeB: number): Promise<Duelo> 
       cidades.set(m.id, { id: m.id, nome: m.nome, uf: m.estado_id_ibge ? (sigla.get(m.estado_id_ibge) ?? null) : null, lat: m.centroid_lat, lon: m.centroid_lon })
     }
   }
-  return { ...resumo, cidades, estadosA: porUf.cidadesA, estadosB: porUf.cidadesB }
+  const porId = new Map(estados.map((e) => [e.id, e]))
+  const estadosDuelo = porUf.areas
+    .flatMap((x) => {
+      const e = porId.get(x.areaId)
+      return e ? [{ ...x, nome: e.nome, sigla: e.sigla }] : []
+    })
+    .sort((x, y) => y.a + y.b - (x.a + x.b) || x.nome.localeCompare(y.nome, 'pt-BR'))
+  return { ...resumo, cidades, estados: estadosDuelo, estadosA: porUf.cidadesA, estadosB: porUf.cidadesB }
 }
 
 /** Os dois times com mais torcedores (dado real; menos de 2 com torcida → lista menor). */

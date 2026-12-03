@@ -45,3 +45,13 @@ export function fatorIntensidade(pontos: number): number {
   if (pontos >= 1_000) return 1
   return REFORCO_MAXIMO - (REFORCO_MAXIMO - 1) * ((Math.log10(pontos) - 1) / 2)
 }
+
+/**
+ * Escala comum a duas camadas (Time × Time): o maior valor visível e o maior
+ * p90 entre os dois recortes. Os dois times são pesados pelo mesmo D, então o
+ * mesmo número de torcedores tem o mesmo calor dos dois lados.
+ */
+export function escalaConjunta(a: EscalaHeatmap, b: EscalaHeatmap): EscalaHeatmap {
+  const positivo = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0)
+  return { maxVisivel: Math.max(positivo(a.maxVisivel), positivo(b.maxVisivel)), p90: Math.max(positivo(a.p90), positivo(b.p90)) }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularPeso, denominador, fatorIntensidade, PISO_K, REFORCO_MAXIMO } from './heatmapPeso'
+import { calcularPeso, denominador, fatorIntensidade, PISO_K, REFORCO_MAXIMO, escalaConjunta } from './heatmapPeso'
 
 describe('calcularPeso (escala log adaptativa, ux-site §8)', () => {
   it('é monotônico no total', () => {
@@ -80,5 +80,23 @@ describe('fatorIntensidade', () => {
       expect(f).toBeGreaterThanOrEqual(1)
       anterior = f
     }
+  })
+})
+
+describe('escalaConjunta (Time × Time)', () => {
+  it('usa o maior valor visível e o maior p90 entre os dois', () => {
+    expect(escalaConjunta({ maxVisivel: 1797, p90: 400 }, { maxVisivel: 89, p90: 30 })).toEqual({ maxVisivel: 1797, p90: 400 })
+  })
+  it('o mesmo total tem o mesmo peso dos dois lados (nenhum time ganha vantagem visual)', () => {
+    const a = { maxVisivel: 1605, p90: 300 }
+    const b = { maxVisivel: 89, p90: 20 }
+    const comum = escalaConjunta(a, b)
+    expect(calcularPeso(89, comum)).toBe(calcularPeso(89, escalaConjunta(b, a)))
+    // Pesando cada um pela própria escala, 89 viraria brasa máxima só do lado B.
+    expect(calcularPeso(89, b)).toBe(1)
+    expect(calcularPeso(89, comum)).toBeLessThan(1)
+  })
+  it('ignora valores inválidos', () => {
+    expect(escalaConjunta({ maxVisivel: Number.NaN, p90: -1 }, { maxVisivel: 10, p90: 4 })).toEqual({ maxVisivel: 10, p90: 4 })
   })
 })

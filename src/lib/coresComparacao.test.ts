@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRANCO, CYAN, FUNDO_COMPARACAO, GOLD, contraste, corDoAnel, coresComparacao, paraHsl, saoDistintas, type CoresDoTime } from './coresComparacao'
+import { BRANCO, CYAN, FUNDO_COMPARACAO, GOLD, contraste, corDoAnel, coresComparacao, degradeCalor, misturarComBranco, paraHsl, saoDistintas, type CoresDoTime } from './coresComparacao'
 
 // Cores do banco (tabela times).
 const FLA: CoresDoTime = { corPrimaria: '#CC0000', corSecundaria: '#000000' }
@@ -87,5 +87,16 @@ describe('corDoAnel', () => {
     expect(corDoAnel('#FFFFFF')).toBe('#061521')
     expect(corDoAnel(GOLD)).toBe('#061521')
     expect(corDoAnel('#1A1A80')).toBe(BRANCO)
+  })
+})
+
+describe('degradê do calor', () => {
+  it('mistura com branco', () => {
+    expect(misturarComBranco('#000000', 0.4)).toBe('#666666')
+    expect(misturarComBranco('#D60000', 0)).toBe('#D60000')
+    expect(misturarComBranco('#D60000', 1)).toBe('#FFFFFF')
+  })
+  it('transparente → 35% → cor → cor clareada 40%', () => {
+    expect(degradeCalor('#D60000')).toEqual(['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(214,0,0,0)', 0.2, 'rgba(214,0,0,0.35)', 0.6, '#D60000', 1, misturarComBranco('#D60000', 0.4)])
   })
 })

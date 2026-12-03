@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import { supabase } from '../lib/supabase'
-import { calcularPeso } from '../lib/heatmapPeso'
+import { calcularPeso, type EscalaHeatmap } from '../lib/heatmapPeso'
 import type { Sexo } from '../lib/sexo'
 
 export interface HeatmapViewport {
@@ -86,5 +86,13 @@ export async function buscarHeatmap(
     geojson: { type: 'FeatureCollection', features },
     stats,
     nivel: resposta.nivel ?? '',
+  }
+}
+
+/** Os mesmos pontos com o peso recalculado numa escala dada (Time × Time usa a escala comum aos dois). */
+export function pesarComEscala(geojson: HeatmapResultado['geojson'], escala: EscalaHeatmap): HeatmapResultado['geojson'] {
+  return {
+    type: 'FeatureCollection',
+    features: geojson.features.map((f) => ({ ...f, properties: { ...f.properties, weight: calcularPeso(f.properties.total ?? 0, escala) } })),
   }
 }

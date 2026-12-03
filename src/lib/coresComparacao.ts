@@ -146,3 +146,22 @@ export function coresComparacao(a: CoresDoTime, b: CoresDoTime): { a: string; b:
 export function corDoAnel(cor: string): string {
   return contraste(cor, ANEL_ESCURO) >= contraste(cor, BRANCO) ? ANEL_ESCURO : BRANCO
 }
+
+/** Mistura a cor com branco (t = 0: a cor; t = 1: branco). */
+export function misturarComBranco(hex: string, t: number): string {
+  const rgb = lerHex(hex) ?? [0, 0, 0]
+  return paraHex(rgb.map((c) => c + (255 - c) * Math.min(1, Math.max(0, t))) as Rgb)
+}
+
+function rgba(hex: string, alfa: number): string {
+  const [r, g, b] = lerHex(hex) ?? [0, 0, 0]
+  return `rgba(${r},${g},${b},${alfa})`
+}
+
+/**
+ * Degradê do calor de um time (heatmap-density 0–1): transparente → cor a 35%
+ * → cor cheia → cor clareada 40% com branco no núcleo.
+ */
+export function degradeCalor(cor: string): (string | number | string[])[] {
+  return ['interpolate', ['linear'], ['heatmap-density'], 0, rgba(cor, 0), 0.2, rgba(cor, 0.35), 0.6, cor, 1, misturarComBranco(cor, 0.4)] as (string | number | string[])[]
+}

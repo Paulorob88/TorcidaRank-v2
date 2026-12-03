@@ -11,6 +11,7 @@ import {
   type MapLayerMouseEvent,
 } from '../../lib/maplibre'
 import { formatarInteiro } from '../../lib/formatar'
+import { PESO_HEATMAP, RAIO_HEATMAP, intensidadeHeatmap } from '../../lib/heatmapEstilo'
 import { fatorIntensidade } from '../../lib/heatmapPeso'
 import { buscarHeatmap, type HeatmapFiltros, type HeatmapResultado } from '../../services/heatmap'
 
@@ -22,15 +23,8 @@ const FONTE_CONTORNO = 'contorno-brasil'
 const FONTE_DESTAQUE = 'destaque'
 const DEBOUNCE_MS = 350
 
-/**
- * Intensidade por zoom, multiplicada pelo reforço de poucos pontos. No zoom
- * afastado o calor precisa de mais densidade para aparecer no país inteiro.
- * O 'zoom' só pode entrar num interpolate de topo, por isso o fator entra
- * nos valores.
- */
-function intensidade(fator: number) {
-  return ['interpolate', ['linear'], ['zoom'], 2, 1.4 * fator, 5, 1.1 * fator, 8, 0.8 * fator, 12, 0.6 * fator] as never
-}
+/** Intensidade por zoom × reforço de poucos pontos (lib/heatmapEstilo). */
+const intensidade = intensidadeHeatmap
 
 /** Ponto do heatmap clicado ou sob o cursor. */
 export interface PontoMapa {
@@ -185,7 +179,7 @@ export function MapaCalor({
             type: 'heatmap',
             source: FONTE,
             paint: {
-              'heatmap-weight': ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'weight']], 0], 0, 0, 1, 1],
+              'heatmap-weight': PESO_HEATMAP,
               'heatmap-intensity': intensidade(1),
               'heatmap-color': [
                 'interpolate', ['linear'], ['heatmap-density'],
@@ -197,9 +191,7 @@ export function MapaCalor({
                 0.8, '#FFE07A',
                 1, '#FFFFFF',
               ],
-              // Raio: maior no zoom afastado, para uma cidade aparecer como mancha
-              // na visão do país; do zoom 7 em diante, a curva calibrada da v1.
-              'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 2, 26, 5, 24, 7, 22, 9, 24, 11, 22, 12, 20],
+              'heatmap-radius': RAIO_HEATMAP,
               'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.85, 7, 0.75, 10, 0.65],
             },
           })

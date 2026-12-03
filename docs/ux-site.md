@@ -344,7 +344,7 @@ torcedores aparecem esmaecidos com "sem torcedores ainda".
   contra #0B1F33, e o lado B claramente distinto do A. Dois verdes ou dois vermelhos resolvem-se pela
   regra (o B cai para a alternativa). A cor nunca é a única pista: nome do time na dica de cada
   círculo, na legenda e no placar. Detalhes em `docs/decisoes.md`.
-- **Mapa.** É um MapLibre com camada `circle` por município (zoom < 8) ou bairro (zoom ≥ 12) a partir
+- **Mapa** (2026-12-04: o padrão é o calor por time, ver `docs/decisoes.md`; as bolinhas ficam em "Quem lidera"). É um MapLibre com camada `circle` por município (zoom < 8) ou bairro (zoom ≥ 12) a partir
   de `stats_contagem([municipio_ibge_id, time_id], time ∈ {A, B})`. O centroide vem de `municipios_ibge`.
 - **Celular.** O placar fica em cima, o mapa em 60 vh e a tabela embaixo.
 - **Seleção.** Sem times escolhidos, a página sugere os dois com mais torcedores e deixa escolher.
