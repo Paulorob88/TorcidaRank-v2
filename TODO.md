@@ -2,6 +2,10 @@
 
 ## Precisa do Paulo
 
+- [ ] **Teste dos 20 CEPs reais (SP e RJ) na `buscar_cep`.** A função exige a sessão de um usuário real
+      (`auth.getUser()`); a service_role não passa nesse teste e eu não crio contas no Auth. Depois de criar sua conta:
+      `npm run dev`, entrar em http://localhost:5173, colar `scripts/qa/ceps-teste.js` no console. A tabela mostra
+      bairro, bairro_id e match_method de cada CEP (20 consultas ao CEP Aberto; pode criar bairro se nada casar).
 - [ ] **Testar e aprovar o branch `feat/site-premium`** (sem merge feito). Roteiro logado, com um
       **e-mail novo** (não usar a conta principal para trocar time/endereço nem excluir):
       1. Home → digitar um CEP de rua → "Marcar território" → /cadastro com o CEP guardado.
@@ -87,6 +91,16 @@
 
 ## Fase 4 — Lançamento
 
+### Antes do lançamento
+
+- [ ] **Remover a base de teste** (10.000 torcedores em SP e RJ, `scripts/seed_dev.sql`, aplicada em 2026-12-04):
+      `DELETE FROM public.user_profiles WHERE origem = 'seed_dev';` — o trigger desconta em cascata e zera os
+      `fan_count_*` desses perfis. Conferir depois: `SELECT sum(total_torcedores) FROM fan_count_municipio;` igual
+      ao número de perfis reais.
+- [ ] **`DROP SCHEMA backup_2026_12_03 CASCADE`**: o backup da limpeza de 2026-12-04 guarda e-mails e hashes de
+      senha de contas apagadas (`auth_users`, `auth_identities`, `user_profiles`). Não manter depois de
+      validar a base de teste. Sem acesso para `anon`, `authenticated` e `public`.
+
 - [ ] **Religar os 3 jobs do pg_cron antes do lançamento** (`enriquecer-bairros-pendentes`,
       `popular-geom-poly-bairros`, `recalcular-heatmap-horario`). Ficam desligados durante o
       desenvolvimento por decisão do Paulo (2026-12-03). Sem eles, bairros criados no cadastro
@@ -100,7 +114,6 @@
 
 - [x] PWA: manifest e ícones (sem service worker; offline não faz parte do escopo)
 - [x] Política de Privacidade pública em `/privacidade`
-- [ ] Remover seed (`DELETE FROM user_profiles WHERE origem = 'seed_dev'`)
 - [ ] Observabilidade (Sentry)
 
 ## Limitações conhecidas
