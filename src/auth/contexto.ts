@@ -22,9 +22,15 @@ export function useAuth(): EstadoAuth {
   return ctx
 }
 
-/** Nome exibido: metadata full_name gravado no cadastro (mesma chave da v1). */
-export function nomeDoUsuario(usuario: User | null): string {
-  const nome = usuario?.user_metadata?.full_name
-  if (typeof nome === 'string' && nome.trim()) return nome.trim()
+/**
+ * Nome exibido: full_name (gravado no cadastro por e-mail, mesma chave da v1,
+ * e também enviado pelo Google), depois name (outros provedores OAuth) e,
+ * por último, o começo do e-mail.
+ */
+export function nomeDoUsuario(usuario: Pick<User, 'user_metadata' | 'email'> | null): string {
+  for (const chave of ['full_name', 'name']) {
+    const nome: unknown = usuario?.user_metadata?.[chave]
+    if (typeof nome === 'string' && nome.trim()) return nome.trim()
+  }
   return usuario?.email?.split('@')[0] ?? ''
 }

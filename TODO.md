@@ -28,10 +28,17 @@
       `buscar_cep` v3 e `upsert_bairro` v6 publicadas. `find_bairro_by_nome('Vila Carbone', 3280)` = 156982.
 - [ ] **Supabase Auth → URL Configuration:** Site URL `https://torcidarank.com.br`. Redirect URLs:
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
-- [ ] **Google OAuth:** no Google Cloud, origens JS `https://torcidarank.com.br` e
-      `http://localhost:5173`; redirect `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`.
-      O botão "Entrar com Google" já existe e está escondido: depois de configurar, ligar com
-      `VITE_GOOGLE_OAUTH=true` em `.env.production` (e testar em localhost antes).
+- [ ] **Google OAuth (opção principal de entrada; o site já está pronto, atrás de ).**
+      1. Google Cloud → APIs e serviços → **Tela de consentimento OAuth**: tipo Externo; nome "TorcidaRank";
+         e-mail de suporte; domínio autorizado ; escopos , ,          (nenhum sensível); política de privacidade ; publicar o app
+         (sair de "Teste").
+      2. Google Cloud → **Credenciais → Criar ID do cliente OAuth** → Aplicativo da Web:
+         - Origens JavaScript autorizadas:  e          - URI de redirecionamento autorizado (só este):       3. Supabase → Authentication → **Sign In / Providers → Google**: ativar e colar o Client ID e o Client Secret
+         do passo 2.
+      4. Supabase → Authentication → **URL Configuration**: Site URL ; Redirect URLs
+         , ,          (o site volta do Google para , coberto por ).
+      5. Testar em localhost com  no . Depois ligar em produção trocando
+         para  no  (é um commit; o build lê a variável).
 - [ ] **Cloudflare:** `npx wrangler login` e `npm run deploy` (cria os custom domains de `wrangler.jsonc`).
       Depois, criar a Redirect Rule www → raiz (passo a passo em `docs/operacao.md`, seção "Domínio").
 - [ ] **Template de e-mail OTP** (Supabase → Auth → Email Templates): conferir se "Magic Link" e
@@ -57,7 +64,7 @@
 ## Fase 2 — Cadastro e login
 
 - [x] Cadastro com e-mail + código de 6 dígitos, login com e-mail e senha, recuperação de senha por código
-- [ ] Google OAuth, bloqueado: ver acima
+- [x] Continuar com Google como opção principal em /entrar e /cadastro (atrás de VITE_GOOGLE_OAUTH; configuração: ver acima)
 - [x] Endereço: CEP + CPF + celular + sexo + data de nascimento (validadores com testes)
 - [x] Edge Function `buscar_cep` publicada (token do CEP Aberto só no secret)
 - [ ] Teste autenticado da `buscar_cep`, bloqueado: ver acima (esperado para 02752080: bairro_id 156982,

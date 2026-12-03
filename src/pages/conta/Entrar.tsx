@@ -17,7 +17,12 @@ export default function Entrar() {
   const [senha, setSenha] = useState('')
   const [verSenha, setVerSenha] = useState(false)
   const [carregando, setCarregando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
+  // Volta do Google com erro (consentimento negado, provedor desligado): o
+  // Supabase devolve error/error_description na query ou no hash.
+  const [erro, setErro] = useState<string | null>(() => {
+    const params = new URLSearchParams(local.search + '&' + local.hash.replace(/^#/, ''))
+    return params.get('error') ? 'Não foi possível entrar com o Google. Tente de novo ou use seu e-mail.' : null
+  })
 
   const podeEnviar = email.trim() !== '' && senha !== ''
 
