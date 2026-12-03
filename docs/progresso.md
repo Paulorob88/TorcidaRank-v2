@@ -8,3 +8,4 @@ e o QA vale pelo `npm run qa:telas` (screenshots em `docs/screens/etapa3/`).
 | Data | Página | Commit | Pré-visualização | O que mudou |
 |---|---|---|---|---|
 | 2026-12-04 | Fundação (site.css, topo, menu do celular, rodapé, 404, guardas, SEO, heatmap log+p90, basemap pt) | ver git log | pendente (wrangler sem login) | Casca nova do site; escala do heatmap com testes; V-003 no produto.md; QA com axe |
+| 2026-12-04 | /mapa (explorador) | ver git log | pendente (wrangler sem login) | Painel de 400 px e folha inferior com 3 alturas; busca de estado/cidade/time; trilha Brasil › UF › cidade › bairro; filtros na URL; painel do território com líder, empate e % só a partir de 5; presença + alvo de 44 px; anel do território; legenda com a escala real |

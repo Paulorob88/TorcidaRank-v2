@@ -1,0 +1,348 @@
+/* Explorador do mapa (ux-site §5.2): painel de 400 px à esquerda no desktop,
+   folha inferior com 3 alturas no celular. */
+.explorador {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding-top: var(--s-topo);
+}
+
+.explorador__mapa {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.explorador__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.explorador__painel {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  flex: none;
+  background: var(--tr-bg2);
+  border-right: 1px solid var(--s-borda);
+}
+
+.explorador__rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  gap: var(--s-6);
+  padding: var(--s-6);
+}
+
+.explorador__alca,
+.explorador__resumo-curto {
+  display: none;
+}
+
+.explorador__trilha ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.explorador__trilha li + li::before {
+  content: '›';
+  margin-right: var(--s-1);
+  color: var(--tr-t2);
+}
+
+.explorador__trilha button {
+  min-height: 32px;
+  padding: 0 var(--s-1);
+  border: 0;
+  background: none;
+  color: var(--tr-cyan);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.explorador__trilha button:hover {
+  text-decoration: underline;
+}
+
+.explorador__trilha [aria-current] {
+  color: var(--tr-t1);
+  font-weight: 600;
+}
+
+.explorador__filtros {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.explorador__filtros legend {
+  margin-bottom: var(--s-3);
+  padding: 0;
+}
+
+.explorador__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--s-borda);
+}
+
+.explorador__legenda {
+  position: absolute;
+  left: var(--s-4);
+  bottom: var(--s-8);
+  z-index: 3;
+  width: 240px;
+  padding: var(--s-3) var(--s-4);
+}
+
+.explorador__controles {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  z-index: 3;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.explorador__botao {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--s-borda);
+  border-radius: var(--tr-r-md);
+  background: var(--s-vidro);
+  backdrop-filter: blur(14px);
+  color: var(--tr-t1);
+  cursor: pointer;
+  box-shadow: var(--s-sombra-flutuante);
+}
+
+.explorador__botao:hover {
+  border-color: var(--tr-border-cy);
+}
+
+.explorador__botao--meu {
+  color: var(--tr-gold);
+}
+
+.explorador__botao--busca {
+  display: none;
+}
+
+/* Painel do território */
+.painel-territorio {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--s-borda);
+}
+
+.painel-territorio h2 {
+  margin: 0;
+}
+
+.painel-territorio__total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.painel-territorio__lider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.painel-territorio__lista {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painel-territorio__time {
+  display: grid;
+  grid-template-columns: 20px auto 1fr;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.painel-territorio__pos {
+  color: var(--tr-t2);
+  text-align: right;
+}
+
+.painel-territorio__dados {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.painel-territorio__linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+/* Busca */
+.busca-mapa {
+  position: relative;
+}
+
+.busca-mapa input[type='search']::-webkit-search-cancel-button {
+  filter: invert(1);
+}
+
+.busca-mapa__lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 360px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--s-1);
+  list-style: none;
+  border: 1px solid var(--s-borda);
+  border-radius: var(--tr-r-lg);
+  background: var(--tr-card);
+  box-shadow: var(--s-sombra-flutuante);
+}
+
+.busca-mapa__item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--tr-r-md);
+  cursor: pointer;
+}
+
+.busca-mapa__item[aria-selected='true'] {
+  background: var(--tr-card-hi);
+}
+
+.busca-mapa__tipo {
+  font-size: 12px;
+  color: var(--tr-t2);
+}
+
+.busca-mapa__vazio {
+  padding: var(--s-3);
+  color: var(--tr-t2);
+  font-size: 14px;
+}
+
+/* ── Celular: folha inferior ─────────────────────────────── */
+@media (max-width: 1023px) {
+  .explorador__painel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    border-right: 0;
+    border-top: 1px solid var(--s-borda);
+    border-radius: var(--tr-r-xxl) var(--tr-r-xxl) 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+    transition: height 240ms ease;
+  }
+
+  .explorador__painel--recolhida {
+    height: 132px;
+  }
+
+  .explorador__painel--media {
+    height: 50dvh;
+  }
+
+  .explorador__painel--cheia {
+    height: 88dvh;
+  }
+
+  .explorador__painel--arrastando {
+    transition: none;
+  }
+
+  .explorador__alca {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 28px;
+    flex: none;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .explorador__alca span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--tr-t2);
+  }
+
+  .explorador__painel--recolhida .explorador__resumo-curto {
+    display: grid;
+    gap: 2px;
+    padding: 0 var(--s-5) var(--s-4);
+  }
+
+  .explorador__painel--recolhida .explorador__rolagem {
+    display: none;
+  }
+
+  .explorador__rolagem {
+    padding: var(--s-2) var(--s-5) var(--s-8);
+  }
+
+  .explorador__legenda {
+    top: var(--s-4);
+    bottom: auto;
+    left: var(--s-4);
+    width: 200px;
+  }
+
+  .explorador__botao--desktop {
+    display: none;
+  }
+
+  .explorador__botao--busca {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorador__painel {
+    transition: none;
+  }
+}

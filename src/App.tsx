@@ -5,7 +5,7 @@ import { RotaAnonima, RotaEtapa, RotaLogada } from './auth/Guardas'
 import { LayoutSite } from './components/site/LayoutSite'
 import NaoEncontrado from './pages/site/NaoEncontrado'
 
-const MapaPagina = lazy(() => import('./pages/mapa/MapaPagina'))
+const Explorador = lazy(() => import('./pages/mapa/Explorador'))
 const RankingPagina = lazy(() => import('./pages/ranking/RankingPagina'))
 const StatsPagina = lazy(() => import('./pages/stats/StatsPagina'))
 const PerfilPagina = lazy(() => import('./pages/perfil/PerfilPagina'))
@@ -23,7 +23,7 @@ export default function App() {
         <Routes>
           <Route element={<LayoutSite />}>
             <Route index element={<Navigate to="/mapa" replace />} />
-            <Route path="/mapa" element={<MapaPagina />} />
+            <Route path="/mapa" element={<Explorador />} />
             <Route path="/ranking" element={<RankingPagina />} />
             <Route path="/ranking/panorama" element={<StatsPagina />} />
             <Route path="/entrar" element={<RotaAnonima><Entrar /></RotaAnonima>} />

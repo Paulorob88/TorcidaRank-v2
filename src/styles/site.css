@@ -1113,8 +1113,9 @@ button:disabled {
   inset: 0;
 }
 
-.s-mapa .maplibregl-ctrl-attrib {
+.s-mapa .maplibregl-ctrl.maplibregl-ctrl-attrib {
   background: none;
+  margin: 0;
   padding: 0 6px 2px;
   font-size: 10px;
   line-height: 1.6;
@@ -1286,4 +1287,11 @@ button:disabled {
 .s-main--tela-cheia {
   height: 100dvh;
   overflow: hidden;
+}
+
+.s-legenda-calor__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
 }
