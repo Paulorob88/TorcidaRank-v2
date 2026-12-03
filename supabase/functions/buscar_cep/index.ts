@@ -123,7 +123,13 @@ Deno.serve(async (req: Request) => {
 
     // ── Bairro ────────────────────────────────────────────────
     const admin = createClient(supabaseUrl, serviceKey)
-    const resultado = await resolverBairro(admin, { nome: bairro, municipioIbgeCodigo: cidadeIbge, lat, lon })
+    const resultado = await resolverBairro(admin, {
+      nome: bairro,
+      municipioIbgeCodigo: cidadeIbge,
+      lat,
+      lon,
+      logradouro: dados.logradouro ?? '',
+    })
     if (!resultado.ok) {
       if (resultado.motivo === 'nome_invalido') return erro(422, 'sem_bairro', 'Use um CEP residencial.')
       if (resultado.motivo === 'municipio_nao_encontrado') return erro(404, 'nao_encontrado', 'CEP não localizado.')

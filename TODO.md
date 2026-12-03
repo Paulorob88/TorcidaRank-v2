@@ -1,6 +1,6 @@
 # TODO — TorcidaRank v2
 
-## Bloqueado — precisa do Paulo
+## Precisa do Paulo
 
 - [ ] **Teste autenticado da `buscar_cep` (CEP 02752080).** Sem sessão a função responde
       401 `nao_autorizado`, como esperado. Chamá-la autenticada exige um usuário real
@@ -9,16 +9,9 @@
       Como testar: `npm run dev`, entrar em http://localhost:5173 e, no console do navegador, rodar
       `(await import('/src/lib/supabase.ts')).supabase.functions.invoke('buscar_cep', { body: { cep: '02752080' } })`.
       Erro 500 `configuracao` significa que o secret não chegou à função.
-- [ ] **Bairro errado para o CEP 02752080 (decisão).** O CEP Aberto devolve o bairro "Vila Carbone"
-      (Zona Norte) com coordenada -23.548, -46.5316 (Zona Leste). A resolução espacial da v1, que
-      vem primeiro, casa com **Vila Carrão (105820)**. "Vila Carbone" existe no banco (156982),
-      mas o centroide dele fica a uns 17 km dali. Opções: (a) dar prioridade ao nome exato no
-      município quando a coordenada cai longe do bairro com esse nome; (b) trocar a fonte de
-      coordenadas (Google Geocoding / CNEFE, que já estão em "Pendentes de decisão" no CONTEXT.md);
-      (c) manter como está. **Paulo escolheu (a) em 2026-12-03.** Proposta pronta, aguardando OK:
-      `backend/db/migrations/2026-12-04_find_bairro_by_nome.sql` (unaccent + RPC) e a nova ordem
-      nome → polígono → centroide < 1 km → criação em `buscar_cep` e `upsert_bairro`.
-      O `bairro_id` de usuários existentes não muda.
+- [x] **Bairro errado para o CEP 02752080.** Regra nova aplicada em 2026-12-04 (ADR-009 em
+      `docs/arquitetura.md`): nome normalizado → polígono → centroide < 1 km → criação.
+      `buscar_cep` v3 e `upsert_bairro` v6 publicadas. `find_bairro_by_nome('Vila Carbone', 3280)` = 156982.
 - [ ] **Supabase Auth → URL Configuration:** Site URL `https://torcidarank.com.br`. Redirect URLs:
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
 - [ ] **Google OAuth:** no Google Cloud, origens JS `https://torcidarank.com.br` e
@@ -52,7 +45,8 @@
 - [ ] Google OAuth, bloqueado: ver acima
 - [x] Endereço: CEP + CPF + celular + sexo + data de nascimento (validadores com testes)
 - [x] Edge Function `buscar_cep` publicada (token do CEP Aberto só no secret)
-- [ ] Teste autenticado da `buscar_cep`, bloqueado: ver acima
+- [ ] Teste autenticado da `buscar_cep`, bloqueado: ver acima (esperado para 02752080: bairro_id 156982,
+      match_method `name_normalized`, nenhuma escrita em `bairros`)
 - [x] Seleção de time
 
 ## Fase 3 — Ranking, Stats e Perfil
@@ -82,6 +76,12 @@
 - [ ] Observabilidade (Sentry)
 
 ## Limitações conhecidas
+
+- **Bairro achado por nome e sem centroide:** fica `enriquecimento_status = 'pendente'`, mas o
+  `enriquecer_bairros_pendentes` publicado só processa `coords_ok` (precisa de coordenada para o
+  reverse geocode). Esses bairros só ganham coordenada com um passo de geocoding direto (nome + município,
+  ou o logradouro). Até lá, o heatmap mostra o torcedor pelo distrito/município. Hoje nenhum bairro
+  está nessa situação por causa da regra nova.
 
 - **RLS de `user_profiles`:** a política "Users can manage own profile" (ALL) deixa o próprio
   usuário alterar `verification_level` e `origem` via API. A brecha já existia na v1.

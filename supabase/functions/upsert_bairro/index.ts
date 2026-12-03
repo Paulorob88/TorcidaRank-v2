@@ -1,26 +1,38 @@
 // =============================================================
-// supabase/functions/upsert_bairro/index.ts
+// supabase/functions/upsert_bairro/index.ts  — v6 (2026-12-04)
 // =============================================================
 //
 // Edge Function — proxy privilegiado para inserção/atualização de bairros.
-// Substitui o INSERT direto do cliente (ADR-003).
+// Substitui o INSERT direto do cliente (ADR-003). O site v2 usa a buscar_cep,
+// que tem a mesma regra (buscar_cep/resolver_bairro.ts); esta fica alinhada.
 //
-// Ordem de resolução do bairro_id:
-//   1. Espacial: ponto dentro de geom_poly existente  (exato)
-//   2. Espacial: centroide mais próximo < 1km         (aproximado)
-//   3. Nome: ilike no município                       (nominal)
-//   4. Criação: novo bairro como último recurso
+// Ordem de resolução do bairro_id (regra do bairro, aprovada em 2026-12-03):
+//   1. Nome exato normalizado (unaccent + lower + trim) no município,
+//      via RPC find_bairro_by_nome
+//   2. Polígono: ponto dentro de geom_poly        } find_bairro_by_coords
+//   3. Centroide mais próximo a menos de 1 km      }
+//   4. Criação: novo bairro (precisa_revisao = true)
+//
+// Coordenadas do CEP Aberto podem errar muito (CEP 02752080: 16,6 km).
+// Por isso, no match por NOME a coordenada do CEP nunca é gravada; se o bairro
+// não tem centroide, ele só é marcado enriquecimento_status = 'pendente'.
+//
+// v4: armazena logradouro (rua do CEP) para uso como âncora de geocoding
+// no pipeline enriquecer_bairros_pendentes.
+// v6: nome normalizado primeiro; espacial volta a 1 km; match por nome não
+// grava coordenadas.
 //
 // Input (JSON):
 //   nome                 string   — nome do bairro (do CEP Aberto)
 //   municipio_ibge_codigo number  — id_ibge do município
 //   centroid_lat?        number   — latitude do CEP (quando disponível)
 //   centroid_lon?        number   — longitude do CEP (quando disponível)
+//   logradouro?          string   — nome da rua do CEP (quando disponível)
 //
 // Output (JSON):
 //   bairro_id       number   — id do bairro (existente ou recém-criado)
 //   created         boolean  — true se foi inserido agora
-//   match_method    string   — 'spatial_polygon'|'spatial_centroid'|'name'|'created'
+//   match_method    string   — 'name_normalized'|'spatial_polygon_or_centroid'|'created'
 //
 // Erros:
 //   400 — input inválido (nome vazio, codigo IBGE ausente)
@@ -78,7 +90,8 @@ Deno.serve(async (req: Request) => {
     // ── Validação do input ────────────────────────────────────
     const body = await req.json()
     const { municipio_ibge_codigo, centroid_lat, centroid_lon } = body
-    const nome = (body.nome as string | undefined)?.trim() ?? ''
+    const nome       = (body.nome       as string | undefined)?.trim() ?? ''
+    const logradouro = (body.logradouro as string | undefined)?.trim() ?? ''
 
     if (!nome || nome.length < 2) {
       return json({ error: 'Nome do bairro inválido ou ausente' }, 400)
@@ -95,7 +108,7 @@ Deno.serve(async (req: Request) => {
     // ── Cliente com service_role (escritas privilegiadas) ─────
     const admin = createClient(supabaseUrl, serviceKey)
 
-    // ── 1. Busca município pelo código IBGE ───────────────────
+    // ── Município pelo código IBGE ────────────────────────────
     const { data: municipio } = await admin
       .from('municipios_ibge')
       .select('id')
@@ -105,19 +118,41 @@ Deno.serve(async (req: Request) => {
     if (!municipio) return json({ error: 'Município não encontrado' }, 404)
     const municipioId = municipio.id as number
 
-    // ── 2. Resolução espacial (prioridade máxima) ─────────────
-    // Usa PostGIS: ponto-em-polígono → centroide mais próximo (<1km)
-    // Evita fragmentação: "Vila Carbone" com coords perto do Limão → retorna Limão
+    // ── 1. Nome exato normalizado no município ────────────────
+    const { data: idNome, error: erroNome } = await admin.rpc('find_bairro_by_nome', {
+      p_nome:         nome,
+      p_municipio_id: municipioId,
+    })
+    if (erroNome) {
+      console.error('Erro em find_bairro_by_nome:', erroNome)
+      return json({ error: 'Erro interno' }, 500)
+    }
+
+    if (idNome) {
+      // Não grava nada vindo do CEP (a coordenada é o dado suspeito aqui).
+      // Única escrita possível: bairro sem centroide entra na fila do enriquecimento.
+      const { error: erroPendente } = await admin.from('bairros')
+        .update({ enriquecimento_status: 'pendente' })
+        .eq('id', idNome)
+        .is('centroid_lat', null)
+        .not('enriquecimento_status', 'in', '(pendente,revisao_manual,nao_encontrado)')
+      if (erroPendente) console.error('Erro ao marcar bairro pendente:', erroPendente)
+
+      console.log(`[upsert_bairro] match name_normalized: "${nome}" → bairro_id=${idNome}`)
+      return json({ bairro_id: idNome, created: false, match_method: 'name_normalized' })
+    }
+
+    // ── 2 e 3. Polígono, depois centroide < 1 km ──────────────
     if (hasCoords) {
       const { data: spatialId } = await admin.rpc('find_bairro_by_coords', {
-        p_lat:              centroid_lat,
-        p_lon:              centroid_lon,
-        p_municipio_id:     municipioId,
-        p_max_dist_metros:  1000,
+        p_lat:             centroid_lat,
+        p_lon:             centroid_lon,
+        p_municipio_id:    municipioId,
+        p_max_dist_metros: 1000,
       })
 
       if (spatialId) {
-        // Aproveita para enriquecer coords se o bairro ainda não as tinha
+        // Preenche coordenadas só se o bairro ainda não as tinha
         await admin.from('bairros').update({
           centroid_lat:          centroid_lat,
           centroid_lon:          centroid_lon,
@@ -126,42 +161,15 @@ Deno.serve(async (req: Request) => {
           enriquecimento_status: 'coords_ok',
           precisa_revisao:       false,
         })
-        .eq('id', spatialId)
-        .is('centroid_lat', null)  // só atualiza se estava vazio
+          .eq('id', spatialId)
+          .is('centroid_lat', null)
 
-        const method = 'spatial_polygon_or_centroid'
-        console.log(`[upsert_bairro] match ${method}: "${nome}" → bairro_id=${spatialId}`)
-        return json({ bairro_id: spatialId, created: false, match_method: method })
+        console.log(`[upsert_bairro] match spatial_polygon_or_centroid: "${nome}" → bairro_id=${spatialId}`)
+        return json({ bairro_id: spatialId, created: false, match_method: 'spatial_polygon_or_centroid' })
       }
-    }
-
-    // ── 3. Fallback: busca por nome (ilike) ───────────────────
-    const { data: existing } = await admin
-      .from('bairros')
-      .select('id, centroid_lat')
-      .ilike('nome', nome)
-      .eq('municipio_id', municipioId)
-      .limit(1)
-      .maybeSingle()
-
-    if (existing) {
-      if (!existing.centroid_lat && hasCoords) {
-        await admin.from('bairros').update({
-          centroid_lat:          centroid_lat,
-          centroid_lon:          centroid_lon,
-          fonte_coords:          'cep_aberto',
-          coords_atualizadas_em: new Date().toISOString(),
-          enriquecimento_status: 'coords_ok',
-          precisa_revisao:       false,
-        }).eq('id', existing.id)
-      }
-      console.log(`[upsert_bairro] match name: "${nome}" → bairro_id=${existing.id}`)
-      return json({ bairro_id: existing.id, created: false, match_method: 'name' })
     }
 
     // ── 4. Último recurso: cria bairro novo ───────────────────
-    // Só chega aqui se: sem coords OU coords fora de qualquer bairro do município
-    // E nome não existe no banco. Marcado precisa_revisao para revisão futura.
     const agora = new Date().toISOString()
     const novoRegistro: Record<string, unknown> = {
       nome,
@@ -170,11 +178,14 @@ Deno.serve(async (req: Request) => {
       coords_atualizadas_em:     agora,
       enriquecimento_status:     hasCoords ? 'coords_ok' : 'pendente',
       enriquecimento_tentativas: 0,
-      precisa_revisao:           true,  // sempre revisão quando criado via CEP
+      precisa_revisao:           true,
     }
     if (hasCoords) {
       novoRegistro.centroid_lat = centroid_lat
       novoRegistro.centroid_lon = centroid_lon
+    }
+    if (logradouro) {
+      novoRegistro.logradouro = logradouro
     }
 
     const { data: inserted, error: insertError } = await admin
@@ -188,7 +199,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: 'Erro ao cadastrar bairro' }, 500)
     }
 
-    console.log(`[upsert_bairro] created: "${nome}" → bairro_id=${inserted.id}`)
+    console.log(`[upsert_bairro] created: "${nome}" (logradouro="${logradouro}") → bairro_id=${inserted.id}`)
     return json({ bairro_id: inserted.id, created: true, match_method: 'created' }, 201)
 
   } catch (err) {

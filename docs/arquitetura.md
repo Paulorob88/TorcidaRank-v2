@@ -629,6 +629,37 @@ MapLibreMap(
 **Decisão:** localização do usuário resolvida a partir do CEP.
 **Razão:** GPS é invasivo para endereço residencial; CEP tem granularidade suficiente para heatmap por bairro/município.
 
+### ADR-009: Resolução do bairro pelo nome antes da coordenada (2026-12-04)
+**Decisão:** a `buscar_cep` (usada pelo site) e a `upsert_bairro` resolvem o `bairro_id` nesta ordem:
+1. **nome exato normalizado** no município: RPC `find_bairro_by_nome` (`unaccent` + `lower` + `trim`,
+   espaços colapsados; só `service_role`);
+2. **polígono**: ponto do CEP dentro de `geom_poly` (`find_bairro_by_coords`);
+3. **centroide** mais próximo a menos de 1 km (`find_bairro_by_coords`);
+4. **criação** de bairro novo com `precisa_revisao = true` (grava a coordenada e o logradouro do CEP).
+
+**Razão:** a coordenada do CEP Aberto erra justamente onde importa. Exemplo: CEP 02752080
+("Vila Carbone", Zona Norte) vem com o ponto na Zona Leste, a 16,6 km do bairro. Com a busca
+espacial primeiro, o resultado era Vila Carrão (105820). Com o nome primeiro, é Vila Carbone (156982).
+
+**Escritas:**
+- **Match por nome:** não grava nada vindo do CEP, nem coordenada nem logradouro.
+  - Se o bairro não tem centroide, só marca `enriquecimento_status = 'pendente'`. Exceção: bairros em
+    `revisao_manual` ou `nao_encontrado` ficam como estão.
+  - Até o enriquecimento rodar, o heatmap mostra esse bairro pelo distrito/município.
+- **Match espacial:** preenche a coordenada só se o bairro não tinha.
+- **Usuários existentes:** o `bairro_id` deles não foi recalculado.
+
+**Desempate entre homônimos por acento** (87 grupos em 2026-12-03, como "Santo Antonio" e
+"Santo Antônio"), nesta ordem:
+1. grafia idêntica;
+2. bairro com polígono;
+3. bairro com `geom`;
+4. bairro com centroide;
+5. menor `id`.
+
+Migration: `2026-12-04_find_bairro_by_nome.sql`.
+Versões publicadas: `buscar_cep` v3, `upsert_bairro` v6.
+
 ---
 
 ## 11. Infraestrutura & Custos
