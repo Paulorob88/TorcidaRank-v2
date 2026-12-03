@@ -62,7 +62,7 @@ export function LayoutConta({ children, largo = false }: { children: ReactNode; 
         </div>
         <div className="conta__frase">
           <p className="s-display conta__titulo">
-            De quem é <span className="s-gold">o seu bairro?</span>
+            Qual é o seu <span className="s-gold">time do coração?</span>
           </p>
           <p className="conta__contador">
             {total === null ? 'Torcedores marcando território agora' : total === 0 ? 'Seja o primeiro torcedor do mapa' : `${rotuloTorcedores(total)} já marcaram território`}

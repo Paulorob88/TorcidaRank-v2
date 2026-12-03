@@ -83,19 +83,19 @@ async function carregarRankings(): Promise<Rankings> {
 }
 
 export default function Home() {
-  useSeo(null, 'O mapa de calor das torcidas do Brasil, do estado ao bairro. Marque seu território com o seu CEP e veja quem lidera cada cidade.')
+  useSeo(null, 'Veja onde cada torcida domina no Brasil, do estado ao bairro. Marque seu território com o seu CEP e veja quem lidera cada cidade.')
   const [tentativa, setTentativa] = useState(0)
   const totais = useCarga(carregarTotais, tentativa)
   const rankings = useCarga(carregarRankings, tentativa)
   const porTime = useCarga(totaisPorTime, tentativa) // stats_contagem agrupado por time_id
   const { times, timePorId } = useCatalogo()
-  // Um só bloco "Ranking de times": no desktop dentro do hero, no celular logo depois dele.
+  // Um só bloco "Ranking de times": no desktop no painel de vidro à direita do hero, no celular logo depois dele.
   const desktop = useMidia('(min-width: 1024px)')
-  const rankingTimes = <CartaoRankingTimes carga={porTime} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
+  const rankingTimes = <CartaoRankingTimes carga={porTime} timePorId={timePorId} vidro={desktop} onTentar={() => setTentativa((n) => n + 1)} />
 
   return (
     <div className="home">
-      <Hero totais={totais} rankings={rankings} timePorId={timePorId} rankingTimes={desktop ? rankingTimes : null} />
+      <Hero totais={totais} rankings={rankings} rankingTimes={desktop ? rankingTimes : null} />
       {!desktop && <div className="s-container home-times-celular">{rankingTimes}</div>}
       <SecaoRanking rankings={rankings} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
       <SecaoDuelo times={times} timePorId={timePorId} />
@@ -106,7 +106,7 @@ export default function Home() {
 
 // ── Hero ─────────────────────────────────────────────────────
 
-function Hero({ totais, rankings, timePorId, rankingTimes }: { totais: Carga<Totais>; rankings: Carga<Rankings>; timePorId: Map<number, Time>; rankingTimes: ReactNode }) {
+function Hero({ totais, rankings, rankingTimes }: { totais: Carga<Totais>; rankings: Carga<Rankings>; rankingTimes: ReactNode }) {
   const navegar = useNavigate()
   const mapaRef = useRef<MapaLibre | null>(null)
   const visao = useRef<{ centro: [number, number]; zoom: number } | null>(null)
@@ -155,7 +155,8 @@ function Hero({ totais, rankings, timePorId, rankingTimes }: { totais: Carga<Tot
   const aoCriar = useCallback((m: MapaLibre) => {
     mapaRef.current = m
     if (window.matchMedia('(min-width: 1024px)').matches) {
-      m.setPadding({ top: 64, bottom: 0, right: 0, left: Math.round(window.innerWidth * 0.4) })
+      // Brasil entre o texto (esquerda) e o painel do Ranking de times (direita).
+      m.setPadding({ top: 64, bottom: 0, right: Math.round(window.innerWidth * 0.36), left: Math.round(window.innerWidth * 0.36) })
     } else {
       m.setPadding({ top: 64, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.3) })
     }
@@ -172,7 +173,6 @@ function Hero({ totais, rankings, timePorId, rankingTimes }: { totais: Carga<Tot
     navegar(`/mapa?z=${zoom.toFixed(2)}&c=${centro[0].toFixed(4)},${centro[1].toFixed(4)}`)
   }
 
-  const timeLider = cidadeLider?.times[0] ? (timePorId.get(cidadeLider.times[0].timeId) ?? null) : null
   const vazio = totais.tipo === 'ok' && totais.valor.torcedores === 0
 
   return (
@@ -210,32 +210,17 @@ function Hero({ totais, rankings, timePorId, rankingTimes }: { totais: Carga<Tot
             </SeloAoVivo>
           </p>
           <h1 id="home-titulo" className="s-display">
-            De quem é <span className="s-gold">o seu bairro?</span>
+            Qual é o seu <span className="s-gold">time do coração?</span>
           </h1>
-          <p className="home-hero__apoio">O mapa de calor das torcidas do Brasil, do estado ao bairro.</p>
+          <p className="home-hero__apoio">Veja onde cada torcida domina no Brasil, do estado ao bairro.</p>
           <ChamadaCep />
           <Link className="s-link-seta" to="/mapa">
             Explorar o mapa
             <Icone nome="arrow_forward" tamanho={18} />
           </Link>
-          {rankingTimes}
         </div>
 
-        {cidadeLider && timeLider && (
-          <aside className="home-hero__cartao s-cartao s-cartao--flutuante" aria-label="Cidade com mais torcedores">
-            <Monograma time={timeLider} tamanho={40} decorativo />
-            <div>
-              <p className="s-legenda">
-                {cidadeLider.nome}
-                {cidadeLider.contexto ? ` · ${cidadeLider.contexto}` : ''}
-              </p>
-              <p className="home-hero__cartao-lider">
-                {cidadeLider.times.length > 1 && cidadeLider.times[0].total === cidadeLider.times[1].total ? 'Empate na liderança' : `${timeLider.nome} lidera`}
-              </p>
-              <p className="s-legenda">{rotuloTorcedores(cidadeLider.total)}</p>
-            </div>
-          </aside>
-        )}
+        {rankingTimes && <div className="home-hero__painel">{rankingTimes}</div>}
       </div>
     </section>
   )
@@ -318,7 +303,7 @@ function ChamadaCep() {
 
 // ── Ranking de times (primeira tela) ─────────────────────────
 
-function CartaoRankingTimes({ carga, timePorId, onTentar }: { carga: Carga<Map<number, number>>; timePorId: Map<number, Time>; onTentar: () => void }) {
+function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carga<Map<number, number>>; timePorId: Map<number, Time>; vidro: boolean; onTentar: () => void }) {
   const linhas: LinhaRankingBarras[] =
     carga.tipo === 'ok'
       ? [...carga.valor].map(([id, total]) => {
@@ -328,7 +313,7 @@ function CartaoRankingTimes({ carga, timePorId, onTentar }: { carga: Carga<Map<n
       : []
   const comTorcida = linhas.some((l) => l.total > 0)
   return (
-    <section className="s-cartao home-times" aria-labelledby="home-times-titulo">
+    <section className={`s-cartao home-times${vidro ? ' s-cartao--flutuante' : ''}`} aria-labelledby="home-times-titulo">
       <div className="home-times__cabecalho">
         <div>
           <div className="s-titulo-ao-vivo">

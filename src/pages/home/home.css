@@ -25,7 +25,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0.92) 30%, rgba(6, 21, 33, 0.35) 55%, rgba(6, 21, 33, 0) 75%),
+    linear-gradient(90deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0.92) 28%, rgba(6, 21, 33, 0.3) 46%, rgba(6, 21, 33, 0) 60%),
     linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0) 22%);
 }
 
@@ -43,6 +43,7 @@
   position: relative;
   z-index: 2;
   display: grid;
+  /* Texto à esquerda, mapa livre no meio, painel do Ranking de times à direita. */
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   gap: var(--s-8);
@@ -52,12 +53,10 @@
 }
 
 .home-hero__texto,
-.home-hero__cartao {
+.home-hero__painel {
   pointer-events: auto;
 }
 
-/* Respiros compactos no desktop: título, CEP e o ranking de times (10 linhas)
-   cabem em 1440×900 sem rolagem; o título mantém a escala display. */
 .home-hero__texto {
   display: grid;
   justify-items: start;
@@ -83,25 +82,11 @@
   padding: 6px 12px;
 }
 
-/* No alto à direita (Norte/Nordeste no enquadramento do Brasil): embaixo
-   ficaria sobre o Sudeste, onde se concentra o calor. */
-.home-hero__cartao {
+/* Painel em vidro fosco à direita, alinhado ao bloco de texto; o mapa fica
+   visível entre os dois (o padding do mapa centraliza o Brasil nesse vão). */
+.home-hero__painel {
   justify-self: end;
-  align-self: start;
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  min-width: 260px;
-}
-
-.home-hero__cartao p {
-  margin: 0;
-}
-
-.home-hero__cartao-lider {
-  font-family: var(--tr-font-display);
-  font-weight: 700;
-  font-size: 18px;
+  width: min(100%, 400px);
 }
 
 .home-cep {
@@ -344,10 +329,6 @@
   .home-hero__conteudo {
     grid-template-columns: 1fr;
     padding-top: calc(72vh - 200px);
-  }
-
-  .home-hero__cartao {
-    display: none;
   }
 
   .home-cep {

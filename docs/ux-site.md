@@ -9,8 +9,9 @@
 
 ## 1. Princípios
 
-1. **O mapa é o palco, e é público.** A home abre com o mapa real, em movimento, sem login.
-   O cadastro aparece como convite a participar ("marque seu território"), não como porta fechada.
+1. **O mapa é o palco.** A home é a vitrine pública: abre com o mapa real, em movimento, o Ranking de times
+   e o CTA, sem login. Explorar o mapa, os rankings, os times e o comparar exige conta com cadastro completo
+   (decisão do Paulo em 2026-12-04; antes era tudo público).
 2. **Site, não app portado.** Usa a largura toda no desktop: grade, colunas, tabelas, hover, URLs
    compartilháveis. No celular fica enxuto, mas com padrões de web: menu no topo, rolagem, âncoras.
 3. **Um dado, uma leitura.** Toda cor tem legenda, todo número tem unidade e recorte
@@ -75,12 +76,12 @@
 | Rota | Acesso | Função |
 |---|---|---|
 | `/` | público | Home: hero com mapa vivo, CTA de CEP, rankings ao vivo, Time × Time, como funciona |
-| `/mapa` | público | Explorador: mapa em tela cheia, filtros, drill-down com breadcrumb, painel do território |
-| `/ranking` | público | Rankings de estados, cidades e bairros, com filtros e escopo |
-| `/times` | público | Índice dos 80 times (busca, série, UF) |
-| `/times/:slug` | público | Onde está a torcida de um time |
-| `/comparar` | público | Time A × Time B no mapa e em números (`/comparar?a=palmeiras&b=corinthians`) |
-| `/ranking/panorama` | público | Panorama demográfico (sexo, idade, regiões, top estados e municípios), com piso de k-anonimato |
+| `/mapa` | logado (cadastro completo) | Explorador: mapa em tela cheia, filtros, drill-down com breadcrumb, painel do território |
+| `/ranking` | logado (cadastro completo) | Rankings de estados, cidades e bairros, com filtros e escopo |
+| `/times` | logado (cadastro completo) | Índice dos 80 times (busca, série, UF) |
+| `/times/:slug` | logado (cadastro completo) | Onde está a torcida de um time |
+| `/comparar` | logado (cadastro completo) | Time A × Time B no mapa e em números (`/comparar?a=palmeiras&b=corinthians`) |
+| `/ranking/panorama` | logado (cadastro completo) | Panorama demográfico (sexo, idade, regiões, top estados e municípios), com piso de k-anonimato |
 | `/entrar` | público | Login com e-mail e senha (+ Google quando configurado) |
 | `/cadastro` | público → logado | Assistente: conta → código → endereço → time |
 | `/recuperar-senha` | público | Esqueci a senha (código + nova senha) |
@@ -155,14 +156,14 @@ wireframes são **ilustrativos** (baseados no estado atual do banco). Na impleme
 ┌─ topo transparente ─────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 │  ┌ coluna 5/12 ──────────────────┐ ▓▓▓▓▓▓▓ mapa vivo (Brasil, calor real) ▓▓▓▓│
-│  │ AO VIVO · 4 torcedores · 2 cidades                                        │
-│  │ De quem é                       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-│  │ o seu bairro?        (display)  ▓▓▓▓▓  ┌ cartão flutuante ─────┐ ▓▓▓▓▓▓▓▓│
-│  │ O mapa de calor das torcidas    ▓▓▓▓▓  │ (PAL) São Paulo · SP   │ ▓▓▓▓▓▓▓▓│
-│  │ do Brasil, do estado ao bairro. ▓▓▓▓▓  │ Palmeiras lidera       │ ▓▓▓▓▓▓▓▓│
-│  │ ┌──────────────┐┌───────────────────┐  │ 3 torcedores         │ ▓▓▓▓▓▓▓▓│
-│  │ │ CEP 00000-000││Marque seu território│ └──────────────────────┘ ▓▓▓▓▓▓▓▓│
-│  │ └──────────────┘└───────────────────┘  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+│  │ AO VIVO · 10.000 torcedores · 2 cidades ▓▓▓▓▓▓ ┌ vidro fosco ────────────┐│
+│  │ Qual é o seu time               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ Ranking de times AO VIVO││
+│  │ do coração?          (display)  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ 1 (COR) Corinthians ▬▬▬ ││
+│  │ Veja onde cada torcida domina   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ 2 (FLA) Flamengo    ▬▬  ││
+│  │ no Brasil, do estado ao bairro. ▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ 3 (PAL) Palmeiras   ▬▬  ││
+│  │ ┌──────────────┐┌───────────────────┐ ▓▓▓▓▓▓▓▓ │ 4 … 10 (cyan)       ▬   ││
+│  │ │ CEP 00000-000││Marque seu território│ ▓▓▓▓▓▓ │ Ver ranking completo →  ││
+│  │ └──────────────┘└───────────────────┘ ▓▓▓▓▓▓▓▓ └─────────────────────────┘│
 │  │ Explorar o mapa →                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 │  └───────────────────────────────┘ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -179,13 +180,17 @@ wireframes são **ilustrativos** (baseados no estado atual do banco). Na impleme
 ```
 
 **Celular 390:** o mapa vira fundo do hero (72 vh) com degradê inferior. O texto e o CTA ficam
-sobre o degradê, o campo de CEP e o botão empilhados em largura total. Os rankings viram carrossel
+sobre o degradê, o campo de CEP e o botão empilhados em largura total. Logo depois do hero vem o
+Ranking de times e, em seguida, o Ranking ao vivo. Os rankings viram carrossel
 horizontal de 3 cartões com *scroll-snap*. Time × Time e Como funciona ficam em coluna.
 
 **Decisões:**
 
-- **Título.** Proposta principal: **"De quem é o seu bairro?"**. É pessoal, cria tensão territorial e
-  leva naturalmente ao CEP. Alternativa: "O Brasil é de qual torcida?" no SEO e no `<title>`.
+- **Título.** **"Qual é o seu time do coração?"** (decisão do Paulo em 2026-12-04; antes "De quem é o seu
+  bairro?"). Subtítulo: "Veja onde cada torcida domina no Brasil, do estado ao bairro." O `<title>` e o
+  SEO seguem com "O Brasil é de qual torcida?".
+- **Ranking de times no hero.** No desktop, painel em vidro fosco na lateral direita, sobre o mapa e
+  alinhado ao bloco de texto (top 10, `RankingBarras`). Ele substitui o cartão flutuante "X lidera".
 - **Mapa do hero.**
   - É real, sem rotação.
   - Faz um voo lento automático (Brasil → UF com mais torcedores → cidade líder, 8 s cada),
@@ -386,7 +391,7 @@ mantendo exatamente as regras da v1 (`docs/auditoria-paridade.md` §4.2).
 As trocas abrem diálogos modais (desktop) ou sheets (celular) com o aviso do prazo **antes** de
 confirmar, como na v1. **Celular:** uma coluna, com "Meu território" primeiro.
 
-### 5.8 `/ranking/panorama` (público)
+### 5.8 `/ranking/panorama` (logado)
 
 Painel com cartões de métricas, distribuição por sexo, faixas etárias, regiões, top 10 estados e
 **top 10 municípios** (paridade com a v1). Recortes abaixo de 5 pessoas mostram um estado vazio
@@ -401,9 +406,8 @@ desenhado: "Ainda não há torcedores suficientes neste recorte para mostrar sem
    top times → "Ver ranking de bairros" → `/ranking?nivel=bairro&cidade=…` → clique num bairro → `/mapa` nele.
 3. **Torcedor de um time.** Busca "Palmeiras" → `/times/palmeiras` → "Comparar com…" → `/comparar?a=palmeiras&b=…` → "Copiar link".
 4. **Retorno logado.** Qualquer página → menu do avatar → `/perfil` → "Meu território" → `/mapa` no meu bairro.
-5. **Cadastro incompleto.** Usuário logado sem endereço ou time navega livremente pelas páginas
-   públicas e vê o selo "Completar cadastro". Só o `/perfil` leva à etapa que falta (decisão 6 do §12).
-   Isso muda o gate antigo, que forçava a etapa em qualquer página.
+5. **Cadastro incompleto.** Usuário logado sem endereço ou time vê a home e as páginas públicas com o selo
+   "Completar cadastro". Mapa, rankings, times, comparar e perfil levam à etapa que falta (2026-12-04).
 6. **Recuperar senha.** `/entrar` → "Esqueci minha senha" → código → nova senha → `/entrar` com aviso.
 
 ## 7. Estados de interface (obrigatórios em toda página)
@@ -533,13 +537,13 @@ Também redesenho a atribuição: texto pequeno `--tr-t3` no canto inferior dire
 
 ## 12. Decisões (respondidas pelo Paulo em 2026-12-03)
 
-1. **Hero:** "De quem é o seu bairro?". O `<title>` e o SEO usam "O Brasil é de qual torcida?".
-2. **Estatísticas:** públicas, como seção **"Panorama"** do ranking (`/ranking/panorama`; `/estatisticas`
+1. **Hero:** "Qual é o seu time do coração?" (trocado em 2026-12-04; era "De quem é o seu bairro?"). O `<title>` e o SEO usam "O Brasil é de qual torcida?".
+2. **Estatísticas:** seção **"Panorama"** do ranking (públicas até 2026-12-04; agora exigem login, como o ranking) (`/ranking/panorama`; `/estatisticas`
    e `/stats` redirecionam para ela). Recortes com sexo ou idade respeitam o K = 5.
 3. **% do líder:** só aparece com ≥ 5 torcedores no território.
 4. **Comparar:** gold × cyan. As cores dos times aparecem só nos monogramas.
 5. **Heatmap:** escala adaptativa log + p90 + camada de presença, **com a correção de raio** do §8.
-6. **Cadastro incompleto:** navega livremente por todo o site com o selo "Completar cadastro". Ele só **entra
+6. **Cadastro incompleto** (revisto em 2026-12-04: as páginas que exigem login levam à etapa que falta)**:** navegava livremente por todo o site com o selo "Completar cadastro". Ele só **entra
    no mapa e no ranking** (nas contagens) depois de completo, o que já acontece nos dados: sem bairro e time,
    o perfil não soma em nenhum território. Só o `/perfil` leva à etapa que falta. Correção de leitura em
    2026-12-03, ver `docs/decisoes.md`.
