@@ -15,7 +15,10 @@
       mas o centroide dele fica a uns 17 km dali. Opções: (a) dar prioridade ao nome exato no
       município quando a coordenada cai longe do bairro com esse nome; (b) trocar a fonte de
       coordenadas (Google Geocoding / CNEFE, que já estão em "Pendentes de decisão" no CONTEXT.md);
-      (c) manter como está. A regra vem da `upsert_bairro`/ADR-003, então não alterei nada.
+      (c) manter como está. **Paulo escolheu (a) em 2026-12-03.** Proposta pronta, aguardando OK:
+      `backend/db/migrations/2026-12-04_find_bairro_by_nome.sql` (unaccent + RPC) e a nova ordem
+      nome → polígono → centroide < 1 km → criação em `buscar_cep` e `upsert_bairro`.
+      O `bairro_id` de usuários existentes não muda.
 - [ ] **Supabase Auth → URL Configuration:** Site URL `https://torcidarank.com.br`. Redirect URLs:
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
 - [ ] **Google OAuth:** no Google Cloud, origens JS `https://torcidarank.com.br` e
@@ -55,7 +58,9 @@
 ## Fase 3 — Ranking, Stats e Perfil
 
 - [x] Ranking (estado/município/bairro, filtros de time, sexo e estado) e Stats sobre `stats_contagem`
-- [ ] Piso de k-anonimato em `stats_contagem` antes do lançamento público
+- [x] Piso de k-anonimato (K = 5) em `stats_contagem` e no heatmap com sexo (aplicado em 2026-12-03)
+- [ ] Mitigar a dedução por subtração (arredondamento das contagens demográficas), ver
+      `docs/arquitetura.md` §5.1
 - [x] Perfil: dados pessoais, troca de time (180 dias), troca de endereço (90 dias), excluir conta, sair
 
 ## Fase 4 — Lançamento
@@ -64,9 +69,10 @@
       `popular-geom-poly-bairros`, `recalcular-heatmap-horario`). Ficam desligados durante o
       desenvolvimento por decisão do Paulo (2026-12-03). Sem eles, bairros criados no cadastro
       (`precisa_revisao`) não são enriquecidos.
-- [ ] Aplicar `backend/db/migrations/2026-12-04_k_anonimato_contagens.sql` (K = 5 em recortes com
-      sexo/idade, REVOKE de anon em change_team/change_address/delete_own_account/find_bairro_by_coords,
-      fim da leitura pública de `invite_codes`). Aguarda OK final do Paulo sobre o SQL.
+- [x] Aplicada em produção (2026-12-03) `backend/db/migrations/2026-12-04_k_anonimato_contagens.sql`:
+      K = 5 em recortes com sexo/idade, REVOKE de anon em change_team/change_address/delete_own_account/
+      find_bairro_by_coords, fim da leitura pública de `invite_codes`. Definições vigentes em
+      `backend/db/functions/`.
 - [x] Códigos de convite: beta fechado descartado (2026-12-03). Tabela e dados mantidos; leitura pública
       revogada na migration acima.
 

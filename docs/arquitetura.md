@@ -271,6 +271,34 @@ CREATE POLICY "Heatmap é público" ON heatmap_cache FOR SELECT USING (true);
 
 Funções SQL do heatmap usam `SECURITY DEFINER` para operar sem expor PII.
 
+### 5.1 k-anonimato nas contagens públicas (2026-12-04)
+
+Migration `2026-12-04_k_anonimato_contagens.sql`. As definições vigentes ficam em `backend/db/functions/`.
+
+- **Regra (K = 5):**
+  - `stats_contagem` não devolve grupos com menos de 5 pessoas quando o recorte envolve **sexo** ou
+    **faixa etária**, no agrupamento ou no filtro `p_sexo`.
+  - `heatmap_por_viewport` com `p_sexo` omite pontos com menos de 5 torcedores e devolve
+    `total_global = 0` quando o total por sexo é menor que 5.
+  - Contagens por área × time **sem** atributo demográfico continuam exatas: são a premissa pública
+    do produto, aceita no cadastro.
+- **Papel `anon`:** sem EXECUTE em `change_team`, `change_address`, `delete_own_account` e
+  `find_bairro_by_coords` (revogado também de `PUBLIC`). Sem SELECT em `invite_codes`.
+
+**Risco residual: dedução por subtração.** A supressão é por célula, isolada. Se um grupo é escondido
+mas os outros grupos e o total do mesmo recorte aparecem, o grupo escondido sai por diferença. Exemplos:
+- No total de uma cidade, o total exato (sem demografia) **menos** o grupo "feminino" exibido = o
+  grupo "masculino" escondido.
+- Vale também entre recortes vizinhos: o estado menos as outras cidades.
+
+**Mitigação futura: arredondamento.**
+- Publicar as contagens demográficas arredondadas para múltiplos de 5 (ou com arredondamento
+  aleatório controlado), de modo que somas e diferenças deixem de reconstruir células pequenas.
+- Avaliar também uma supressão complementar: esconder um segundo grupo quando só um ficaria oculto.
+
+Gatilho para implementar: antes do lançamento público com volume real, ou se surgir um recorte
+demográfico com poucas pessoas exibido ao lado do total exato.
+
 ---
 
 ## 6. Heatmap
@@ -624,6 +652,7 @@ MapLibreMap(
 | GeoJSON muito grande em nível nacional | Médio | Limitar a 500 pontos (top cidades) |
 | iOS: `maplibre_gl` sem suporte completo | Médio | Testar antes de publicar na App Store |
 | Tiles sem rate limit documentado | Médio | Fallback para Stadia Maps; monitorar 4xx |
+| Reidentificação por subtração em contagens demográficas (k-anonimato por célula, §5.1) | Médio com base pequena | Arredondamento das contagens demográficas e/ou supressão complementar |
 
 ---
 

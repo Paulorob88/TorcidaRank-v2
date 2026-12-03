@@ -2,7 +2,8 @@
 
 > **Fonte da verdade visual da v2** (decisão do Paulo, 2026-12-03). `design/reference/screens-v2.jsx`
 > fica só como referência de identidade: cores, tipografia, monogramas e tom.
-> Status: **proposta (etapa 2), aguardando aprovação.** Nada aqui foi implementado.
+> Status: **aprovada em 2026-12-03** com os ajustes do §8 (raio) e do §12. Implementação: etapa 3,
+> na ordem do §11.
 
 ---
 
@@ -79,7 +80,7 @@
 | `/times` | público | Índice dos 80 times (busca, série, UF) |
 | `/times/:slug` | público | Onde está a torcida de um time |
 | `/comparar` | público | Time A × Time B no mapa e em números (`/comparar?a=palmeiras&b=corinthians`) |
-| `/estatisticas` | **logado** | Panorama demográfico (sexo, idade, regiões), com piso de k-anonimato. Ver a pergunta no §12 |
+| `/ranking/panorama` | público | Panorama demográfico (sexo, idade, regiões, top estados e municípios), com piso de k-anonimato |
 | `/entrar` | público | Login com e-mail e senha (+ Google quando configurado) |
 | `/cadastro` | público → logado | Assistente: conta → código → endereço → time |
 | `/recuperar-senha` | público | Esqueci a senha (código + nova senha) |
@@ -87,7 +88,7 @@
 | `/privacidade` | público | Política de privacidade |
 | `*` | público | 404 desenhado, com atalhos para mapa e ranking |
 
-**Redirecionamentos de compatibilidade:** `/boas-vindas` → `/` · `/esqueci-senha` → `/recuperar-senha` · `/stats` → `/estatisticas`.
+**Redirecionamentos de compatibilidade:** `/boas-vindas` → `/` · `/esqueci-senha` → `/recuperar-senha` · `/stats` e `/estatisticas` → `/ranking/panorama`.
 
 **Estado na URL** (tudo compartilhável, RF-ENG-002):
 - `/mapa?time=palmeiras&uf=SP&sexo=feminino&z=6.2&c=-46.6,-23.5`
@@ -385,7 +386,7 @@ mantendo exatamente as regras da v1 (`docs/auditoria-paridade.md` §4.2).
 As trocas abrem diálogos modais (desktop) ou sheets (celular) com o aviso do prazo **antes** de
 confirmar, como na v1. **Celular:** uma coluna, com "Meu território" primeiro.
 
-### 5.8 `/estatisticas` (logado, ver §12)
+### 5.8 `/ranking/panorama` (público)
 
 Painel com cartões de métricas, distribuição por sexo, faixas etárias, regiões, top 10 estados e
 **top 10 municípios** (paridade com a v1). Recortes abaixo de 5 pessoas mostram um estado vazio
@@ -401,8 +402,8 @@ desenhado: "Ainda não há torcedores suficientes neste recorte para mostrar sem
 3. **Torcedor de um time.** Busca "Palmeiras" → `/times/palmeiras` → "Comparar com…" → `/comparar?a=palmeiras&b=…` → "Copiar link".
 4. **Retorno logado.** Qualquer página → menu do avatar → `/perfil` → "Meu território" → `/mapa` no meu bairro.
 5. **Cadastro incompleto.** Usuário logado sem endereço ou time navega livremente pelas páginas
-   públicas e vê o selo "Completar cadastro". As páginas logadas (`/perfil`, `/estatisticas`) levam
-   à etapa que falta. Isso muda o gate atual, que hoje força a etapa em qualquer página.
+   públicas e vê o selo "Completar cadastro". `/perfil`, `/mapa` e `/ranking` levam
+   à etapa que falta (decisão 6 do §12). Isso muda o gate atual, que hoje força a etapa em qualquer página.
 6. **Recuperar senha.** `/entrar` → "Esqueci minha senha" → código → nova senha → `/entrar` com aviso.
 
 ## 7. Estados de interface (obrigatórios em toda página)
@@ -434,11 +435,24 @@ peso 0,03, praticamente invisível. Sem o piso, 1 torcedor isolado vira calor m�
      com cauda longa e era o que a v1 fazia no `heatmapWeight` ("curva log fixa", 2026-05-17).
    - **Saturação por p90:** `D` passa a ser `max(min(maxVisível, 2 × p90), K)`, usando o `p90` que o RPC
      já devolve. Assim, um único ponto extremo (a capital) não apaga o resto do país.
-   - **Raio mínimo por zoom:** ~14 px no zoom 3 → 40 px no zoom 12, para o ponto ficar legível na
-     visão Brasil.
+   - **Raio por zoom (corrigido na aprovação de 2026-12-03):** só aumenta no **zoom afastado**. Do
+     zoom 7 em diante fica a curva calibrada da v1.
+
+     ```
+     zoom:  3     5     7     9     11    12
+     raio:  14px  12px  22px  24px  22px  20px      (a v1 usava 3→8 e 5→7)
+     ```
+
+     A lição da v1 (CHANGELOG, recalibração do heatmap) é que raio grande nos zooms de distrito e
+     bairro sobrepõe as bolhas de pontos vizinhos, e o kernel soma **densidade falsa** onde não existe
+     concentração. Na visão Brasil (zoom 3–5) os pontos são municípios distantes entre si, então um raio
+     maior só ajuda a enxergar. Nos zooms 7–12 os pontos ficam próximos e o raio calibrado precisa ficar.
 2. **Camada de presença (círculos discretos)** sob o calor: um círculo pequeno (4–6 px, cyan 60 %,
-   anel de 1 px) em cada ponto com `total ≥ 1`. É também o alvo de clique e de hover (§5.2). Garante
-   que "existe torcida aqui" seja legível com qualquer volume, sem depender da intensidade do calor.
+   **sem contorno branco**) em cada ponto com `total ≥ 1`. É também o alvo de clique e de hover (§5.2).
+   Garante que "existe torcida aqui" seja legível com qualquer volume, sem depender da intensidade do calor.
+   A v1 removeu uma CircleLayer sobre o heatmap porque ela desenhava "círculos brancos contornando cada
+   ponto". Aqui o círculo fica **por baixo** do calor, sem traço claro, e esmaece onde o peso do ponto é
+   alto. Só marca presença onde o calor sozinho não aparece.
 
 **Legenda honesta:** a barra de cor mostra os valores reais do recorte ("1 — 3 torcedores"). Assim
 ninguém lê a cor como absoluta entre telas diferentes.
@@ -507,7 +521,7 @@ Também redesenho a atribuição: texto pequeno `--tr-t3` no canto inferior dire
 5. `/times` e `/times/:slug`.
 6. `/comparar`.
 7. `/entrar`, `/cadastro`, `/recuperar-senha`.
-8. `/perfil`, `/estatisticas`, `/privacidade`, 404.
+8. `/perfil`, `/ranking/panorama`, `/privacidade`, 404.
 9. Atualização de `CONTEXT.md`/`TODO.md` + roteiro de teste logado.
 
 **Reaproveitamento sem reescrita:**
@@ -517,14 +531,15 @@ Também redesenho a atribuição: texto pequeno `--tr-t3` no canto inferior dire
 
 **Reescrita total:** toda a camada visual (`pages/`, `components/`, `app.css`).
 
-## 12. Decisões que preciso de você
+## 12. Decisões (respondidas pelo Paulo em 2026-12-03)
 
-1. **Título do hero:** "De quem é o seu bairro?" (recomendo) ou "O Brasil é de qual torcida?".
-2. **`/estatisticas`:** só para logados (como hoje) ou pública? Com o K = 5 aplicado, publicar não
-   expõe ninguém. Recomendo **pública**, como seção "Panorama" no `/ranking`, por ser conteúdo de
-   alto valor para SEO e compartilhamento.
-3. **% do líder só a partir de 5 torcedores no território** (V-004, §5.3): aprova?
-4. **Comparar com gold × cyan** em vez das cores dos times (§5.5): aprova?
-5. **Normalização logarítmica adaptativa + camada de presença** (§8): aprova?
-6. **Cadastro incompleto navega pelo público** com o selo "Completar cadastro" (§6.5), em vez de ser
-   forçado para a etapa: aprova?
+1. **Hero:** "De quem é o seu bairro?". O `<title>` e o SEO usam "O Brasil é de qual torcida?".
+2. **Estatísticas:** públicas, como seção **"Panorama"** do ranking (`/ranking/panorama`; `/estatisticas`
+   e `/stats` redirecionam para ela). Recortes com sexo ou idade respeitam o K = 5.
+3. **% do líder:** só aparece com ≥ 5 torcedores no território.
+4. **Comparar:** gold × cyan. As cores dos times aparecem só nos monogramas.
+5. **Heatmap:** escala adaptativa log + p90 + camada de presença, **com a correção de raio** do §8.
+6. **Cadastro incompleto:** navega livremente com o selo "Completar cadastro", mas **`/mapa` e `/ranking`
+   só depois de completo** (redirecionam para a etapa que falta). Visitante anônimo continua vendo mapa
+   e ranking. A home e as demais páginas públicas ficam abertas para todos. O mapa vivo da home também
+   fica visível para o cadastro incompleto, porque faz parte da home e não do explorador.
