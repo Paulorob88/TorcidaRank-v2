@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularPeso, denominador, PISO_K } from './heatmapPeso'
+import { calcularPeso, denominador, fatorIntensidade, PISO_K, REFORCO_MAXIMO } from './heatmapPeso'
 
 describe('calcularPeso (escala log adaptativa, ux-site §8)', () => {
   it('é monotônico no total', () => {
@@ -63,5 +63,22 @@ describe('denominador', () => {
   it('usa 2 × p90 quando ele é menor que o máximo', () => {
     expect(denominador({ maxVisivel: 1_000_000, p90: 1_000 })).toBe(2_000)
     expect(denominador({ maxVisivel: 800, p90: 1_000 })).toBe(800)
+  })
+})
+
+describe('fatorIntensidade', () => {
+  it('reforça com poucos pontos e volta a 1 com a base grande', () => {
+    expect(fatorIntensidade(3)).toBe(REFORCO_MAXIMO)
+    expect(fatorIntensidade(1_000)).toBe(1)
+    expect(fatorIntensidade(50_000)).toBe(1)
+  })
+  it('nunca cresce quando o número de pontos aumenta', () => {
+    let anterior = Infinity
+    for (const n of [0, 1, 5, 10, 20, 50, 100, 300, 999, 1_000, 10_000]) {
+      const f = fatorIntensidade(n)
+      expect(f).toBeLessThanOrEqual(anterior)
+      expect(f).toBeGreaterThanOrEqual(1)
+      anterior = f
+    }
   })
 })

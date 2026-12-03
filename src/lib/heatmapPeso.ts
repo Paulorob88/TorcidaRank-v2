@@ -31,3 +31,17 @@ export function calcularPeso(total: number, escala: EscalaHeatmap): number {
   const d = denominador(escala)
   return Math.min(Math.log1p(total) / Math.log1p(d), 1)
 }
+
+/**
+ * Reforço da intensidade do calor quando há poucos pontos no recorte.
+ * Com até 10 pontos, 1,6×; a partir de 1.000, 1× (curva calibrada da v1);
+ * entre os dois, cai em escala log. Com a base grande, muitos pontos
+ * sobrepostos já somam densidade, e o reforço saturaria tudo de branco.
+ */
+export const REFORCO_MAXIMO = 1.6
+
+export function fatorIntensidade(pontos: number): number {
+  if (!Number.isFinite(pontos) || pontos <= 10) return REFORCO_MAXIMO
+  if (pontos >= 1_000) return 1
+  return REFORCO_MAXIMO - (REFORCO_MAXIMO - 1) * ((Math.log10(pontos) - 1) / 2)
+}

@@ -9,6 +9,7 @@ import {
   type MapLayerMouseEvent,
 } from '../../lib/maplibre'
 import { formatarInteiro } from '../../lib/formatar'
+import { fatorIntensidade } from '../../lib/heatmapPeso'
 import { buscarHeatmap, type HeatmapFiltros, type HeatmapResultado } from '../../services/heatmap'
 
 const FONTE = 'torcida'
@@ -18,6 +19,16 @@ const CAMADA_ALVO = 'torcida-alvo'
 const FONTE_CONTORNO = 'contorno-brasil'
 const FONTE_DESTAQUE = 'destaque'
 const DEBOUNCE_MS = 350
+
+/**
+ * Intensidade por zoom, multiplicada pelo reforço de poucos pontos. No zoom
+ * afastado o calor precisa de mais densidade para aparecer no país inteiro.
+ * O 'zoom' só pode entrar num interpolate de topo, por isso o fator entra
+ * nos valores.
+ */
+function intensidade(fator: number) {
+  return ['interpolate', ['linear'], ['zoom'], 2, 1.4 * fator, 5, 1.1 * fator, 8, 0.8 * fator, 12, 0.6 * fator] as never
+}
 
 /** Ponto do heatmap clicado ou sob o cursor. */
 export interface PontoMapa {
@@ -123,6 +134,7 @@ export function MapaCalor({
               if (!ativo) break
               if (pendente) continue
               await m.getSource<GeoJSONSource>(FONTE)?.setData(resultado.geojson)
+              m.setPaintProperty(CAMADA_CALOR, 'heatmap-intensity', intensidade(fatorIntensidade(resultado.geojson.features.length)))
               setAviso(null)
               callbacks.current.aoResultado?.(resultado)
             } catch (erro) {
@@ -156,7 +168,7 @@ export function MapaCalor({
             type: 'circle',
             source: FONTE,
             paint: {
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 4, 12, 6],
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 4, 5, 5, 12, 6],
               'circle-color': '#00D5FF',
               'circle-opacity': ['interpolate', ['linear'], ['coalesce', ['get', 'weight'], 0], 0, 0.75, 1, 0.35],
               'circle-stroke-width': 0,
@@ -168,7 +180,7 @@ export function MapaCalor({
             source: FONTE,
             paint: {
               'heatmap-weight': ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'weight']], 0], 0, 0, 1, 1],
-              'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 1, 8, 0.8, 12, 0.6],
+              'heatmap-intensity': intensidade(1),
               'heatmap-color': [
                 'interpolate', ['linear'], ['heatmap-density'],
                 0, 'rgba(0,120,255,0)',
@@ -179,10 +191,10 @@ export function MapaCalor({
                 0.8, '#FFE07A',
                 1, '#FFFFFF',
               ],
-              // Raio corrigido na aprovação (ux-site §8): maior só no zoom afastado;
-              // do zoom 7 em diante, a curva calibrada da v1.
-              'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 3, 14, 5, 12, 7, 22, 9, 24, 11, 22, 12, 20],
-              'heatmap-opacity': 0.65,
+              // Raio: maior no zoom afastado, para uma cidade aparecer como mancha
+              // na visão do país; do zoom 7 em diante, a curva calibrada da v1.
+              'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 2, 26, 5, 24, 7, 22, 9, 24, 11, 22, 12, 20],
+              'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.85, 7, 0.75, 10, 0.65],
             },
           })
           // Alvo invisível de 44 px para clique/hover sobre os pontos.

@@ -103,9 +103,11 @@
   }
 }
 
+/* No alto à direita (Norte/Nordeste no enquadramento do Brasil): embaixo
+   ficaria sobre o Sudeste, onde se concentra o calor. */
 .home-hero__cartao {
   justify-self: end;
-  align-self: end;
+  align-self: start;
   display: flex;
   align-items: center;
   gap: var(--s-4);
