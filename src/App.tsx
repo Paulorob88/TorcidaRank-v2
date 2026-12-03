@@ -5,6 +5,7 @@ import { RotaAnonima, RotaEtapa, RotaLogada } from './auth/Guardas'
 import { LayoutSite } from './components/site/LayoutSite'
 import NaoEncontrado from './pages/site/NaoEncontrado'
 
+const Home = lazy(() => import('./pages/home/Home'))
 const Explorador = lazy(() => import('./pages/mapa/Explorador'))
 const RankingPagina = lazy(() => import('./pages/ranking/RankingPagina'))
 const StatsPagina = lazy(() => import('./pages/stats/StatsPagina'))
@@ -22,7 +23,7 @@ export default function App() {
       <ProvedorAuth>
         <Routes>
           <Route element={<LayoutSite />}>
-            <Route index element={<Navigate to="/mapa" replace />} />
+            <Route index element={<Home />} />
             <Route path="/mapa" element={<Explorador />} />
             <Route path="/ranking" element={<RankingPagina />} />
             <Route path="/ranking/panorama" element={<StatsPagina />} />

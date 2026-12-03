@@ -1,0 +1,14 @@
+[
+  {
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  }
+]
