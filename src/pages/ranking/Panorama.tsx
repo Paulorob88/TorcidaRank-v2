@@ -183,7 +183,7 @@ function Conteudo({ dados, timePorId, filtroTime }: { dados: Dados; timePorId: M
                   total: t.total,
                   rotulo: (
                     <span className="s-time">
-                      <Monograma time={time} tamanho={20} decorativo />
+                      <Monograma time={time} tamanho={24} decorativo />
                       <span className="s-time__nome">{time?.nome ?? 'Time'}</span>
                     </span>
                   ),

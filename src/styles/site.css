@@ -1438,3 +1438,21 @@ button:disabled {
   align-items: center;
   gap: var(--s-3);
 }
+
+/* Estado vazio dentro de cartão: mais compacto, sem competir com o título. */
+.s-cartao .s-vazio {
+  padding: var(--s-6) var(--s-4);
+  border-radius: var(--tr-r-lg);
+}
+
+/* Selects em duas colunas no celular: sem o ícone inicial (o rótulo já
+   nomeia o campo), para o valor caber sem cortar ("Todos os times"). */
+@media (max-width: 480px) {
+  .s-campo__caixa:has(> select) > .icone:first-child {
+    display: none;
+  }
+
+  .s-campo__caixa select {
+    padding-right: 20px;
+  }
+}

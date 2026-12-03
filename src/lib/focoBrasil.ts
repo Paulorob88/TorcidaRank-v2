@@ -80,7 +80,7 @@ export function focarNoBrasil(estilo: StyleSpecification): StyleSpecification {
         source: 'mascara-brasil',
         paint: {
           'fill-color': COR_FUNDO,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.75, 8, 0],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.75, 6, 0],
           'fill-antialias': false,
         },
       },

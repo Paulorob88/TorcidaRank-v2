@@ -139,7 +139,7 @@ export default function Ranking() {
               onMudar={(v) => mudar({ cidade: v ? Number(v) : null })}
               ajuda={!estado ? 'Escolha um estado para filtrar por cidade.' : undefined}
             >
-              <option value="">{estado ? `Todas as cidades de ${estado.sigla}` : 'Todas as cidades'}</option>
+              <option value="">{estado ? `Todas de ${estado.sigla}` : 'Todas'}</option>
               {opcoesCidade.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}

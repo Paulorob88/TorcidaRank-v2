@@ -1,7 +1,7 @@
 import { corDaSigla } from '../../lib/contraste'
 import type { Time } from '../../services/catalogo'
 
-export type TamanhoMonograma = 20 | 28 | 40 | 64 | 120
+export type TamanhoMonograma = 20 | 24 | 28 | 40 | 64 | 120
 
 interface MonogramaProps {
   time: Pick<Time, 'sigla' | 'nome' | 'corPrimaria' | 'corSecundaria'> | null
@@ -28,7 +28,7 @@ export function Monograma({ time, tamanho = 28, decorativo = false }: MonogramaP
       style={{ ...estilo, background: time.corPrimaria, color: corDaSigla(time.corPrimaria, time.corSecundaria) }}
       {...acessivel}
     >
-      {tamanho >= 28 ? sigla : sigla.slice(0, 1)}
+      {tamanho >= 24 ? sigla : sigla.slice(0, 1)}
     </span>
   )
 }
