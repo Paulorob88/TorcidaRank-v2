@@ -2,15 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
 import contornoBrasil from '../../data/brazil-border.json'
 import { degradeCalor } from '../../lib/coresComparacao'
+import { enquadramentoDosDados } from '../../lib/enquadramento'
 import { PESO_HEATMAP, RAIO_HEATMAP, intensidadeHeatmap } from '../../lib/heatmapEstilo'
 import { denominador, escalaConjunta, fatorIntensidade } from '../../lib/heatmapPeso'
-import { carregarEstilo, criarMapa, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
+import { carregarEstilo, criarMapa, enquadrarBrasil, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
 import { buscarHeatmap, pesarComEscala } from '../../services/heatmap'
 import type { LadosDuelo } from './MapaDuelo'
 
 const DEBOUNCE_MS = 350
-/** Cada camada a ~0,6: onde os dois times se sobrepõem, as cores se misturam. */
-const OPACIDADE = 0.6
+/** Cada camada a 0,75: forte o bastante para ler, e onde os dois se sobrepõem as cores ainda se misturam. */
+const OPACIDADE = 0.75
+/** Máscara fora do Brasil igual à da home. */
+const OPACIDADE_MASCARA = 0.92
+/** Folga em volta da área com torcedores ao enquadrar. */
+const FOLGA_DADOS = 48
+/** Zoom máximo do enquadramento automático (região metropolitana inteira). */
+const ZOOM_MAXIMO_DADOS = 9
 
 export interface EscalaDuelo {
   /** Saturação da escala comum (D): o calor máximo dos dois lados. */
@@ -22,8 +29,10 @@ export interface EscalaDuelo {
  * sobrepostos, um por time (heatmap_por_viewport com p_time_id de cada um),
  * cada um no degradê da cor do seu time. Os dois são pesados pela MESMA escala
  * log + p90 (o maior valor visível entre os dois), para a intensidade ser
- * comparável. Abre no Brasil inteiro, com a máscara fora do país; mover o mapa
- * refaz as duas consultas.
+ * comparável. Abre enquadrado onde os dois times têm torcedores (95% deles, com
+ * folga) e o botão "Ver Brasil inteiro" volta ao país todo; a máscara fora do
+ * Brasil é a da home (0,92). Mover o mapa refaz as duas consultas; trocar os
+ * times enquadra de novo.
  */
 export function MapaCalorDuelo({
   timeA,
@@ -47,6 +56,8 @@ export function MapaCalorDuelo({
   const ladosRef = useRef(lados)
   const aoEscalaRef = useRef(aoEscala)
   const [aviso, setAviso] = useState<string | null>(null)
+  /** Próxima rodada de dados deve enquadrar o mapa nos torcedores (abertura e troca de times). */
+  const enquadrarRef = useRef(true)
 
   useEffect(() => {
     aoEscalaRef.current = aoEscala
@@ -92,6 +103,13 @@ export function MapaCalorDuelo({
               await m.getSource<GeoJSONSource>('calor-b')?.setData(pesarComEscala(rb.geojson, escala))
               m.setPaintProperty('calor-a', 'heatmap-intensity', intensidadeHeatmap(fator))
               m.setPaintProperty('calor-b', 'heatmap-intensity', intensidadeHeatmap(fator))
+              if (enquadrarRef.current) {
+                enquadrarRef.current = false
+                const pontos = [...ra.geojson.features, ...rb.geojson.features].map((f) => ({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], total: f.properties.total }))
+                const area = enquadramentoDosDados(pontos)
+                // O moveend do enquadramento pede a rodada seguinte, já no detalhe da área.
+                if (area) m.fitBounds(area, { padding: FOLGA_DADOS, maxZoom: ZOOM_MAXIMO_DADOS, duration: 0 })
+              }
               setAviso(null)
               aoEscalaRef.current?.({ saturacao: denominador(escala) })
             } catch (erro) {
@@ -104,6 +122,7 @@ export function MapaCalorDuelo({
         recarregarRef.current = () => void recarregar()
 
         m.on('load', () => {
+          if (m.getLayer('mascara-brasil')) m.setPaintProperty('mascara-brasil', 'fill-opacity', OPACIDADE_MASCARA)
           m.addSource('contorno-duelo-calor', { type: 'geojson', data: contornoBrasil as FeatureCollection })
           m.addLayer({ id: 'contorno-duelo-calor', type: 'line', source: 'contorno-duelo-calor', paint: { 'line-color': '#8FA7C2', 'line-width': 1, 'line-opacity': 0.6 } })
           for (const lado of ['a', 'b'] as const) {
@@ -150,6 +169,10 @@ export function MapaCalorDuelo({
   // Outros times: nova rodada no mesmo enquadramento.
   useEffect(() => {
     timesRef.current = { a: timeA, b: timeB }
+    enquadrarRef.current = true
+    // Times novos: o quadro anterior pode não conter os torcedores deles; a consulta parte do Brasil inteiro.
+    const m = mapaRef.current
+    if (m?.loaded()) enquadrarBrasil(m, false)
     recarregarRef.current()
   }, [timeA, timeB])
 
@@ -165,6 +188,16 @@ export function MapaCalorDuelo({
   return (
     <div className={`s-mapa${className ? ` ${className}` : ''}`} role="region" aria-label={rotulo}>
       <div ref={containerRef} className="s-mapa__canvas" />
+      <button
+        type="button"
+        className="s-botao s-botao--secundario s-botao--pequeno s-mapa__brasil"
+        onClick={() => {
+          const m = mapaRef.current
+          if (m) enquadrarBrasil(m)
+        }}
+      >
+        Ver Brasil inteiro
+      </button>
       {aviso && (
         <div className="s-mapa__aviso s-aviso s-aviso--erro" role="status">
           {aviso}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRANCO, CYAN, FUNDO_COMPARACAO, GOLD, contraste, corDoAnel, coresComparacao, degradeCalor, misturarComBranco, paraHsl, saoDistintas, type CoresDoTime } from './coresComparacao'
+import { BRANCO, CYAN, FUNDO_COMPARACAO, GOLD, contraste, corDoAnel, coresComparacao, degradeCalor, NUCLEO_COR_CLARA, nucleoCalor, paraHsl, saoDistintas, type CoresDoTime } from './coresComparacao'
 
 // Cores do banco (tabela times).
 const FLA: CoresDoTime = { corPrimaria: '#CC0000', corSecundaria: '#000000' }
@@ -91,12 +91,13 @@ describe('corDoAnel', () => {
 })
 
 describe('degradê do calor', () => {
-  it('mistura com branco', () => {
-    expect(misturarComBranco('#000000', 0.4)).toBe('#666666')
-    expect(misturarComBranco('#D60000', 0)).toBe('#D60000')
-    expect(misturarComBranco('#D60000', 1)).toBe('#FFFFFF')
+  it('núcleo com a cor do time a 100% (sem clarear)', () => {
+    expect(degradeCalor('#D60000')).toEqual(['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(214,0,0,0)', 0.2, 'rgba(214,0,0,0.35)', 0.6, '#D60000', 1, '#D60000'])
+    expect(nucleoCalor('#007E45')).toBe('#007E45')
   })
-  it('transparente → 35% → cor → cor clareada 40%', () => {
-    expect(degradeCalor('#D60000')).toEqual(['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(214,0,0,0)', 0.2, 'rgba(214,0,0,0.35)', 0.6, '#D60000', 1, misturarComBranco('#D60000', 0.4)])
+  it('cor clara: do transparente ao branco, núcleo levemente cyan', () => {
+    expect(nucleoCalor('#FFFFFF')).toBe(NUCLEO_COR_CLARA)
+    expect(nucleoCalor(BRANCO)).toBe(NUCLEO_COR_CLARA)
+    expect(degradeCalor('#FFFFFF').slice(-4)).toEqual([0.6, '#FFFFFF', 1, '#DFF8FF'])
   })
 })

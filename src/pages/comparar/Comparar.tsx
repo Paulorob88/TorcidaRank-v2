@@ -7,7 +7,7 @@ import { CopiarLink } from '../../components/site/CopiarLink'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { Seletor } from '../../components/site/Seletor'
-import { corDoLadoA, coresComparacao, EMPATE, misturarComBranco } from '../../lib/coresComparacao'
+import { corDoLadoA, coresComparacao, EMPATE, nucleoCalor } from '../../lib/coresComparacao'
 import { disputasApertadas, type AreaDuelo } from '../../lib/duelo'
 import { formatarInteiro, formatarPercentual } from '../../lib/formatar'
 import { useSeo } from '../../lib/seo'
@@ -263,7 +263,7 @@ function Resultado({ a, b, duelo, lados, modo, onModo }: { a: Time; b: Time; due
                     <PontoLado cor={lados[lado].cor} />
                     {lados[lado].nome}
                   </span>
-                  <span className="comparar-escala__barra" style={{ background: `linear-gradient(90deg, transparent, ${lados[lado].cor} 60%, ${misturarComBranco(lados[lado].cor, 0.4)})` }} aria-hidden="true" />
+                  <span className="comparar-escala__barra" style={{ background: `linear-gradient(90deg, transparent, ${lados[lado].cor} 60%, ${nucleoCalor(lados[lado].cor)})` }} aria-hidden="true" />
                 </div>
               ))}
               <p className="s-legenda comparar-escala__numeros">
@@ -305,11 +305,11 @@ function Resultado({ a, b, duelo, lados, modo, onModo }: { a: Time; b: Time; due
           Disputas mais apertadas
         </h2>
         {disputas.length === 0 ? (
-          <p className="s-texto-2">Ainda não há cidade com torcedores dos dois times.</p>
+          <p className="s-texto-2">Nenhuma disputa apertada por enquanto</p>
         ) : (
           <div className="comparar-tabela-rolagem">
             <table className="comparar-tabela">
-              <caption className="so-leitor">Cidades com os dois times, da menor diferença para a maior</caption>
+              <caption className="so-leitor">Cidades com os dois times e diferença de até 30%, da menor para a maior</caption>
               <thead>
                 <tr>
                   <th scope="col">Cidade</th>

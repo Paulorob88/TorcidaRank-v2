@@ -147,21 +147,26 @@ export function corDoAnel(cor: string): string {
   return contraste(cor, ANEL_ESCURO) >= contraste(cor, BRANCO) ? ANEL_ESCURO : BRANCO
 }
 
-/** Mistura a cor com branco (t = 0: a cor; t = 1: branco). */
-export function misturarComBranco(hex: string, t: number): string {
-  const rgb = lerHex(hex) ?? [0, 0, 0]
-  return paraHex(rgb.map((c) => c + (255 - c) * Math.min(1, Math.max(0, t))) as Rgb)
-}
+/** Cor clara (branco, quase branco): o calor dela vira "neblina" se o núcleo também for branco. */
+const LUMINANCIA_CLARA = 0.7
+/** Núcleo do calor de cores claras: branco levemente cyan, para o centro da mancha se destacar. */
+export const NUCLEO_COR_CLARA = '#DFF8FF'
 
 function rgba(hex: string, alfa: number): string {
   const [r, g, b] = lerHex(hex) ?? [0, 0, 0]
   return `rgba(${r},${g},${b},${alfa})`
 }
 
+/** Cor do centro da mancha: a própria cor do time; em cor clara, branco levemente cyan. */
+export function nucleoCalor(cor: string): string {
+  return luminancia(cor) > LUMINANCIA_CLARA ? NUCLEO_COR_CLARA : paraHex(lerHex(cor) ?? [0, 0, 0])
+}
+
 /**
  * Degradê do calor de um time (heatmap-density 0–1): transparente → cor a 35%
- * → cor cheia → cor clareada 40% com branco no núcleo.
+ * → cor cheia → núcleo com a cor a 100% (sem clarear até o branco). Cor clara
+ * (branco do Corinthians): transparente → branco, com o núcleo #DFF8FF.
  */
 export function degradeCalor(cor: string): (string | number | string[])[] {
-  return ['interpolate', ['linear'], ['heatmap-density'], 0, rgba(cor, 0), 0.2, rgba(cor, 0.35), 0.6, cor, 1, misturarComBranco(cor, 0.4)] as (string | number | string[])[]
+  return ['interpolate', ['linear'], ['heatmap-density'], 0, rgba(cor, 0), 0.2, rgba(cor, 0.35), 0.6, cor, 1, nucleoCalor(cor)] as (string | number | string[])[]
 }

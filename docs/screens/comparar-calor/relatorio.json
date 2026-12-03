@@ -1,6 +1,13 @@
 [
   {
     "passada": "anonimo",
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "passada": "anonimo",
     "rota": "/comparar?a=flamengo&b=corinthians",
     "tela": "1440",
     "urlFinal": "/entrar",
@@ -15,15 +22,8 @@
   },
   {
     "passada": "anonimo",
-    "rota": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "tela": "1440",
-    "urlFinal": "/entrar",
-    "erros": []
-  },
-  {
-    "passada": "anonimo",
-    "rota": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
-    "tela": "1440",
+    "rota": "/comparar",
+    "tela": "390",
     "urlFinal": "/entrar",
     "erros": []
   },
@@ -42,17 +42,10 @@
     "erros": []
   },
   {
-    "passada": "anonimo",
-    "rota": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "tela": "390",
-    "urlFinal": "/entrar",
-    "erros": []
-  },
-  {
-    "passada": "anonimo",
-    "rota": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
-    "tela": "390",
-    "urlFinal": "/entrar",
+    "passada": "logado",
+    "rota": "/comparar",
+    "tela": "1440",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
     "erros": []
   },
   {
@@ -71,16 +64,9 @@
   },
   {
     "passada": "logado",
-    "rota": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "tela": "1440",
-    "urlFinal": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "erros": []
-  },
-  {
-    "passada": "logado",
-    "rota": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
-    "tela": "1440",
-    "urlFinal": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
+    "rota": "/comparar",
+    "tela": "390",
+    "urlFinal": "/comparar?a=flamengo&b=corinthians",
     "erros": []
   },
   {
@@ -95,20 +81,6 @@
     "rota": "/comparar?a=flamengo&b=sao-paulo",
     "tela": "390",
     "urlFinal": "/comparar?a=flamengo&b=sao-paulo",
-    "erros": []
-  },
-  {
-    "passada": "logado",
-    "rota": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "tela": "390",
-    "urlFinal": "/comparar?a=flamengo&b=corinthians&modo=lidera",
-    "erros": []
-  },
-  {
-    "passada": "logado",
-    "rota": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
-    "tela": "390",
-    "urlFinal": "/comparar?a=flamengo&b=sao-paulo&modo=lidera",
     "erros": []
   }
 ]

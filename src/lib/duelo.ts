@@ -49,10 +49,19 @@ export function cruzarDuelo(a: TotalArea[], b: TotalArea[]): ResumoDuelo {
   }
 }
 
-/** Disputas mais apertadas: cidades com os dois times, menor diferença relativa primeiro. */
+/** Diferença relativa máxima para uma cidade contar como disputa apertada. */
+export const DIFERENCA_APERTADA = 0.3
+
+/** Diferença entre os dois lados relativa ao total (0 = empate; 1 = só um lado). */
+export function diferencaRelativa(x: Pick<AreaDuelo, 'a' | 'b'>): number {
+  const soma = x.a + x.b
+  return soma > 0 ? Math.abs(x.a - x.b) / soma : 0
+}
+
+/** Disputas mais apertadas: cidades com os dois times e diferença ≤ 30%, menor diferença primeiro. */
 export function disputasApertadas(areas: AreaDuelo[], limite = 5): AreaDuelo[] {
   return areas
-    .filter((x) => x.a > 0 && x.b > 0)
+    .filter((x) => x.a > 0 && x.b > 0 && diferencaRelativa(x) <= DIFERENCA_APERTADA)
     .sort((x, y) => Math.abs(x.a - x.b) / (x.a + x.b) - Math.abs(y.a - y.b) / (y.a + y.b) || y.a + y.b - (x.a + x.b))
     .slice(0, limite)
 }
