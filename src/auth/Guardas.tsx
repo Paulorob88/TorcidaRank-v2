@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { Marca } from '../components/Marca'
+import { Icone } from '../components/Icone'
+import { Esqueleto } from '../components/site/Estados'
 import { useAuth } from './contexto'
 import { ROTA_ETAPA } from './rotas'
 
 export function TelaCarregando() {
   return (
-    <div className="tela-carregando" role="status" aria-label="Carregando">
-      <Marca tamanho={24} />
-      <span className="girador" />
+    <div className="s-pagina s-container" role="status" aria-label="Carregando">
+      <Esqueleto largura="36%" altura={36} />
+      <Esqueleto largura="60%" altura={18} estilo={{ marginTop: 16 }} />
+      <Esqueleto altura={240} raio={16} estilo={{ marginTop: 32 }} />
     </div>
   )
 }
@@ -16,61 +18,56 @@ export function TelaCarregando() {
 function ErroPerfil({ mensagem }: { mensagem: string }) {
   const { recarregarPerfil, sair } = useAuth()
   return (
-    <div className="tela-carregando">
-      <Marca tamanho={22} />
-      <p className="tela-carregando__erro">{mensagem}</p>
-      <button type="button" className="botao botao--primario" onClick={() => void recarregarPerfil()}>
-        Tentar novamente
-      </button>
-      <button type="button" className="botao-texto" onClick={() => void sair()}>
-        Sair
-      </button>
+    <div className="s-pagina s-container">
+      <div className="s-vazio s-vazio--erro" role="alert">
+        <Icone nome="cloud_off" tamanho={36} className="s-vazio__icone" />
+        <p className="s-vazio__titulo">{mensagem}</p>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button type="button" className="s-botao s-botao--primario s-botao--pequeno" onClick={() => void recarregarPerfil()}>
+            Tentar de novo
+          </button>
+          <button type="button" className="s-botao s-botao--fantasma s-botao--pequeno" onClick={() => void sair()}>
+            Sair
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
 
 /**
- * Áreas do app (Mapa, Ranking, Stats, Perfil): exigem sessão com e-mail
- * confirmado + bairro_id + time_id. docs/produto.md §14 V-003 (visitante) está
- * em validação, então o acesso sem login fica fechado.
+ * Páginas da conta (/perfil): exigem sessão com e-mail confirmado + bairro_id
+ * + time_id (gate V-001). As páginas públicas não usam guarda: visitante e
+ * cadastro incompleto navegam livremente (ux-site §12, decisão 6).
  */
-export function RotaProtegida({ children }: { children: ReactNode }) {
+export function RotaLogada({ children }: { children: ReactNode }) {
   const { status, etapa, erroPerfil } = useAuth()
   const local = useLocation()
   if (status === 'carregando') return <TelaCarregando />
-  if (status === 'anonimo') return <Navigate to="/boas-vindas" replace state={{ de: local.pathname }} />
+  if (status === 'anonimo') return <Navigate to="/entrar" replace state={{ de: local.pathname }} />
   if (erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
   if (etapa !== 'completo') return <Navigate to={ROTA_ETAPA[etapa]} replace />
   return children
 }
 
-/** Etapas do cadastro: exigem sessão; levam à etapa que realmente falta. */
+/** Etapas do cadastro (endereço, time): exigem sessão; levam à etapa que realmente falta. */
 export function RotaEtapa({ etapa: esperada, children }: { etapa: 'endereco' | 'time'; children: ReactNode }) {
   const { status, etapa, erroPerfil } = useAuth()
   if (status === 'carregando') return <TelaCarregando />
-  if (status === 'anonimo') return <Navigate to="/boas-vindas" replace />
+  if (status === 'anonimo') return <Navigate to="/cadastro" replace />
   if (erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
   if (etapa !== esperada) return <Navigate to={ROTA_ETAPA[etapa]} replace />
   return children
 }
 
-/** Boas-vindas e login: quem já tem sessão vai direto para onde deve estar. */
+/** Login e recuperação de senha: quem já tem sessão volta para onde estava ou para a etapa que falta. */
 export function RotaAnonima({ children }: { children: ReactNode }) {
   const { status, etapa } = useAuth()
+  const local = useLocation()
   if (status === 'carregando') return <TelaCarregando />
-  if (status === 'autenticado') return <Navigate to={ROTA_ETAPA[etapa]} replace />
-  return children
-}
-
-/**
- * Áreas públicas (mapa de calor e ranking — decisão do Paulo em 2026-12-03,
- * resolve V-003 com "mapa somente leitura"): visitante entra; quem tem sessão
- * com cadastro incompleto é levado à etapa que falta.
- */
-export function RotaPublica({ children }: { children: ReactNode }) {
-  const { status, etapa, erroPerfil } = useAuth()
-  if (status === 'carregando') return <TelaCarregando />
-  if (status === 'autenticado' && erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
-  if (status === 'autenticado' && etapa !== 'completo') return <Navigate to={ROTA_ETAPA[etapa]} replace />
+  if (status === 'autenticado') {
+    const de = (local.state as { de?: string } | null)?.de
+    return <Navigate to={etapa === 'completo' && de ? de : ROTA_ETAPA[etapa]} replace />
+  }
   return children
 }

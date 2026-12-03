@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY: string
   readonly VITE_MAPTILER_KEY: string
   readonly VITE_SITE_URL: string
+  /** "true" mostra o botão "Entrar com Google" (só depois de configurar o provedor no Supabase). */
+  readonly VITE_GOOGLE_OAUTH?: string
 }
 
 interface ImportMeta {

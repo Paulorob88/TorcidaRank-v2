@@ -30,7 +30,7 @@ export default function Entrar() {
 
   return (
     <form className="tela-auth" onSubmit={enviar} noValidate>
-      <CabecalhoAuth voltarPara="/boas-vindas" />
+      <CabecalhoAuth voltarPara="/" />
       <div className="tela-auth__marca">
         <Marca tamanho={24} />
       </div>
@@ -56,7 +56,7 @@ export default function Entrar() {
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
         />
-        <Link className="link-direita" to="/esqueci-senha">
+        <Link className="link-direita" to="/recuperar-senha">
           Esqueceu a senha?
         </Link>
       </div>

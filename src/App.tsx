@@ -1,45 +1,48 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProvedorAuth } from './auth/ProvedorAuth'
-import { RotaAnonima, RotaEtapa, RotaProtegida, RotaPublica, TelaCarregando } from './auth/Guardas'
-import { Casca } from './components/Casca'
-import BoasVindas from './pages/auth/BoasVindas'
-import Entrar from './pages/auth/Entrar'
-import Cadastro from './pages/auth/Cadastro'
-import EsqueciSenha from './pages/auth/EsqueciSenha'
-import Privacidade from './pages/Privacidade'
+import { RotaAnonima, RotaEtapa, RotaLogada } from './auth/Guardas'
+import { LayoutSite } from './components/site/LayoutSite'
+import NaoEncontrado from './pages/site/NaoEncontrado'
 
 const MapaPagina = lazy(() => import('./pages/mapa/MapaPagina'))
 const RankingPagina = lazy(() => import('./pages/ranking/RankingPagina'))
 const StatsPagina = lazy(() => import('./pages/stats/StatsPagina'))
 const PerfilPagina = lazy(() => import('./pages/perfil/PerfilPagina'))
+const Entrar = lazy(() => import('./pages/auth/Entrar'))
+const Cadastro = lazy(() => import('./pages/auth/Cadastro'))
+const EsqueciSenha = lazy(() => import('./pages/auth/EsqueciSenha'))
 const Endereco = lazy(() => import('./pages/cadastro/Endereco'))
 const EscolhaTime = lazy(() => import('./pages/cadastro/EscolhaTime'))
+const Privacidade = lazy(() => import('./pages/Privacidade'))
 
 export default function App() {
   return (
     <BrowserRouter>
       <ProvedorAuth>
-        <Suspense fallback={<TelaCarregando />}>
-          <Routes>
-            <Route path="/privacidade" element={<Privacidade />} />
-            <Route path="/boas-vindas" element={<RotaAnonima><BoasVindas /></RotaAnonima>} />
+        <Routes>
+          <Route element={<LayoutSite />}>
+            <Route index element={<Navigate to="/mapa" replace />} />
+            <Route path="/mapa" element={<MapaPagina />} />
+            <Route path="/ranking" element={<RankingPagina />} />
+            <Route path="/ranking/panorama" element={<StatsPagina />} />
             <Route path="/entrar" element={<RotaAnonima><Entrar /></RotaAnonima>} />
             <Route path="/cadastro" element={<Cadastro />} />
-            <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />
             <Route path="/cadastro/time" element={<RotaEtapa etapa="time"><EscolhaTime /></RotaEtapa>} />
-            <Route element={<RotaPublica><Casca /></RotaPublica>}>
-              <Route index element={<MapaPagina />} />
-              <Route path="/ranking" element={<RankingPagina />} />
-            </Route>
-            <Route element={<RotaProtegida><Casca /></RotaProtegida>}>
-              <Route path="/stats" element={<StatsPagina />} />
-              <Route path="/perfil" element={<PerfilPagina />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+            <Route path="/recuperar-senha" element={<EsqueciSenha />} />
+            <Route path="/perfil" element={<RotaLogada><PerfilPagina /></RotaLogada>} />
+            <Route path="/privacidade" element={<Privacidade />} />
+
+            {/* Compatibilidade com rotas antigas (ux-site §3) */}
+            <Route path="/boas-vindas" element={<Navigate to="/" replace />} />
+            <Route path="/esqueci-senha" element={<Navigate to="/recuperar-senha" replace />} />
+            <Route path="/stats" element={<Navigate to="/ranking/panorama" replace />} />
+            <Route path="/estatisticas" element={<Navigate to="/ranking/panorama" replace />} />
+
+            <Route path="*" element={<NaoEncontrado />} />
+          </Route>
+        </Routes>
       </ProvedorAuth>
     </BrowserRouter>
   )

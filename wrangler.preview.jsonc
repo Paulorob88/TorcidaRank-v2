@@ -1,0 +1,17 @@
+// Pré-visualização do site para testes no celular, SEM o domínio torcidarank.com.br.
+// Worker separado (torcidarank-v2-preview) em *.workers.dev, com URL de pré-visualização
+// por versão. Nunca anexa custom_domain nem rotas: não interfere no Worker de produção.
+//
+// Primeira vez (cria o Worker de preview):  npm run preview:criar
+// Cada página nova (gera uma URL por versão): npm run preview:versao
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "torcidarank-v2-preview",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

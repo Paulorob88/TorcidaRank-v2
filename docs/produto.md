@@ -355,8 +355,8 @@ DEVE existir pipeline reproduzível, auditável e versionado para ingestão e at
 |---|---|
 | **V-001** | **Critério de contabilização do torcedor:** (A) localização-base apenas · (B) + mínimo de sessões · (C) + e-mail confirmado · (D) geofencing soft pós-MVP. |
 | **V-002** | **Cooldown na troca de time principal:** prazo (30/60/90 dias), efeito retroativo no ranking, prevenção de "turismo de torcida". |
-| **V-003** | **Usuário visitante pré-autenticação:** (A) sem acesso · (B) mapa somente leitura · (C) onboarding postergado. |
-| **V-004** | **Threshold mínimo de exibição no ranking:** N torcedores por nível (evitar 1 torcedor = 100% de dominância). |
+| **V-003** | **Usuário visitante pré-autenticação:** (A) sem acesso · (B) mapa somente leitura · (C) onboarding postergado. **Resolvida em 2026-12-03 (Paulo): mapa e rankings públicos.** Visitante vê mapa de calor, rankings, times, comparar e Panorama; o cadastro (CEP + time) serve para participar, filtrar o próprio território e ter perfil. Cadastro incompleto navega livremente com o selo "Completar cadastro" e só entra nas contagens depois de completo. |
+| **V-004** | **Threshold mínimo de exibição no ranking:** N torcedores por nível (evitar 1 torcedor = 100% de dominância). **Resolvida em 2026-12-03:** todo território com ≥ 1 torcedor aparece; a % do líder só a partir de 5 torcedores (abaixo disso, o número absoluto). |
 | **V-005** | **Frequência de atualização do ranking:** tempo real · batch por hora · cache com TTL 5–15min. |
 | **V-006** | **Compartilhamento social no MVP:** RF-ENG-002 como DEVERIA — entra no MVP ou na próxima release? |
 | **V-007** | **Cobertura territorial inicial:** Brasil completo em nível estado/capital + cidades > 500k hab.? |

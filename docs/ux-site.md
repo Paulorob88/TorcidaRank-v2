@@ -402,8 +402,8 @@ desenhado: "Ainda não há torcedores suficientes neste recorte para mostrar sem
 3. **Torcedor de um time.** Busca "Palmeiras" → `/times/palmeiras` → "Comparar com…" → `/comparar?a=palmeiras&b=…` → "Copiar link".
 4. **Retorno logado.** Qualquer página → menu do avatar → `/perfil` → "Meu território" → `/mapa` no meu bairro.
 5. **Cadastro incompleto.** Usuário logado sem endereço ou time navega livremente pelas páginas
-   públicas e vê o selo "Completar cadastro". `/perfil`, `/mapa` e `/ranking` levam
-   à etapa que falta (decisão 6 do §12). Isso muda o gate atual, que hoje força a etapa em qualquer página.
+   públicas e vê o selo "Completar cadastro". Só o `/perfil` leva à etapa que falta (decisão 6 do §12).
+   Isso muda o gate antigo, que forçava a etapa em qualquer página.
 6. **Recuperar senha.** `/entrar` → "Esqueci minha senha" → código → nova senha → `/entrar` com aviso.
 
 ## 7. Estados de interface (obrigatórios em toda página)
@@ -539,7 +539,7 @@ Também redesenho a atribuição: texto pequeno `--tr-t3` no canto inferior dire
 3. **% do líder:** só aparece com ≥ 5 torcedores no território.
 4. **Comparar:** gold × cyan. As cores dos times aparecem só nos monogramas.
 5. **Heatmap:** escala adaptativa log + p90 + camada de presença, **com a correção de raio** do §8.
-6. **Cadastro incompleto:** navega livremente com o selo "Completar cadastro", mas **`/mapa` e `/ranking`
-   só depois de completo** (redirecionam para a etapa que falta). Visitante anônimo continua vendo mapa
-   e ranking. A home e as demais páginas públicas ficam abertas para todos. O mapa vivo da home também
-   fica visível para o cadastro incompleto, porque faz parte da home e não do explorador.
+6. **Cadastro incompleto:** navega livremente por todo o site com o selo "Completar cadastro". Ele só **entra
+   no mapa e no ranking** (nas contagens) depois de completo, o que já acontece nos dados: sem bairro e time,
+   o perfil não soma em nenhum território. Só o `/perfil` leva à etapa que falta. Correção de leitura em
+   2026-12-03, ver `docs/decisoes.md`.

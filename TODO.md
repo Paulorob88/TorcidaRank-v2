@@ -2,6 +2,10 @@
 
 ## Precisa do Paulo
 
+- [ ] **Pré-visualizações na Cloudflare (wrangler sem login neste computador).** Rodar uma vez
+      `npx wrangler login` e `npm run preview:criar`: cria o Worker separado `torcidarank-v2-preview` em
+      *.workers.dev, **sem** o domínio. Depois, cada `npm run preview:versao` gera uma URL de versão para
+      testar no celular. A config fica em `wrangler.preview.jsonc`, sem `routes` nem `custom_domain`.
 - [ ] **Teste autenticado da `buscar_cep` (CEP 02752080).** Sem sessão a função responde
       401 `nao_autorizado`, como esperado. Chamá-la autenticada exige um usuário real
       (criar conta de teste em produção ou usar a senha de alguém está fora do que posso fazer).

@@ -78,7 +78,7 @@ export async function buscarHeatmap(
     ...f,
     properties: {
       ...f.properties,
-      weight: calcularPeso(f.properties.total ?? 0, stats.maxVisible),
+      weight: calcularPeso(f.properties.total ?? 0, { maxVisivel: stats.maxVisible, p90: stats.p90 }),
     },
   }))
 

@@ -10,7 +10,10 @@
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
-    "qa:telas": "node scripts/qa/capturar.mjs"
+    "qa:telas": "node scripts/qa/capturar.mjs",
+    "build:preview": "tsc -b && vite build --mode preview",
+    "preview:criar": "npm run build:preview && wrangler deploy -c wrangler.preview.jsonc",
+    "preview:versao": "npm run build:preview && wrangler versions upload -c wrangler.preview.jsonc"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -20,6 +23,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.6",

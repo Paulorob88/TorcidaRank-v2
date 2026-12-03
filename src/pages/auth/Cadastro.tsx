@@ -124,7 +124,7 @@ export default function Cadastro() {
 
   return (
     <form className="tela-auth" onSubmit={enviarPasso1} noValidate>
-      <CabecalhoAuth voltarPara="/boas-vindas" passo="1 / 4" />
+      <CabecalhoAuth voltarPara="/" passo="1 / 4" />
       <h1 className="tela-auth__titulo">
         Entre na <span className="gold">arena</span>
       </h1>

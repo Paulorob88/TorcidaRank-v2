@@ -1,17 +1,33 @@
 /**
- * Piso de normalização do weight: quantos torcedores num único ponto já
- * correspondem ao calor máximo. Sem ele, num viewport com poucos usuários o
- * ponto mais populoso vira sempre weight 1 (calor máximo) mesmo com 1 torcedor.
- * Portado de frontend/lib/services/heatmap_service.dart da v1.
+ * Normalização do heatmap (docs/ux-site.md §8, aprovada em 2026-12-03).
+ *
+ * Substitui o piso fixo de 100 da v1, que deixava 3 torcedores praticamente
+ * invisíveis. A escala é logarítmica e relativa ao recorte visível:
+ *
+ *   D    = max(min(maxVisível, 2 × p90), K)
+ *   peso = ln(1 + total) / ln(1 + D)            (limitado a 0..1)
+ *
+ * - K = 5, o mesmo piso do k-anonimato: 1 torcedor isolado nunca vira brasa máxima.
+ * - 2 × p90 satura os outliers (a capital) sem apagar o resto do país.
+ * - O log preserva a ordem e é o padrão para contagens com cauda longa.
  */
-export const PISO_SATURACAO = 100
+export const PISO_K = 5
 
-/**
- * Converte o total de torcedores de um ponto em weight (0–1), relativo ao maior
- * entre o ponto mais populoso do viewport e o piso de saturação.
- */
-export function calcularPeso(total: number, maxVisivel: number): number {
-  const denominador = Math.max(maxVisivel, PISO_SATURACAO)
+export interface EscalaHeatmap {
+  maxVisivel: number
+  p90: number
+}
+
+/** Denominador D da escala, exposto para a legenda mostrar o valor de saturação. */
+export function denominador({ maxVisivel, p90 }: EscalaHeatmap): number {
+  const max = Number.isFinite(maxVisivel) && maxVisivel > 0 ? maxVisivel : 0
+  const teto = Number.isFinite(p90) && p90 > 0 ? Math.min(max, 2 * p90) : max
+  return Math.max(teto, PISO_K)
+}
+
+/** Peso (0–1) de um ponto com `total` torcedores dentro do recorte visível. */
+export function calcularPeso(total: number, escala: EscalaHeatmap): number {
   if (!Number.isFinite(total) || total <= 0) return 0
-  return Math.min(total / denominador, 1)
+  const d = denominador(escala)
+  return Math.min(Math.log1p(total) / Math.log1p(d), 1)
 }
