@@ -1,0 +1,14 @@
+[
+  {
+    "rota": "/ranking/panorama",
+    "tela": "1440",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  },
+  {
+    "rota": "/ranking/panorama",
+    "tela": "390",
+    "urlFinal": "/ranking/panorama",
+    "erros": []
+  }
+]

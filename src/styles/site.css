@@ -978,6 +978,7 @@ button:disabled {
 }
 
 .s-aba[aria-selected='true'],
+.s-aba[aria-pressed='true'],
 .s-aba[aria-current='page'] {
   background: var(--tr-card-hi);
   color: var(--tr-t1);
@@ -1000,6 +1001,7 @@ button:disabled {
 .s-campo__caixa {
   position: relative;
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: var(--s-2);
   min-height: 48px;
@@ -1294,4 +1296,10 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
+}
+
+@media (max-width: 767px) {
+  .s-rodape__coluna:last-child {
+    grid-column: 1 / -1;
+  }
 }

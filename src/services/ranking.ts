@@ -9,6 +9,8 @@ export interface FiltrosRanking {
   timeId: number | null
   sexo: Sexo | null
   estadoDbId: number | null
+  /** Só em bairros: escopo por cidade (paridade com a v1). */
+  municipioIbgeId?: number | null
 }
 
 export interface TimeNaArea {
@@ -43,6 +45,7 @@ export async function buscarRanking(nivel: NivelRanking, filtros: FiltrosRanking
     timeId: filtros.timeId,
     sexo: filtros.sexo,
     estadoDbId: filtros.estadoDbId,
+    municipioIbgeId: filtros.municipioIbgeId ?? null,
   })
 
   const areas = new Map<number, { total: number; times: TimeNaArea[] }>()
@@ -55,17 +58,19 @@ export async function buscarRanking(nivel: NivelRanking, filtros: FiltrosRanking
   }
 
   const topo = [...areas.entries()]
-    .sort((a, b) => b[1].total - a[1].total)
+    .sort((a, b) => b[1].total - a[1].total || a[0] - b[0])
     .slice(0, LIMITE_RANKING)
   const nomes = await nomearAreas(nivel, topo.map(([id]) => id))
 
-  return topo.map(([id, area]) => ({
+  const lista = topo.map(([id, area]) => ({
     id,
     nome: nomes.get(id)?.nome ?? '—',
     contexto: nomes.get(id)?.contexto ?? null,
     total: area.total,
     times: filtros.timeId === null ? area.times.sort((a, b) => b.total - a.total).slice(0, 10) : [],
   }))
+  // Empate no total: ordem alfabética (ux-site §5.3).
+  return lista.sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
 type Nomes = Map<number, { nome: string; contexto: string | null }>

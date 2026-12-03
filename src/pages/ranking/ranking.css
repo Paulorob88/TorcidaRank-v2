@@ -1,0 +1,250 @@
+/* Ranking (ux-site §5.3) */
+.ranking-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.ranking-barra__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.ranking-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  align-items: start;
+  gap: var(--s-4);
+  margin-bottom: var(--s-8);
+}
+
+.ranking-esqueleto {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.ranking-tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ranking-tabela th,
+.ranking-tabela td {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--s-borda);
+}
+
+.ranking-tabela thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tr-t2);
+}
+
+.ranking-tabela tbody tr:hover {
+  background: var(--tr-card);
+}
+
+.ranking-tabela__pos {
+  width: 48px;
+  text-align: center !important;
+}
+
+.ranking-tabela__num {
+  text-align: right !important;
+  width: 120px;
+}
+
+.ranking-tabela__territorio {
+  position: relative;
+  font-weight: 600;
+}
+
+.ranking-tabela__territorio a {
+  color: var(--tr-t1);
+  text-decoration: none;
+}
+
+.ranking-tabela__territorio a:hover,
+.ranking-tabela__territorio a:focus-visible {
+  color: var(--tr-cyan);
+  text-decoration: underline;
+}
+
+.ranking-tabela__territorio .s-legenda {
+  font-weight: 400;
+}
+
+.ranking-pos {
+  font-family: var(--tr-font-display);
+  font-weight: 700;
+  color: var(--tr-t2);
+}
+
+.ranking-pos--1 {
+  color: var(--tr-gold);
+}
+
+.ranking-pos--2 {
+  color: #d6dee8;
+}
+
+.ranking-pos--3 {
+  color: #e0a46a;
+}
+
+.ranking-participacao {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 200px;
+}
+
+/* Distribuição por time no hover/foco da linha */
+.ranking-popover {
+  display: none;
+  position: absolute;
+  left: var(--s-4);
+  top: calc(100% - 4px);
+  z-index: 10;
+  min-width: 240px;
+  padding: var(--s-3);
+  border: 1px solid var(--s-borda);
+  border-radius: var(--tr-r-lg);
+  background: var(--tr-card-hi);
+  box-shadow: var(--s-sombra-flutuante);
+  font-weight: 400;
+}
+
+.ranking-tabela tr:hover .ranking-popover,
+.ranking-tabela tr:focus-within .ranking-popover {
+  display: block;
+}
+
+.ranking-popover p {
+  margin: 0 0 var(--s-2);
+}
+
+.ranking-popover ol {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-popover li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 14px;
+}
+
+.ranking-cartoes {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-cartao {
+  display: grid;
+  grid-template-columns: 28px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--tr-r-lg);
+  border: 1px solid var(--s-borda);
+  background: var(--tr-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ranking-cartao__nome {
+  display: grid;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ranking-cartao .ranking-participacao {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .ranking-tabela {
+    display: none;
+  }
+
+  .ranking-cartoes {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .ranking-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .ranking-barra .s-abas {
+    width: 100%;
+  }
+
+  .ranking-barra .s-aba {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* Panorama (ux-site §5.8) */
+.panorama-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--s-4);
+  margin: 0 0 var(--s-6);
+}
+
+.panorama-metricas dd {
+  margin: var(--s-2) 0 0;
+}
+
+.panorama-grade {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--s-5);
+}
+
+.panorama-barras {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panorama-barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--s-3);
+  align-items: center;
+}
+
+.panorama-barras .s-barra {
+  grid-column: 1 / -1;
+}
+
+.panorama-barras__rotulo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
