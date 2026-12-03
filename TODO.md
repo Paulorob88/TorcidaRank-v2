@@ -28,17 +28,21 @@
       `buscar_cep` v3 e `upsert_bairro` v6 publicadas. `find_bairro_by_nome('Vila Carbone', 3280)` = 156982.
 - [ ] **Supabase Auth → URL Configuration:** Site URL `https://torcidarank.com.br`. Redirect URLs:
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
-- [ ] **Google OAuth (opção principal de entrada; o site já está pronto, atrás de ).**
+- [ ] **Google OAuth (opção principal de entrada; o site já está pronto, atrás de `VITE_GOOGLE_OAUTH`).**
       1. Google Cloud → APIs e serviços → **Tela de consentimento OAuth**: tipo Externo; nome "TorcidaRank";
-         e-mail de suporte; domínio autorizado ; escopos , ,          (nenhum sensível); política de privacidade ; publicar o app
+         e-mail de suporte; domínio autorizado `torcidarank.com.br`; escopos `openid`, `email`, `profile`
+         (nenhum sensível); política de privacidade `https://torcidarank.com.br/privacidade`; publicar o app
          (sair de "Teste").
       2. Google Cloud → **Credenciais → Criar ID do cliente OAuth** → Aplicativo da Web:
-         - Origens JavaScript autorizadas:  e          - URI de redirecionamento autorizado (só este):       3. Supabase → Authentication → **Sign In / Providers → Google**: ativar e colar o Client ID e o Client Secret
+         - Origens JavaScript autorizadas: `https://torcidarank.com.br` e `http://localhost:5173`
+         - URI de redirecionamento autorizado (só este): `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`
+      3. Supabase → Authentication → **Sign In / Providers → Google**: ativar e colar o Client ID e o Client Secret
          do passo 2.
-      4. Supabase → Authentication → **URL Configuration**: Site URL ; Redirect URLs
-         , ,          (o site volta do Google para , coberto por ).
-      5. Testar em localhost com  no . Depois ligar em produção trocando
-         para  no  (é um commit; o build lê a variável).
+      4. Supabase → Authentication → **URL Configuration**: Site URL `https://torcidarank.com.br`; Redirect URLs
+         `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`
+         (o site volta do Google para `/entrar`, coberto por `/**`).
+      5. Testar em localhost com `VITE_GOOGLE_OAUTH=true` no `.env.local`. Depois ligar em produção trocando
+         para `VITE_GOOGLE_OAUTH=true` no `.env.production` (é um commit; o build lê a variável).
 - [ ] **Cloudflare:** `npx wrangler login` e `npm run deploy` (cria os custom domains de `wrangler.jsonc`).
       Depois, criar a Redirect Rule www → raiz (passo a passo em `docs/operacao.md`, seção "Domínio").
 - [ ] **Template de e-mail OTP** (Supabase → Auth → Email Templates): conferir se "Magic Link" e
