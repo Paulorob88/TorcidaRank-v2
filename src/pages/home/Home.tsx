@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
@@ -6,37 +6,28 @@ import { Icone } from '../../components/Icone'
 import { RankingBarras, type LinhaRankingBarras } from '../../components/RankingBarras'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
 import { MapaDuelo } from '../../components/mapa/MapaDuelo'
+import { BotaoGoogle } from '../../components/conta/BotaoGoogle'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 import { Seletor } from '../../components/site/Seletor'
-import { guardarCepPendente } from '../../lib/cepPendente'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
-import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
 import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { useMidia } from '../../lib/useMidia'
 import { useCatalogo } from '../../lib/useCatalogo'
-import { apenasDigitos, mascararCep } from '../../lib/validadores'
 import type { Time } from '../../services/catalogo'
 import { contar } from '../../services/contagem'
 import { buscarDuelo, timesMaisTorcedores, type Duelo } from '../../services/duelo'
 import { buscarRanking, type EntradaRanking, type NivelRanking } from '../../services/ranking'
-import { resolverTerritorio } from '../../services/territorio'
 import { totaisPorTime } from '../../services/times'
 import './home.css'
 
 const FILTROS_HERO = { timeId: null, estadoUf: null, sexo: null }
 const SEM_FILTRO = { timeId: null, sexo: null, estadoDbId: null }
-const PASSO_TOUR_MS = 8000
 
 type Carga<T> = { tipo: 'carregando' } | { tipo: 'erro' } | { tipo: 'ok'; valor: T }
-
-interface Totais {
-  torcedores: number
-  cidades: number
-}
 
 interface Rankings {
   estado: EntradaRanking[]
@@ -68,9 +59,12 @@ function useCarga<T>(carregar: () => Promise<T>, tentativa: number): Carga<T> {
   return estado.tentativa === tentativa ? estado.carga : { tipo: 'carregando' }
 }
 
+/** Total de torcedores cadastrados (selo "Ao vivo"). */
+type Totais = number
+
 async function carregarTotais(): Promise<Totais> {
-  const linhas = await contar(['municipio_ibge_id'])
-  return { torcedores: linhas.reduce((s, l) => s + l.total, 0), cidades: linhas.filter((l) => l.total > 0).length }
+  const linhas = await contar(['time_id'])
+  return linhas.reduce((s, l) => s + l.total, 0)
 }
 
 async function carregarRankings(): Promise<Rankings> {
@@ -95,7 +89,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <Hero totais={totais} rankings={rankings} rankingTimes={desktop ? rankingTimes : null} />
+      <Hero totais={totais} rankingTimes={desktop ? rankingTimes : null} />
       {!desktop && <div className="s-container home-times-celular">{rankingTimes}</div>}
       <SecaoRanking rankings={rankings} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
       <SecaoDuelo times={times} timePorId={timePorId} />
@@ -106,198 +100,131 @@ export default function Home() {
 
 // ── Hero ─────────────────────────────────────────────────────
 
-function Hero({ totais, rankings, rankingTimes }: { totais: Carga<Totais>; rankings: Carga<Rankings>; rankingTimes: ReactNode }) {
+/** Esconde todos os rótulos do mapa base (cidades, estados, países): no hero só ficam o contorno, as divisas e o calor. */
+function esconderRotulos(m: MapaLibre) {
+  for (const camada of m.getStyle().layers ?? []) {
+    if (camada.type === 'symbol') m.setLayoutProperty(camada.id, 'visibility', 'none')
+  }
+}
+
+/**
+ * Visão nacional fixa, sem voo: no desktop o Brasil fica no vão entre o texto
+ * (colunas 1–5) e o painel do ranking (colunas 9–12); no celular, nos 55% de cima.
+ */
+function enquadrarHero(m: MapaLibre, painel: HTMLElement | null) {
+  const largura = window.innerWidth
+  if (window.matchMedia('(min-width: 1024px)').matches) {
+    const inicioPainel = painel?.getBoundingClientRect().left ?? largura * 0.65
+    m.setPadding({ top: 88, bottom: 24, left: Math.round(largura * 0.45), right: Math.max(24, Math.round(largura - inicioPainel + 24)) })
+  } else {
+    m.setPadding({ top: 72, left: 16, right: 16, bottom: Math.round(m.getContainer().clientHeight * 0.06) })
+  }
+  enquadrarBrasil(m, false)
+}
+
+function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: ReactNode }) {
   const navegar = useNavigate()
   const mapaRef = useRef<MapaLibre | null>(null)
-  const visao = useRef<{ centro: [number, number]; zoom: number } | null>(null)
-  const [pausado, setPausado] = useState(false)
-  // null = Brasil inteiro (enquadrado pelos bounds, que dependem do tamanho da tela).
-  const [paradas, setParadas] = useState<({ centro: [number, number]; zoom: number } | null)[]>([])
-
-  const cidadeLider = rankings.tipo === 'ok' ? (rankings.valor.municipio[0] ?? null) : null
-  const estadoLider = rankings.tipo === 'ok' ? (rankings.valor.estado[0] ?? null) : null
-
-  // Roteiro do voo: Brasil → UF com mais torcedores → cidade líder (ux-site §5.1).
-  useEffect(() => {
-    if (!estadoLider || !cidadeLider) return
-    let vigente = true
-    Promise.all([resolverTerritorio('estado', estadoLider.id), resolverTerritorio('municipio', cidadeLider.id)]).then(
-      ([uf, cidade]) => {
-        if (!vigente) return
-        const lista: ({ centro: [number, number]; zoom: number } | null)[] = [null]
-        if (uf.estado) lista.push({ centro: [uf.estado.lon, uf.estado.lat], zoom: 5.4 })
-        const m = cidade.municipio
-        if (m && m.lat !== null && m.lon !== null) lista.push({ centro: [m.lon, m.lat], zoom: 9 })
-        setParadas(lista)
-      },
-      (e) => console.error('[home] voo', e),
-    )
-    return () => {
-      vigente = false
-    }
-  }, [estadoLider?.id, cidadeLider?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (pausado || paradas.length < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let i = 0
-    const t = setInterval(() => {
-      i = (i + 1) % paradas.length
-      const p = paradas[i]
-      const m = mapaRef.current
-      if (!m) return
-      if (p) m.flyTo({ center: p.centro, zoom: p.zoom, duration: 3200, essential: false })
-      else m.fitBounds(BOUNDS_BRASIL, { padding: 24, duration: 3200 })
-    }, PASSO_TOUR_MS)
-    return () => clearInterval(t)
-  }, [pausado, paradas])
+  const painelRef = useRef<HTMLDivElement | null>(null)
 
   const aoCriar = useCallback((m: MapaLibre) => {
     mapaRef.current = m
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      // Brasil entre o texto (esquerda) e o painel do Ranking de times (direita).
-      m.setPadding({ top: 64, bottom: 0, right: Math.round(window.innerWidth * 0.36), left: Math.round(window.innerWidth * 0.36) })
-    } else {
-      m.setPadding({ top: 64, left: 0, right: 0, bottom: Math.round(window.innerHeight * 0.3) })
+    esconderRotulos(m)
+    enquadrarHero(m, painelRef.current)
+  }, [])
+
+  useEffect(() => {
+    let quadro = 0
+    function aoRedimensionar() {
+      cancelAnimationFrame(quadro)
+      quadro = requestAnimationFrame(() => mapaRef.current && enquadrarHero(mapaRef.current, painelRef.current))
     }
-    enquadrarBrasil(m, false)
+    window.addEventListener('resize', aoRedimensionar)
+    return () => {
+      cancelAnimationFrame(quadro)
+      window.removeEventListener('resize', aoRedimensionar)
+    }
   }, [])
 
-  const aoMover = useCallback((centro: [number, number], zoom: number) => {
-    visao.current = { centro, zoom }
-  }, [])
-
-  function abrirMapa() {
-    if (!visao.current) return navegar('/mapa')
-    const { centro, zoom } = visao.current
-    navegar(`/mapa?z=${zoom.toFixed(2)}&c=${centro[0].toFixed(4)},${centro[1].toFixed(4)}`)
-  }
-
-  const vazio = totais.tipo === 'ok' && totais.valor.torcedores === 0
+  const vazio = totais.tipo === 'ok' && totais.valor === 0
 
   return (
-    <section
-      className="home-hero"
-      aria-labelledby="home-titulo"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
-      onFocus={() => setPausado(true)}
-      onBlur={() => setPausado(false)}
-    >
+    <section className="home-hero" aria-labelledby="home-titulo">
       <div className="home-hero__mapa">
         <MapaCalor
           filtros={FILTROS_HERO}
-          rotulo="Mapa de calor das torcidas no Brasil, ao vivo. O ranking logo abaixo traz os mesmos dados."
+          rotulo="Mapa de calor das torcidas no Brasil, ao vivo. O Ranking de times traz os mesmos dados."
           interativo={false}
           aoCriar={aoCriar}
-          aoMover={aoMover}
         />
-        <button type="button" className="home-hero__abrir" tabIndex={-1} aria-hidden="true" onClick={abrirMapa} />
+        <button type="button" className="home-hero__abrir" tabIndex={-1} aria-hidden="true" onClick={() => navegar('/mapa')} />
       </div>
 
       <div className="s-container home-hero__conteudo">
         <div className="home-hero__texto">
           <p className="home-hero__ao-vivo" aria-live="polite">
             <SeloAoVivo>
-              {totais.tipo === 'ok' && !vazio && (
-                <>
-                  {' · '}
-                  {rotuloTorcedores(totais.valor.torcedores)} · {totais.valor.cidades} {totais.valor.cidades === 1 ? 'cidade' : 'cidades'}
-                </>
-              )}
+              {totais.tipo === 'ok' && !vazio && ` · ${rotuloTorcedores(totais.valor)}`}
               {vazio && ' · Seja o primeiro torcedor do mapa'}
               {totais.tipo === 'erro' && ' · totais indisponíveis agora'}
             </SeloAoVivo>
           </p>
-          <h1 id="home-titulo" className="s-display">
-            Qual é o seu <span className="s-gold">time do coração?</span>
+          <h1 id="home-titulo" className="home-hero__titulo">
+            <span className="home-hero__linha">Qual é o seu</span>{' '}
+            <span className="home-hero__linha s-gold">
+              <span className="home-hero__parte">time do</span> <span className="home-hero__parte">coração?</span>
+            </span>
           </h1>
           <p className="home-hero__apoio">Veja onde cada torcida domina no Brasil, do estado ao bairro.</p>
-          <ChamadaCep />
-          <Link className="s-link-seta" to="/mapa">
+          <AcaoHero />
+          <Link className="s-link-seta home-hero__explorar" to="/mapa">
             Explorar o mapa
             <Icone nome="arrow_forward" tamanho={18} />
           </Link>
         </div>
 
-        {rankingTimes && <div className="home-hero__painel">{rankingTimes}</div>}
+        {rankingTimes && (
+          <div className="home-hero__painel" ref={painelRef}>
+            {rankingTimes}
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
-function ChamadaCep() {
-  const navegar = useNavigate()
+/** CTA do hero: "Continuar com Google" para o visitante; para quem já entrou, o próximo passo. */
+function AcaoHero() {
   const { status, etapa, perfil } = useAuth()
-  const [cep, setCep] = useState('')
   const [erro, setErro] = useState<string | null>(null)
 
   if (status === 'autenticado') {
-    if (etapa === 'completo') {
-      return (
-        <div className="home-cep__logado">
-          <Link className="s-botao s-botao--primario" to={perfil?.bairroId ? `/mapa?sel=bairro:${perfil.bairroId}` : '/mapa'}>
+    return (
+      <div className="home-hero__acao">
+        {etapa === 'completo' ? (
+          <Link className="s-botao s-botao--primario home-hero__botao" to={perfil?.bairroId ? `/mapa?sel=bairro:${perfil.bairroId}` : '/mapa'}>
             <Icone nome="my_location" tamanho={20} />
             Ver meu território
           </Link>
-        </div>
-      )
-    }
-    return (
-      <div className="home-cep__logado">
-        <Link className="s-botao s-botao--primario" to={ROTA_ETAPA[etapa === 'time' ? 'time' : 'endereco']}>
-          Completar cadastro
-        </Link>
+        ) : (
+          <Link className="s-botao s-botao--primario home-hero__botao" to={ROTA_ETAPA[etapa]}>
+            Completar cadastro
+          </Link>
+        )}
       </div>
     )
   }
 
-  function enviar(e: FormEvent) {
-    e.preventDefault()
-    if (apenasDigitos(cep).length !== 8) {
-      setErro('Digite os 8 números do CEP.')
-      return
-    }
-    guardarCepPendente(cep)
-    navegar('/cadastro')
-  }
-
   return (
-    <form className="home-cep" onSubmit={enviar} noValidate>
-      <div className="s-campo home-cep__campo">
-        <label className="s-campo__rotulo" htmlFor="home-cep">
-          Seu CEP
-        </label>
-        <div className={`s-campo__caixa${erro ? ' s-campo__caixa--erro' : ''}`}>
-          <Icone nome="location_on" tamanho={20} />
-          <input
-            id="home-cep"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            placeholder="00000-000"
-            value={cep}
-            maxLength={9}
-            aria-invalid={erro ? true : undefined}
-            aria-describedby={erro ? 'home-cep-erro home-cep-ajuda' : 'home-cep-ajuda'}
-            onChange={(e) => {
-              setCep(mascararCep(e.target.value))
-              setErro(null)
-            }}
-          />
-        </div>
-      </div>
-      <button type="submit" className="s-botao s-botao--primario home-cep__botao">
-        Marque seu território
-      </button>
+    <div className="home-hero__acao">
+      <BotaoGoogle variante="primario" className="home-hero__botao" onErro={setErro} />
       {erro && (
-        <p className="s-campo__erro home-cep__linha" id="home-cep-erro" role="alert">
+        <p className="s-campo__erro" role="alert">
           {erro}
         </p>
       )}
-      <p className="s-campo__ajuda home-cep__linha" id="home-cep-ajuda">
-        Seu CEP posiciona sua torcida no bairro. Ele nunca aparece para ninguém.
-      </p>
-    </form>
+      <p className="home-hero__micro">Grátis, com sua conta Gmail. Seu endereço nunca aparece para ninguém.</p>
+    </div>
   )
 }
 
@@ -314,21 +241,15 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
   const comTorcida = linhas.some((l) => l.total > 0)
   return (
     <section className={`s-cartao home-times${vidro ? ' s-cartao--flutuante' : ''}`} aria-labelledby="home-times-titulo">
-      <div className="home-times__cabecalho">
-        <div>
-          <div className="s-titulo-ao-vivo">
-            <h2 id="home-times-titulo" className="home-times__titulo">
-              Ranking de times
-            </h2>
-            <SeloAoVivo />
-          </div>
-          <p className="s-legenda">Torcedores cadastrados no Brasil</p>
+      <header className="home-times__cabecalho">
+        <div className="home-times__linha-titulo">
+          <h2 id="home-times-titulo" className="home-times__titulo">
+            Ranking de times
+          </h2>
+          <SeloAoVivo />
         </div>
-        <Link className="s-link-seta home-times__link" to="/ranking">
-          Ver ranking completo
-          <Icone nome="arrow_forward" tamanho={16} />
-        </Link>
-      </div>
+        <p className="home-times__sub">Torcedores cadastrados no Brasil</p>
+      </header>
       {carga.tipo === 'carregando' && <Esqueleto altura={96} raio={12} />}
       {carga.tipo === 'erro' && <ErroCarga mensagem="Não foi possível carregar o ranking de times." onTentar={onTentar} />}
       {carga.tipo === 'ok' && !comTorcida && (
@@ -337,7 +258,7 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
           titulo="Nenhum time no placar ainda"
           acao={
             <Link className="s-botao s-botao--primario s-botao--pequeno" to="/cadastro">
-              Marque seu território
+              Continuar com Google
             </Link>
           }
         >
@@ -345,6 +266,12 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
         </Vazio>
       )}
       {carga.tipo === 'ok' && comTorcida && <RankingBarras itens={linhas} rotulo="Ranking de times por torcedores cadastrados no Brasil" />}
+      <footer className="home-times__rodape">
+        <Link className="s-link-seta" to="/ranking">
+          Ver ranking completo
+          <Icone nome="arrow_forward" tamanho={16} />
+        </Link>
+      </footer>
     </section>
   )
 }

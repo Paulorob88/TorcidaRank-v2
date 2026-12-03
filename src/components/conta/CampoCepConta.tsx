@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { apenasDigitos, mascararCep } from '../../lib/validadores'
 import { buscarCep, FalhaCep, type EnderecoCep } from '../../services/cep'
 import { Icone } from '../Icone'
@@ -8,10 +8,10 @@ type Estado = { tipo: 'ocioso' } | { tipo: 'buscando' } | { tipo: 'ok' } | { tip
 
 /**
  * CEP com consulta ao completar 8 dígitos (paridade com o _onCepChanged da v1).
- * O resultado aparece num cartão; `cepInicial` (vindo da home) já dispara a consulta.
+ * O resultado aparece num cartão.
  */
-export function CampoCepConta({ endereco, onEndereco, cepInicial }: { endereco: EnderecoCep | null; onEndereco: (e: EnderecoCep | null) => void; cepInicial?: string | null }) {
-  const [valor, setValor] = useState(endereco ? mascararCep(endereco.cep) : cepInicial ? mascararCep(cepInicial) : '')
+export function CampoCepConta({ endereco, onEndereco }: { endereco: EnderecoCep | null; onEndereco: (e: EnderecoCep | null) => void }) {
+  const [valor, setValor] = useState(endereco ? mascararCep(endereco.cep) : '')
   const [estado, setEstado] = useState<Estado>(endereco ? { tipo: 'ok' } : { tipo: 'ocioso' })
   const consulta = useRef(0)
 
@@ -34,15 +34,6 @@ export function CampoCepConta({ endereco, onEndereco, cepInicial }: { endereco: 
       })
     }
   }
-
-  // CEP trazido da home: consulta uma vez ao abrir.
-  const iniciou = useRef(false)
-  useEffect(() => {
-    if (iniciou.current || endereco || !cepInicial || apenasDigitos(cepInicial).length !== 8) return
-    iniciou.current = true
-    void consultar(apenasDigitos(cepInicial))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   function mudar(texto: string) {
     const mascarado = mascararCep(texto)

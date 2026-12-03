@@ -704,6 +704,18 @@ button:disabled {
   background: var(--tr-cyan-dim);
 }
 
+/* Secundário com contorno cyan ("Entrar" do topo). */
+.s-botao--contorno-cyan {
+  background: transparent;
+  border-color: var(--tr-cyan);
+  color: var(--tr-cyan);
+}
+
+.s-botao--contorno-cyan:hover:not(:disabled) {
+  background: var(--tr-cyan-dim);
+  border-color: var(--tr-cyan);
+}
+
 .s-botao--fantasma {
   background: none;
   color: var(--tr-cyan);
@@ -1466,14 +1478,36 @@ button:disabled {
   list-style: none;
 }
 
+/* Quatro colunas: posição (24) | monograma + nome (resto) | barra (120, fixa) | número (64).
+   Colunas fixas porque cada linha é uma grade própria e os trilhos precisam alinhar. */
 .s-ranking-barras__item {
+  --barra-largura: 120px;
   display: grid;
-  /* Colunas fixas: cada linha é uma grade própria, e os trilhos precisam começar e terminar no mesmo x. */
-  grid-template-columns: 1.5em 24px 9.5em minmax(40px, 1fr) 5.2em;
+  grid-template-columns: 24px minmax(0, 1fr) var(--barra-largura) 64px;
   align-items: center;
-  gap: var(--s-3);
-  height: 28px;
+  gap: var(--s-2);
+  height: 32px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: var(--tr-r-sm);
   line-height: 1.2;
+  font-size: 14px;
+}
+
+/* 1º lugar com fundo sutil. */
+.s-ranking-barras__item:first-child {
+  background: rgba(255, 201, 40, 0.06);
+}
+
+.s-ranking-barras__time {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.s-ranking-barras__time .s-monograma {
+  flex: none;
 }
 
 .s-ranking-barras__posicao,
@@ -1505,7 +1539,7 @@ button:disabled {
 }
 
 .s-ranking-barras__trilho {
-  height: 10px;
+  height: 6px;
   border-radius: var(--tr-r-pill);
   background: var(--tr-card-hi);
   overflow: hidden;
@@ -1531,10 +1565,14 @@ button:disabled {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 1023px) {
   .s-ranking-barras__item {
-    grid-template-columns: 1.5em 24px minmax(0, 1fr) 64px 4.6em;
-    gap: var(--s-2);
+    --barra-largura: 96px;
+    gap: 6px;
+  }
+
+  .s-ranking-barras__time {
+    gap: 6px;
   }
 }
 

@@ -17,7 +17,7 @@ interface RankingBarrasProps {
 }
 
 /**
- * Ranking em barras horizontais: posição · monograma · nome · barra · número.
+ * Ranking em barras horizontais: posição · monograma + nome · barra · número.
  * 1º a 3º em gold e o resto em cyan, sobre um trilho sutil. A posição está
  * sempre escrita, então a cor nunca é a única pista. O leitor de tela ouve
  * cada linha inteira ("1º, Palmeiras, 3 torcedores").
@@ -36,9 +36,9 @@ export function RankingBarras({ itens, rotulo, limite = 10, singular = 'torcedor
             <span className="s-ranking-barras__posicao" aria-hidden="true">
               {posicao}
             </span>
-            <Monograma time={l.time} tamanho={24} decorativo />
-            <span className="s-ranking-barras__nome" aria-hidden="true">
-              {l.nome}
+            <span className="s-ranking-barras__time" aria-hidden="true">
+              <Monograma time={l.time} tamanho={24} decorativo />
+              <span className="s-ranking-barras__nome">{l.nome}</span>
             </span>
             <span className="s-ranking-barras__trilho" aria-hidden="true">
               <span className="s-ranking-barras__barra" style={{ width: `${larguraBarra(l.total, maximo)}%` }} />

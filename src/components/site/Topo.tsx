@@ -129,7 +129,7 @@ export function Topo({ transparente }: { transparente: boolean }) {
               <MenuConta />
             </>
           ) : status === 'anonimo' ? (
-            <BotaoEntrar className="s-botao s-botao--secundario s-botao--pequeno" />
+            <BotaoEntrar className="s-botao s-botao--secundario s-botao--pequeno s-botao--contorno-cyan" />
           ) : null}
         </div>
         <div className="s-topo__acoes s-topo__acoes--celular">

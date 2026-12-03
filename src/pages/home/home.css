@@ -1,5 +1,10 @@
 /* Home (ux-site §5.1) */
+
+/* ── Hero: especificação fechada de 2026-12-04 ───────────────
+   Desktop 1440×900: container 1240, 12 colunas; texto nas colunas 1–5,
+   painel do ranking nas 9–12, o Brasil (visão nacional fixa) entre os dois. */
 .home-hero {
+  --selo-altura: 32px;
   position: relative;
   min-height: min(100dvh, 920px);
   display: flex;
@@ -19,14 +24,16 @@
   inset: 0;
 }
 
+/* Scrim: azul-noite sólido à esquerda até transparente em ~55% da largura,
+   para o texto nunca ficar sobre o mapa. */
 .home-hero__mapa::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0.92) 28%, rgba(6, 21, 33, 0.3) 46%, rgba(6, 21, 33, 0) 60%),
-    linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0) 22%);
+    linear-gradient(90deg, #061521 0%, #061521 36%, rgba(6, 21, 33, 0.6) 46%, rgba(6, 21, 33, 0) 55%),
+    linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0) 14%);
 }
 
 .home-hero__abrir {
@@ -43,12 +50,10 @@
   position: relative;
   z-index: 2;
   display: grid;
-  /* Texto à esquerda, mapa livre no meio, painel do Ranking de times à direita. */
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: var(--s-8);
-  padding-top: calc(var(--s-topo) + var(--s-4));
-  padding-bottom: var(--s-2);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: start;
+  padding-top: var(--s-topo);
   pointer-events: none;
 }
 
@@ -58,20 +63,10 @@
 }
 
 .home-hero__texto {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-3);
-}
-
-.home-hero__texto h1 {
-  margin: 0;
-}
-
-.home-hero__apoio {
-  margin: 0;
-  font-size: var(--s-fs-corpo-g, 18px);
-  color: var(--tr-t2);
-  max-width: 34ch;
+  grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .home-hero__ao-vivo {
@@ -79,32 +74,83 @@
 }
 
 .home-hero__ao-vivo .s-ao-vivo {
-  padding: 6px 12px;
+  height: var(--selo-altura);
+  padding: 0 12px;
 }
 
-/* Painel em vidro fosco à direita, alinhado ao bloco de texto; o mapa fica
-   visível entre os dois (o padding do mapa centraliza o Brasil nesse vão). */
-.home-hero__painel {
-  justify-self: end;
-  width: min(100%, 400px);
+.home-hero__titulo {
+  margin: 16px 0 0;
+  font-family: var(--tr-font-display);
+  font-weight: 800;
+  font-size: clamp(40px, 4.4vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
-.home-cep {
+/* Exatamente 2 linhas no desktop: cada metade é uma linha que não quebra. */
+.home-hero__linha {
+  display: block;
+  white-space: nowrap;
+}
+
+.home-hero__apoio {
+  margin: 20px 0 0;
+  max-width: 44ch;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--tr-t2);
+}
+
+.home-hero__acao {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--s-2) var(--s-3);
+  gap: 12px;
   width: 100%;
-  max-width: 520px;
+  max-width: 400px;
+  margin-top: 32px;
 }
 
-.home-cep__botao {
-  min-height: 48px;
+.home-hero__botao {
+  min-height: 56px;
+  font-size: 16px;
 }
 
-.home-cep__linha {
-  grid-column: 1 / -1;
+.home-hero__micro {
   margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tr-t2);
+}
+
+.home-hero__explorar {
+  margin-top: 24px;
+}
+
+/* Ícone do Google sobre o botão gold: disco branco (marca intacta). */
+.s-botao--com-google {
+  gap: var(--s-3);
+}
+
+.s-botao--primario .s-botao__google {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.s-botao__google {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Painel: colunas 9–12, topo alinhado ao topo do título (selo + 16 px). */
+.home-hero__painel {
+  grid-column: 9 / span 4;
+  width: 400px;
+  max-width: 100%;
+  justify-self: end;
+  margin-top: calc(var(--selo-altura) + 16px);
 }
 
 /* Ranking ao vivo */
@@ -312,6 +358,7 @@
 
 /* ── Celular ─────────────────────────────────────────────── */
 @media (max-width: 1023px) {
+  /* Mapa nos 55% de cima, scrim de baixo para cima; o texto começa no fim do mapa. */
   .home-hero {
     min-height: 0;
     align-items: stretch;
@@ -319,24 +366,33 @@
 
   .home-hero__mapa {
     bottom: auto;
-    height: 72vh;
+    height: 55svh;
   }
 
   .home-hero__mapa::after {
-    background: linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0.85) 30%, rgba(6, 21, 33, 0) 60%);
+    background: linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0.7) 18%, rgba(6, 21, 33, 0) 42%);
   }
 
   .home-hero__conteudo {
-    grid-template-columns: 1fr;
-    padding-top: calc(72vh - 200px);
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(55svh - 24px);
   }
 
-  .home-cep {
-    grid-template-columns: 1fr;
+  .home-hero__texto {
+    grid-column: 1;
   }
 
-  .home-cep__botao {
-    width: 100%;
+  .home-hero__titulo {
+    font-size: min(40px, 10.3vw);
+  }
+
+  /* 3 linhas no celular: "Qual é o seu" / "time do" / "coração?". */
+  .home-hero__parte {
+    display: block;
+  }
+
+  .home-hero__acao {
+    max-width: none;
   }
 
   .home-rankings {
@@ -375,45 +431,55 @@
   }
 }
 
-/* Ranking de times (primeira tela) */
+/* Ranking de times: painel em vidro fosco (400 × padding 24) */
 .home-times {
   display: grid;
-  gap: 10px;
+  gap: var(--s-4);
   width: 100%;
-  padding: 14px var(--s-5);
+  padding: 24px;
 }
 
 .home-times__cabecalho {
+  display: grid;
+  gap: 4px;
+}
+
+.home-times__linha-titulo {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--s-2) var(--s-3);
-}
-
-/* Título e selo numa linha; no celular o link desce para a linha de baixo. */
-.home-times__cabecalho > div {
-  flex: 1 1 240px;
-}
-
-.home-times__cabecalho p {
-  margin: 0;
 }
 
 .home-times__titulo {
   margin: 0;
-  font-size: var(--s-fs-h3);
+  font-family: var(--tr-font-display);
+  font-size: 20px;
+  font-weight: 700;
 }
 
-.home-times__cabecalho .s-titulo-ao-vivo {
-  gap: var(--s-2);
+.home-times__sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tr-t2);
 }
 
-.home-times__link {
-  flex: none;
+.home-times__rodape {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--s-borda);
+}
+
+.home-times__rodape .s-link-seta {
   font-size: 14px;
 }
 
 .home-times-celular {
   margin-top: var(--s-6);
+}
+
+/* Celular: largura total com padding de 16 para o nome do time caber ao lado da barra de 96 px. */
+@media (max-width: 1023px) {
+  .home-times {
+    padding: 20px 16px;
+  }
 }

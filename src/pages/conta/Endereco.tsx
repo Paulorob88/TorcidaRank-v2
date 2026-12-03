@@ -7,7 +7,6 @@ import { CampoCepConta } from '../../components/conta/CampoCepConta'
 import { CampoTexto, ErroFormulario } from '../../components/conta/CampoTexto'
 import { GrupoSexo } from '../../components/conta/GrupoSexo'
 import { LayoutConta, Stepper } from '../../components/conta/LayoutConta'
-import { lerCepPendente, limparCepPendente } from '../../lib/cepPendente'
 import { useSeo } from '../../lib/seo'
 import type { Sexo } from '../../lib/sexo'
 import {
@@ -28,7 +27,6 @@ export default function Endereco() {
   useSeo('Seu endereço', 'Informe seu CEP para marcar seu território.')
   const { usuario, recarregarPerfil, sair } = useAuth()
   const navegar = useNavigate()
-  const [cepInicial] = useState(() => lerCepPendente())
   const [endereco, setEndereco] = useState<EnderecoCep | null>(null)
   const [cpf, setCpf] = useState('')
   const [cpfTocado, setCpfTocado] = useState(false)
@@ -62,7 +60,6 @@ export default function Endereco() {
     setErro(null)
     try {
       await salvarEndereco(usuario.id, { endereco, cpf, celular, sexo, dataNascimento: nascimento })
-      limparCepPendente()
       await recarregarPerfil()
       navegar(ROTA_ETAPA.time, { replace: true })
     } catch (falha) {
@@ -86,7 +83,7 @@ export default function Endereco() {
           </p>
         </header>
 
-        <CampoCepConta endereco={endereco} onEndereco={setEndereco} cepInicial={cepInicial} />
+        <CampoCepConta endereco={endereco} onEndereco={setEndereco} />
         <CampoTexto
           rotulo="CPF"
           icone="badge"

@@ -113,7 +113,7 @@ export function MenuCelular({ onFechar }: { onFechar: () => void }) {
             </button>
           </>
         ) : (
-          <BotaoEntrar className="s-botao s-botao--secundario" />
+          <BotaoEntrar className="s-botao s-botao--secundario s-botao--contorno-cyan" />
         )}
       </div>
 
