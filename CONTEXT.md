@@ -1,5 +1,30 @@
 # CONTEXT — estado de handoff
 
+## 2026-12-04 (fim do dia) — lote final para teste (branch `feat/site-premium`, sem merge)
+
+Tudo enviado ao origin; **nenhum merge** (o Paulo aprova depois de testar). build, lint (sem avisos), 67 testes
+vitest e qa:telas (44 verificações: rotas públicas, redirecionamento das protegidas e páginas com sessão de
+teste; 1440 e 390; zero erro de console; axe sem violações sérias) passam. Dev server: `npm run dev -- --host`.
+
+| Item | Commit |
+|---|---|
+| Base de teste: 10.000 perfis `seed_dev` em SP (6.000) e RJ (4.000), sem Auth (`scripts/seed_dev.sql`) | `d51fd5a` |
+| Home: título "Qual é o seu time do coração?" e painel do Ranking de times | `8d54a12` |
+| Mapa, ranking, panorama, times e comparar exigem cadastro completo | `c8e1687` |
+| Login e cadastro só com Google, só @gmail.com (hook + trigger no servidor) | `4154042` |
+| Hero conforme a especificação | `9b57ff3` |
+| Hero: mapa dinâmico e painel ancorado à direita | `969ce59` |
+| qa:telas com rotas protegidas e sessão de teste | `c41bc33` |
+
+**Pendências do Paulo** (detalhes em `TODO.md` → "Precisa do Paulo"): Redirect URLs do Supabase com
+`http://localhost:5173/**`; ligar o hook `hook_cadastro_so_gmail`; desligar o provedor Email; publicar o app
+na tela de consentimento do Google; rodar `scripts/qa/ceps-teste.js` (20 CEPs) com a conta real.
+
+**Em aberto para decisão:** o Brasil do hero ocupa ~53% da altura em 1440×900 (pedido: 85–90%). Ver a linha
+correspondente em `docs/decisoes.md`.
+
+**Antes do lançamento:** remover a base de teste e o schema `backup_2026_12_03` (TODO.md).
+
 ## 2026-12-04 — site premium (branch `feat/site-premium`, sem merge)
 
 Branch `feat/site-premium`, tudo enviado ao origin. **Nenhum merge em `develop`/`main`**: o Paulo aprova
