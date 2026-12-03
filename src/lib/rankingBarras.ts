@@ -28,3 +28,14 @@ export function larguraBarra(total: number, maximo: number): number {
 export function tomDaPosicao(posicao: number): 'gold' | 'ciano' {
   return posicao <= POSICOES_GOLD ? 'gold' : 'ciano'
 }
+
+/** Altura de cada linha no painel do hero (desktop). */
+export const ALTURA_LINHA_PAINEL = 30
+export const LINHAS_MINIMAS = 10
+export const LINHAS_MAXIMAS = 20
+
+/** Quantos times cabem na altura da lista do painel, entre 10 e 20, sem rolagem. */
+export function linhasQueCabem(altura: number, alturaLinha = ALTURA_LINHA_PAINEL): number {
+  const cabem = Number.isFinite(altura) && alturaLinha > 0 ? Math.floor(altura / alturaLinha) : LINHAS_MINIMAS
+  return Math.min(LINHAS_MAXIMAS, Math.max(LINHAS_MINIMAS, cabem))
+}
