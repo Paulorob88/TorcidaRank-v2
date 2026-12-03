@@ -13,6 +13,7 @@ import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 import { Seletor } from '../../components/site/Seletor'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
+import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
 import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { useMidia } from '../../lib/useMidia'
@@ -100,44 +101,83 @@ export default function Home() {
 
 // ── Hero ─────────────────────────────────────────────────────
 
-/** Esconde todos os rótulos do mapa base (cidades, estados, países): no hero só ficam o contorno, as divisas e o calor. */
-function esconderRotulos(m: MapaLibre) {
-  for (const camada of m.getStyle().layers ?? []) {
-    if (camada.type === 'symbol') m.setLayoutProperty(camada.id, 'visibility', 'none')
-  }
-}
+const PASSO_VOO_MS = 8000
+const DURACAO_VOO_MS = 4500
+/** Voo do hero: Brasil → São Paulo → Rio de Janeiro → Brasil (null = Brasil inteiro). */
+const PARADAS_VOO: ({ centro: [number, number]; zoom: number } | null)[] = [
+  null,
+  { centro: [-46.633, -23.55], zoom: 9 },
+  { centro: [-43.21, -22.9], zoom: 9.4 },
+]
 
 /**
- * Visão nacional fixa, sem voo: no desktop o Brasil fica no vão entre o texto
- * (colunas 1–5) e o painel do ranking (colunas 9–12); no celular, nos 55% de cima.
+ * Mapa base do hero: estados com rótulo sutil, cidades só no zoom (SP/RJ),
+ * sem nomes de países, e máscara de 0.92 na cor do fundo para nada fora do
+ * Brasil aparecer.
  */
-function enquadrarHero(m: MapaLibre, painel: HTMLElement | null) {
-  const largura = window.innerWidth
+function prepararMapaHero(m: MapaLibre) {
+  for (const camada of m.getStyle().layers ?? []) {
+    if (camada.type !== 'symbol') continue
+    const fonte = (camada as { 'source-layer'?: string })['source-layer']
+    if (fonte !== 'place') continue
+    if (/^(Country|Continent)/.test(camada.id)) m.setLayoutProperty(camada.id, 'visibility', 'none')
+    else if (/^State/.test(camada.id)) {
+      // O Brasil inteiro no hero fica perto do zoom 2,8; a camada original só começa no 3.
+      m.setLayerZoomRange(camada.id, 2, 9)
+      m.setLayoutProperty(camada.id, 'text-size', ['interpolate', ['linear'], ['zoom'], 2, 9, 6, 11])
+      m.setPaintProperty(camada.id, 'text-opacity', 0.55)
+    }
+    else m.setLayerZoomRange(camada.id, 7, 24)
+  }
+  if (m.getLayer('mascara-brasil')) m.setPaintProperty('mascara-brasil', 'fill-opacity', 0.92)
+  m.scrollZoom.disable() // não sequestra a rolagem da página
+  // No celular o mapa fica atrás do texto: arrastar com um dedo rolaria o mapa em vez da página.
+  if (!window.matchMedia('(min-width: 1024px)').matches) m.dragPan.disable()
+}
+
+/** Borda direita do que está escrito no elemento (a caixa de um parágrafo vai além da linha mais longa). */
+function fimDoConteudo(el: Element): number {
+  const faixa = document.createRange()
+  faixa.selectNodeContents(el)
+  return faixa.getBoundingClientRect().right
+}
+
+/** Brasil no vão entre o texto (esquerda) e o painel ancorado à direita; no celular, nos 55% de cima. */
+function ajustarPaddingHero(m: MapaLibre, texto: HTMLElement | null, painel: HTMLElement | null) {
   if (window.matchMedia('(min-width: 1024px)').matches) {
-    const inicioPainel = painel?.getBoundingClientRect().left ?? largura * 0.65
-    m.setPadding({ top: 88, bottom: 24, left: Math.round(largura * 0.45), right: Math.max(24, Math.round(largura - inicioPainel + 24)) })
+    // Largura da coluna de texto: subtítulo (44 caracteres), botão e link. O selo e o título não entram:
+    // o fim do título em 2 linhas passa da coluna, mas fica sobre o scrim.
+    const esquerda = texto ? Math.round(Math.max(...[...texto.querySelectorAll('.home-hero__apoio, .home-hero__acao, .home-hero__explorar')].map(fimDoConteudo))) : Math.round(window.innerWidth * 0.4)
+    const direita = painel ? Math.round(painel.getBoundingClientRect().width) : 400
+    m.setPadding({ top: 64, bottom: 0, left: esquerda, right: direita })
   } else {
     m.setPadding({ top: 72, left: 16, right: 16, bottom: Math.round(m.getContainer().clientHeight * 0.06) })
   }
-  enquadrarBrasil(m, false)
 }
 
 function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: ReactNode }) {
-  const navegar = useNavigate()
   const mapaRef = useRef<MapaLibre | null>(null)
+  const textoRef = useRef<HTMLDivElement | null>(null)
   const painelRef = useRef<HTMLDivElement | null>(null)
+  const [pausado, setPausado] = useState(false)
+  const [mapaPronto, setMapaPronto] = useState(false)
 
   const aoCriar = useCallback((m: MapaLibre) => {
     mapaRef.current = m
-    esconderRotulos(m)
-    enquadrarHero(m, painelRef.current)
+    prepararMapaHero(m)
+    ajustarPaddingHero(m, textoRef.current, painelRef.current)
+    enquadrarBrasil(m, false)
+    setMapaPronto(true)
   }, [])
 
   useEffect(() => {
     let quadro = 0
     function aoRedimensionar() {
       cancelAnimationFrame(quadro)
-      quadro = requestAnimationFrame(() => mapaRef.current && enquadrarHero(mapaRef.current, painelRef.current))
+      quadro = requestAnimationFrame(() => {
+        const m = mapaRef.current
+        if (m) ajustarPaddingHero(m, textoRef.current, painelRef.current)
+      })
     }
     window.addEventListener('resize', aoRedimensionar)
     return () => {
@@ -146,22 +186,53 @@ function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: R
     }
   }, [])
 
+  // Voo lento e contínuo (ux-site §5.1): 8 s por parada, pausado no hover/foco
+  // e desligado com prefers-reduced-motion.
+  useEffect(() => {
+    if (!mapaPronto || pausado) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let i = 0
+    const t = setInterval(() => {
+      const m = mapaRef.current
+      if (!m) return
+      i = (i + 1) % PARADAS_VOO.length
+      const p = PARADAS_VOO[i]
+      if (p) m.flyTo({ center: p.centro, zoom: p.zoom, duration: DURACAO_VOO_MS, curve: 1.2, essential: false })
+      else m.fitBounds(BOUNDS_BRASIL, { padding: 24, duration: DURACAO_VOO_MS, essential: false })
+    }, PASSO_VOO_MS)
+    return () => clearInterval(t)
+  }, [mapaPronto, pausado])
+
   const vazio = totais.tipo === 'ok' && totais.valor === 0
 
   return (
-    <section className="home-hero" aria-labelledby="home-titulo">
+    <section
+      className="home-hero"
+      aria-labelledby="home-titulo"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocus={() => setPausado(true)}
+      onBlur={() => setPausado(false)}
+      onTouchStart={() => setPausado(true)}
+    >
       <div className="home-hero__mapa">
         <MapaCalor
           filtros={FILTROS_HERO}
           rotulo="Mapa de calor das torcidas no Brasil, ao vivo. O Ranking de times traz os mesmos dados."
-          interativo={false}
           aoCriar={aoCriar}
         />
-        <button type="button" className="home-hero__abrir" tabIndex={-1} aria-hidden="true" onClick={() => navegar('/mapa')} />
+        <div className="home-hero__zoom">
+          <button type="button" className="s-botao-icone" aria-label="Aproximar o mapa" onClick={() => mapaRef.current?.zoomIn()}>
+            <Icone nome="add" tamanho={20} />
+          </button>
+          <button type="button" className="s-botao-icone" aria-label="Afastar o mapa" onClick={() => mapaRef.current?.zoomOut()}>
+            <Icone nome="remove" tamanho={20} />
+          </button>
+        </div>
       </div>
 
       <div className="s-container home-hero__conteudo">
-        <div className="home-hero__texto">
+        <div className="home-hero__texto" ref={textoRef}>
           <p className="home-hero__ao-vivo" aria-live="polite">
             <SeloAoVivo>
               {totais.tipo === 'ok' && !vazio && ` · ${rotuloTorcedores(totais.valor)}`}
@@ -182,13 +253,13 @@ function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: R
             <Icone nome="arrow_forward" tamanho={18} />
           </Link>
         </div>
-
-        {rankingTimes && (
-          <div className="home-hero__painel" ref={painelRef}>
-            {rankingTimes}
-          </div>
-        )}
       </div>
+
+      {rankingTimes && (
+        <div className="home-hero__painel" ref={painelRef}>
+          {rankingTimes}
+        </div>
+      )}
     </section>
   )
 }

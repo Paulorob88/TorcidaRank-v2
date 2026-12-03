@@ -1,8 +1,8 @@
 /* Home (ux-site §5.1) */
 
-/* ── Hero: especificação fechada de 2026-12-04 ───────────────
-   Desktop 1440×900: container 1240, 12 colunas; texto nas colunas 1–5,
-   painel do ranking nas 9–12, o Brasil (visão nacional fixa) entre os dois. */
+/* ── Hero (especificação de 2026-12-04, com a correção do mapa e do painel) ──
+   Desktop: texto nas colunas 1–5 do container; painel do ranking ancorado na
+   borda direita da janela; o Brasil (mapa dinâmico) preenche o vão entre os dois. */
 .home-hero {
   --selo-altura: 32px;
   position: relative;
@@ -32,18 +32,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #061521 0%, #061521 36%, rgba(6, 21, 33, 0.6) 46%, rgba(6, 21, 33, 0) 55%),
+    linear-gradient(90deg, #061521 0%, #061521 34%, rgba(6, 21, 33, 0.6) 42%, rgba(6, 21, 33, 0) 50%),
     linear-gradient(0deg, var(--tr-bg) 0%, rgba(6, 21, 33, 0) 14%);
-}
-
-.home-hero__abrir {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
 }
 
 .home-hero__conteudo {
@@ -144,13 +134,76 @@
   place-items: center;
 }
 
-/* Painel: colunas 9–12, topo alinhado ao topo do título (selo + 16 px). */
+/* Painel ancorado na borda direita da janela, da base do topo ao fim do hero:
+   vidro fosco, borda só à esquerda, conteúdo centralizado na vertical. */
 .home-hero__painel {
-  grid-column: 9 / span 4;
+  position: absolute;
+  z-index: 3;
+  top: var(--s-topo);
+  right: 0;
+  bottom: 0;
   width: 400px;
-  max-width: 100%;
-  justify-self: end;
-  margin-top: calc(var(--selo-altura) + 16px);
+  display: flex;
+  align-items: center;
+  background: var(--s-vidro);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.home-hero__painel .home-times {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home-hero__painel {
+    width: 340px;
+  }
+
+  .home-hero__painel .home-times {
+    padding: 20px 16px;
+  }
+
+  .home-hero__painel .s-ranking-barras__item {
+    --barra-largura: 88px;
+    gap: 6px;
+  }
+
+  .home-hero__painel .s-ranking-barras__time {
+    gap: 6px;
+  }
+}
+
+/* Zoom do mapa (o scroll do mouse fica para a página): no vão, junto ao painel. */
+.home-hero__zoom {
+  position: absolute;
+  z-index: 3;
+  right: calc(400px + var(--s-4));
+  bottom: var(--s-6);
+  display: grid;
+  gap: var(--s-2);
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home-hero__zoom {
+    right: calc(340px + var(--s-4));
+  }
+}
+
+.home-hero__zoom .s-botao-icone {
+  background: var(--s-vidro);
+  backdrop-filter: blur(10px);
+}
+
+@media (max-width: 1023px) {
+  .home-hero__zoom {
+    display: none;
+  }
 }
 
 /* Ranking ao vivo */
