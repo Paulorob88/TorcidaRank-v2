@@ -1456,3 +1456,90 @@ button:disabled {
     padding-right: 20px;
   }
 }
+
+/* ── Ranking em barras (RankingBarras) ──────────────────── */
+.s-ranking-barras {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-ranking-barras__item {
+  display: grid;
+  /* Colunas fixas: cada linha é uma grade própria, e os trilhos precisam começar e terminar no mesmo x. */
+  grid-template-columns: 1.5em 24px 9.5em minmax(40px, 1fr) 5.2em;
+  align-items: center;
+  gap: var(--s-3);
+  height: 28px;
+  line-height: 1.2;
+}
+
+.s-ranking-barras__posicao,
+.s-ranking-barras__numero {
+  font-family: var(--tr-font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tr-t1);
+}
+
+.s-ranking-barras__posicao {
+  text-align: right;
+  color: var(--tr-t2);
+}
+
+.s-ranking-barras__item--gold .s-ranking-barras__posicao {
+  color: var(--tr-gold);
+}
+
+.s-ranking-barras__numero {
+  text-align: right;
+}
+
+.s-ranking-barras__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.s-ranking-barras__trilho {
+  height: 10px;
+  border-radius: var(--tr-r-pill);
+  background: var(--tr-card-hi);
+  overflow: hidden;
+}
+
+.s-ranking-barras__barra {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: var(--tr-r-pill);
+  background: var(--tr-cyan);
+  transform-origin: left center;
+  animation: s-barra-cresce 300ms var(--s-curva) both;
+}
+
+.s-ranking-barras__item--gold .s-ranking-barras__barra {
+  background: var(--tr-gold);
+}
+
+@keyframes s-barra-cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 420px) {
+  .s-ranking-barras__item {
+    grid-template-columns: 1.5em 24px minmax(0, 1fr) 64px 4.6em;
+    gap: var(--s-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-ranking-barras__barra {
+    animation: none;
+  }
+}

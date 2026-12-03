@@ -46,8 +46,8 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   gap: var(--s-8);
-  padding-top: calc(var(--s-topo) + var(--s-10, 40px));
-  padding-bottom: var(--s-12, 64px);
+  padding-top: calc(var(--s-topo) + var(--s-4));
+  padding-bottom: var(--s-2);
   pointer-events: none;
 }
 
@@ -56,10 +56,12 @@
   pointer-events: auto;
 }
 
+/* Respiros compactos no desktop: título, CEP e o ranking de times (10 linhas)
+   cabem em 1440×900 sem rolagem; o título mantém a escala display. */
 .home-hero__texto {
   display: grid;
   justify-items: start;
-  gap: var(--s-5);
+  gap: var(--s-3);
 }
 
 .home-hero__texto h1 {
@@ -390,4 +392,47 @@
     top: calc(var(--s-topo) + 4px);
     bottom: auto;
   }
+}
+
+/* Ranking de times (primeira tela) */
+.home-times {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 14px var(--s-5);
+}
+
+.home-times__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+
+/* Título e selo numa linha; no celular o link desce para a linha de baixo. */
+.home-times__cabecalho > div {
+  flex: 1 1 240px;
+}
+
+.home-times__cabecalho p {
+  margin: 0;
+}
+
+.home-times__titulo {
+  margin: 0;
+  font-size: var(--s-fs-h3);
+}
+
+.home-times__cabecalho .s-titulo-ao-vivo {
+  gap: var(--s-2);
+}
+
+.home-times__link {
+  flex: none;
+  font-size: 14px;
+}
+
+.home-times-celular {
+  margin-top: var(--s-6);
 }

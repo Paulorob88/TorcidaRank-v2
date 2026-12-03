@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
 import { Icone } from '../../components/Icone'
+import { RankingBarras, type LinhaRankingBarras } from '../../components/RankingBarras'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
 import { MapaDuelo } from '../../components/mapa/MapaDuelo'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
+import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 import { Seletor } from '../../components/site/Seletor'
 import { guardarCepPendente } from '../../lib/cepPendente'
 import { formatarInteiro } from '../../lib/formatar'
@@ -14,6 +16,7 @@ import { rotuloTorcedores } from '../../lib/lideranca'
 import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
 import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
+import { useMidia } from '../../lib/useMidia'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { apenasDigitos, mascararCep } from '../../lib/validadores'
 import type { Time } from '../../services/catalogo'
@@ -21,8 +24,8 @@ import { contar } from '../../services/contagem'
 import { buscarDuelo, timesMaisTorcedores, type Duelo } from '../../services/duelo'
 import { buscarRanking, type EntradaRanking, type NivelRanking } from '../../services/ranking'
 import { resolverTerritorio } from '../../services/territorio'
+import { totaisPorTime } from '../../services/times'
 import './home.css'
-import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 
 const FILTROS_HERO = { timeId: null, estadoUf: null, sexo: null }
 const SEM_FILTRO = { timeId: null, sexo: null, estadoDbId: null }
@@ -84,11 +87,16 @@ export default function Home() {
   const [tentativa, setTentativa] = useState(0)
   const totais = useCarga(carregarTotais, tentativa)
   const rankings = useCarga(carregarRankings, tentativa)
+  const porTime = useCarga(totaisPorTime, tentativa) // stats_contagem agrupado por time_id
   const { times, timePorId } = useCatalogo()
+  // Um só bloco "Ranking de times": no desktop dentro do hero, no celular logo depois dele.
+  const desktop = useMidia('(min-width: 1024px)')
+  const rankingTimes = <CartaoRankingTimes carga={porTime} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
 
   return (
     <div className="home">
-      <Hero totais={totais} rankings={rankings} timePorId={timePorId} />
+      <Hero totais={totais} rankings={rankings} timePorId={timePorId} rankingTimes={desktop ? rankingTimes : null} />
+      {!desktop && <div className="s-container home-times-celular">{rankingTimes}</div>}
       <SecaoRanking rankings={rankings} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
       <SecaoDuelo times={times} timePorId={timePorId} />
       <ComoFunciona />
@@ -98,7 +106,7 @@ export default function Home() {
 
 // ── Hero ─────────────────────────────────────────────────────
 
-function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings: Carga<Rankings>; timePorId: Map<number, Time> }) {
+function Hero({ totais, rankings, timePorId, rankingTimes }: { totais: Carga<Totais>; rankings: Carga<Rankings>; timePorId: Map<number, Time>; rankingTimes: ReactNode }) {
   const navegar = useNavigate()
   const mapaRef = useRef<MapaLibre | null>(null)
   const visao = useRef<{ centro: [number, number]; zoom: number } | null>(null)
@@ -210,6 +218,7 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
             Explorar o mapa
             <Icone nome="arrow_forward" tamanho={18} />
           </Link>
+          {rankingTimes}
         </div>
 
         {cidadeLider && timeLider && (
@@ -304,6 +313,54 @@ function ChamadaCep() {
         Seu CEP posiciona sua torcida no bairro. Ele nunca aparece para ninguém.
       </p>
     </form>
+  )
+}
+
+// ── Ranking de times (primeira tela) ─────────────────────────
+
+function CartaoRankingTimes({ carga, timePorId, onTentar }: { carga: Carga<Map<number, number>>; timePorId: Map<number, Time>; onTentar: () => void }) {
+  const linhas: LinhaRankingBarras[] =
+    carga.tipo === 'ok'
+      ? [...carga.valor].map(([id, total]) => {
+          const time = timePorId.get(id) ?? null
+          return { id, total, time, nome: time?.nome ?? 'Time' }
+        })
+      : []
+  const comTorcida = linhas.some((l) => l.total > 0)
+  return (
+    <section className="s-cartao home-times" aria-labelledby="home-times-titulo">
+      <div className="home-times__cabecalho">
+        <div>
+          <div className="s-titulo-ao-vivo">
+            <h2 id="home-times-titulo" className="home-times__titulo">
+              Ranking de times
+            </h2>
+            <SeloAoVivo />
+          </div>
+          <p className="s-legenda">Torcedores cadastrados no Brasil</p>
+        </div>
+        <Link className="s-link-seta home-times__link" to="/ranking">
+          Ver ranking completo
+          <Icone nome="arrow_forward" tamanho={16} />
+        </Link>
+      </div>
+      {carga.tipo === 'carregando' && <Esqueleto altura={96} raio={12} />}
+      {carga.tipo === 'erro' && <ErroCarga mensagem="Não foi possível carregar o ranking de times." onTentar={onTentar} />}
+      {carga.tipo === 'ok' && !comTorcida && (
+        <Vazio
+          icone="emoji_events"
+          titulo="Nenhum time no placar ainda"
+          acao={
+            <Link className="s-botao s-botao--primario s-botao--pequeno" to="/cadastro">
+              Marque seu território
+            </Link>
+          }
+        >
+          O primeiro torcedor coloca o seu time no topo.
+        </Vazio>
+      )}
+      {carga.tipo === 'ok' && comTorcida && <RankingBarras itens={linhas} rotulo="Ranking de times por torcedores cadastrados no Brasil" />}
+    </section>
   )
 }
 
