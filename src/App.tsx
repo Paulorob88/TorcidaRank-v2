@@ -1,28 +1,33 @@
-import { lazy } from 'react'
+import { lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProvedorAuth } from './auth/ProvedorAuth'
 import { RotaAnonima, RotaEtapa, RotaLogada } from './auth/Guardas'
 import { LayoutSite } from './components/site/LayoutSite'
 import NaoEncontrado from './pages/site/NaoEncontrado'
+import { PAGINAS, preCarregarPaginas } from './paginas'
 
-const Home = lazy(() => import('./pages/home/Home'))
-const Explorador = lazy(() => import('./pages/mapa/Explorador'))
-const Ranking = lazy(() => import('./pages/ranking/Ranking'))
-const Times = lazy(() => import('./pages/times/Times'))
-const TimePagina = lazy(() => import('./pages/times/Time'))
-const Comparar = lazy(() => import('./pages/comparar/Comparar'))
-const Panorama = lazy(() => import('./pages/ranking/Panorama'))
-const Perfil = lazy(() => import('./pages/perfil/Perfil'))
-const Entrar = lazy(() => import('./pages/conta/Entrar'))
-const Cadastro = lazy(() => import('./pages/conta/Cadastro'))
-const NoMapa = lazy(() => import('./pages/conta/NoMapa'))
-const Endereco = lazy(() => import('./pages/conta/Endereco'))
-const EscolhaTime = lazy(() => import('./pages/conta/EscolhaTime'))
-const Privacidade = lazy(() => import('./pages/Privacidade'))
+const Home = lazy(PAGINAS.home)
+const Explorador = lazy(PAGINAS.explorador)
+const Ranking = lazy(PAGINAS.ranking)
+const Times = lazy(PAGINAS.times)
+const TimePagina = lazy(PAGINAS.time)
+const Comparar = lazy(PAGINAS.comparar)
+const Panorama = lazy(PAGINAS.panorama)
+const Perfil = lazy(PAGINAS.perfil)
+const Entrar = lazy(PAGINAS.entrar)
+const Cadastro = lazy(PAGINAS.cadastro)
+const NoMapa = lazy(PAGINAS.noMapa)
+const Endereco = lazy(PAGINAS.endereco)
+const EscolhaTime = lazy(PAGINAS.escolhaTime)
+const Privacidade = lazy(PAGINAS.privacidade)
 
 export default function App() {
+  useEffect(preCarregarPaginas, [])
   return (
-    <BrowserRouter>
+    // useTransitions={false}: o React Router 7 faz cada navegação dentro de startTransition, e o React
+    // mantinha a página antiga (e o item antigo ativo no topo) até o módulo da nova chegar. Parecia que o
+    // clique não tinha funcionado. Sem transição, a troca é imediata (esqueleto enquanto carrega).
+    <BrowserRouter useTransitions={false}>
       <ProvedorAuth>
         <Routes>
           <Route element={<LayoutSite />}>

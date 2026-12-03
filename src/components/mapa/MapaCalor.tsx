@@ -232,6 +232,8 @@ export function MapaCalor({
         })
 
         m.on('moveend', () => {
+          // Depois de desmontado (map.remove() ainda pode emitir eventos), nada sai daqui.
+          if (!ativo) return
           clearTimeout(timer)
           timer = setTimeout(() => void recarregar(), DEBOUNCE_MS)
           const c = m.getCenter()

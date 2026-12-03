@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as EventoPonteiro } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/contexto'
 import { Icone } from '../../components/Icone'
 import { BuscaMapa, type ItemBusca } from '../../components/mapa/BuscaMapa'
@@ -35,6 +35,7 @@ const ORDEM_ALTURA: AlturaFolha[] = ['recolhida', 'media', 'cheia']
 
 export default function Explorador() {
   const [params, setParams] = useSearchParams()
+  const { pathname: caminhoDoMapa } = useLocation()
   const url = useMemo(() => lerEstadoMapa(params), [params])
   const { times, estados, timePorId } = useCatalogo()
   const { status, etapa, perfil } = useAuth()
@@ -176,9 +177,15 @@ export default function Explorador() {
     setHeat({ max: r.stats.maxVisible, nivel: r.nivel, vazio: r.geojson.features.length === 0 })
   }, [])
 
+  // O fim de um movimento do mapa (animação, enquadramento) pode chegar depois de um clique no
+  // topo. setParams navega para "?…" relativo a /mapa e desfazia a troca de página: só grava a vista
+  // se a URL do navegador ainda é a do mapa.
   const aoMover = useCallback(
-    (centro: [number, number], zoom: number) => atualizarUrl({ centro, zoom }),
-    [atualizarUrl],
+    (centro: [number, number], zoom: number) => {
+      if (window.location.pathname !== caminhoDoMapa) return
+      atualizarUrl({ centro, zoom })
+    },
+    [atualizarUrl, caminhoDoMapa],
   )
 
   // ── Folha inferior (celular) ────────────────────────────────
