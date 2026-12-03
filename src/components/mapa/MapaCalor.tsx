@@ -239,8 +239,13 @@ export function MapaCalor({
       },
     )
 
+    // O container pode mudar de tamanho depois da criação (CSS da rota, folha, rotação do celular).
+    const observador = new ResizeObserver(() => mapa?.resize())
+    observador.observe(container)
+
     return () => {
       ativo = false
+      observador.disconnect()
       clearTimeout(timer)
       recarregarRef.current = () => {}
       mapaRef.current = null

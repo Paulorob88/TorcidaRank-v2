@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularLideranca, mostraPercentual, rotuloTorcedores } from './lideranca'
+import { areasLideradas, calcularLideranca, mostraPercentual, rotuloTorcedores } from './lideranca'
 
 describe('calcularLideranca', () => {
   it('vazio sem torcedores', () => {
@@ -36,5 +36,20 @@ describe('rotuloTorcedores', () => {
   it('singular e plural com milhar', () => {
     expect(rotuloTorcedores(1)).toBe('1 torcedor')
     expect(rotuloTorcedores(1234)).toBe('1.234 torcedores')
+  })
+})
+
+describe('areasLideradas', () => {
+  it('conta só onde o time é o nº 1 sozinho', () => {
+    const linhas = [
+      { areaId: 1, timeId: 2, total: 2 },
+      { areaId: 1, timeId: 15, total: 1 },
+      { areaId: 2, timeId: 2, total: 1 },
+      { areaId: 3, timeId: 2, total: 1 },
+      { areaId: 3, timeId: 15, total: 1 },
+      { areaId: 4, timeId: 15, total: 5 },
+    ]
+    expect(areasLideradas(linhas, 2)).toEqual([1, 2])
+    expect(areasLideradas(linhas, 15)).toEqual([4])
   })
 })

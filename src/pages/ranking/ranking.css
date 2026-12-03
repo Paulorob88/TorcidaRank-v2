@@ -223,28 +223,3 @@
   gap: var(--s-5);
 }
 
-.panorama-barras {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.panorama-barras li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px var(--s-3);
-  align-items: center;
-}
-
-.panorama-barras .s-barra {
-  grid-column: 1 / -1;
-}
-
-.panorama-barras__rotulo {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}

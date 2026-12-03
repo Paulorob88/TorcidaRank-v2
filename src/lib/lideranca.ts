@@ -31,3 +31,29 @@ export function mostraPercentual(totalTerritorio: number): boolean {
 export function rotuloTorcedores(n: number): string {
   return `${n.toLocaleString('pt-BR')} ${n === 1 ? 'torcedor' : 'torcedores'}`
 }
+
+/** Linha "área × time" das contagens agregadas. */
+export interface LinhaAreaTime {
+  areaId: number
+  timeId: number
+  total: number
+}
+
+/**
+ * Áreas em que o time é o nº 1 sozinho (ux-site §5.4: compara o time com o
+ * máximo de cada área). Empate no topo não conta como liderança.
+ */
+export function areasLideradas(linhas: LinhaAreaTime[], timeId: number): number[] {
+  const porArea = new Map<number, TimeComTotal[]>()
+  for (const l of linhas) {
+    const lista = porArea.get(l.areaId) ?? []
+    lista.push({ timeId: l.timeId, total: l.total })
+    porArea.set(l.areaId, lista)
+  }
+  const resultado: number[] = []
+  for (const [areaId, times] of porArea) {
+    const l = calcularLideranca(times)
+    if (l.tipo === 'lider' && l.timeId === timeId) resultado.push(areaId)
+  }
+  return resultado.sort((a, b) => a - b)
+}

@@ -1,0 +1,207 @@
+/* Times (ux-site §5.4) */
+.times-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-4);
+  margin-bottom: var(--s-8);
+}
+
+.times-series {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.times-grade {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.times-cartao {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-5) var(--s-3);
+  border-radius: var(--tr-r-xl);
+  border: 1px solid var(--s-borda);
+  background: var(--tr-card);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--s-rapido) var(--s-curva), transform var(--s-rapido) var(--s-curva);
+}
+
+.times-cartao:hover {
+  border-color: var(--tr-border-cy);
+  transform: translateY(-2px);
+}
+
+.times-cartao__nome {
+  font-family: var(--tr-font-display);
+  font-weight: 700;
+}
+
+.times-cartao__total {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tr-cyan);
+}
+
+.times-cartao--vazio .s-monograma {
+  filter: saturate(0.2);
+}
+
+.times-cartao--vazio .times-cartao__total {
+  color: var(--tr-t2);
+  font-weight: 400;
+}
+
+/* Página do time */
+.time-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-6);
+  padding: clamp(24px, 4vw, 40px);
+  margin-bottom: var(--s-8);
+  border-radius: var(--tr-r-xxl);
+  border: 1px solid var(--s-borda);
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--time-cor) 22%, transparent) 0%, transparent 60%),
+    var(--tr-card-dk);
+}
+
+.time-hero__texto {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.time-hero__texto h1,
+.time-hero__texto p {
+  margin: 0;
+}
+
+.time-hero__numeros {
+  margin-top: var(--s-2) !important;
+}
+
+.time-hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-self: start;
+}
+
+.time-mapa {
+  margin-bottom: var(--s-8);
+}
+
+.time-mapa__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+.time-mapa__cabecalho h2 {
+  margin: 0;
+}
+
+.time-mapa__mapa {
+  height: 420px;
+  border-radius: var(--tr-r-xl);
+  border: 1px solid var(--s-borda);
+}
+
+.time-listas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--s-5);
+}
+
+.time-listas .s-cartao__titulo {
+  flex-wrap: wrap;
+}
+
+.time-listas h2 {
+  margin: 0;
+}
+
+.time-lideradas {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-lideradas a {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border-radius: var(--tr-r-md);
+  color: var(--tr-t1);
+  text-decoration: none;
+}
+
+.time-lideradas a:hover {
+  background: var(--tr-card-hi);
+}
+
+@media (max-width: 1023px) {
+  .times-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .time-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .time-hero__acoes {
+    grid-column: 1 / -1;
+  }
+
+  .time-listas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .times-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .times-grade {
+    gap: var(--s-2);
+  }
+
+  .times-cartao {
+    padding: var(--s-4) var(--s-2);
+  }
+
+  .time-hero {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .time-hero .s-monograma {
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 20px !important;
+  }
+
+  .time-mapa__mapa {
+    height: 60vh;
+  }
+}

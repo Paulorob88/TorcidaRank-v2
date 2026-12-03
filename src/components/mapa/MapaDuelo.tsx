@@ -66,8 +66,13 @@ export function MapaDuelo({ duelo, rotulo, interativo = true, className }: { due
         if (ativo) setErro(true)
       },
     )
+    // O container pode mudar de tamanho depois da criação (CSS da rota, folha, rotação do celular).
+    const observador = new ResizeObserver(() => mapa?.resize())
+    observador.observe(container)
+
     return () => {
       ativo = false
+      observador.disconnect()
       mapaRef.current = null
       mapa?.remove()
     }

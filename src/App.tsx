@@ -8,6 +8,8 @@ import NaoEncontrado from './pages/site/NaoEncontrado'
 const Home = lazy(() => import('./pages/home/Home'))
 const Explorador = lazy(() => import('./pages/mapa/Explorador'))
 const Ranking = lazy(() => import('./pages/ranking/Ranking'))
+const Times = lazy(() => import('./pages/times/Times'))
+const TimePagina = lazy(() => import('./pages/times/Time'))
 const Panorama = lazy(() => import('./pages/ranking/Panorama'))
 const PerfilPagina = lazy(() => import('./pages/perfil/PerfilPagina'))
 const Entrar = lazy(() => import('./pages/auth/Entrar'))
@@ -27,6 +29,8 @@ export default function App() {
             <Route path="/mapa" element={<Explorador />} />
             <Route path="/ranking" element={<Ranking />} />
             <Route path="/ranking/panorama" element={<Panorama />} />
+            <Route path="/times" element={<Times />} />
+            <Route path="/times/:slug" element={<TimePagina />} />
             <Route path="/entrar" element={<RotaAnonima><Entrar /></RotaAnonima>} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />

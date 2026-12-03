@@ -1,0 +1,14 @@
+[
+  {
+    "rota": "/times/palmeiras",
+    "tela": "1440",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  },
+  {
+    "rota": "/times/palmeiras",
+    "tela": "390",
+    "urlFinal": "/times/palmeiras",
+    "erros": []
+  }
+]

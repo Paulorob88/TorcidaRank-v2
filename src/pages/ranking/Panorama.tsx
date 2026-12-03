@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icone } from '../../components/Icone'
+import { Barras, TEXTO_K } from '../../components/site/Barras'
 import { CopiarLink } from '../../components/site/CopiarLink'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
 import { Seletor } from '../../components/site/Seletor'
-import { formatarInteiro, formatarPercentual } from '../../lib/formatar'
-import { mostraPercentual } from '../../lib/lideranca'
+import { formatarInteiro } from '../../lib/formatar'
 import { useSeo } from '../../lib/seo'
 import { ehSexo, ROTULO_SEXO, type Sexo } from '../../lib/sexo'
 import { useCatalogo } from '../../lib/useCatalogo'
@@ -16,7 +16,6 @@ import { buscarRanking, type EntradaRanking } from '../../services/ranking'
 import './ranking.css'
 
 const SEXOS_FILTRO: Sexo[] = ['masculino', 'feminino', 'outro']
-const TEXTO_K = 'Ainda não há torcedores suficientes neste recorte para mostrar sem identificar ninguém.'
 
 interface Dados {
   stats: Estatisticas
@@ -24,41 +23,6 @@ interface Dados {
 }
 
 type Carga = { chave: string; tipo: 'ok'; dados: Dados } | { chave: string; tipo: 'erro' }
-
-interface Linha {
-  chave: string | number
-  rotulo: ReactNode
-  total: number
-}
-
-/** Barras horizontais com o valor escrito: a barra é reforço, o número é o dado. */
-function Barras({ linhas, total, vazio }: { linhas: Linha[]; total: number; vazio?: string }) {
-  if (linhas.length === 0) {
-    return (
-      <Vazio icone="lock" titulo="Recorte protegido">
-        {vazio ?? TEXTO_K}
-      </Vazio>
-    )
-  }
-  const maior = Math.max(...linhas.map((l) => l.total))
-  const comPct = mostraPercentual(total)
-  return (
-    <ol className="panorama-barras">
-      {linhas.map((l) => (
-        <li key={l.chave}>
-          <span className="panorama-barras__rotulo">{l.rotulo}</span>
-          <span className="s-num">
-            {formatarInteiro(l.total)}
-            {comPct && <span className="s-legenda"> · {formatarPercentual(l.total / total)}</span>}
-          </span>
-          <span className="s-barra" aria-hidden="true">
-            <span className="s-barra__valor" style={{ width: `${Math.max((l.total / maior) * 100, 3)}%` }} />
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
-}
 
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   const id = `panorama-${titulo.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`

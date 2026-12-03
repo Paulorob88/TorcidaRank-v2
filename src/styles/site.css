@@ -1303,3 +1303,30 @@ button:disabled {
     grid-column: 1 / -1;
   }
 }
+
+/* ── Barras com valor (panorama, times) ─────────────────── */
+.s-barras {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--s-3);
+  align-items: center;
+}
+
+.s-barras .s-barra {
+  grid-column: 1 / -1;
+}
+
+.s-barras__rotulo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
