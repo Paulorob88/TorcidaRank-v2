@@ -61,3 +61,16 @@ export function RotaAnonima({ children }: { children: ReactNode }) {
   if (status === 'autenticado') return <Navigate to={ROTA_ETAPA[etapa]} replace />
   return children
 }
+
+/**
+ * Áreas públicas (mapa de calor e ranking — decisão do Paulo em 2026-12-03,
+ * resolve V-003 com "mapa somente leitura"): visitante entra; quem tem sessão
+ * com cadastro incompleto é levado à etapa que falta.
+ */
+export function RotaPublica({ children }: { children: ReactNode }) {
+  const { status, etapa, erroPerfil } = useAuth()
+  if (status === 'carregando') return <TelaCarregando />
+  if (status === 'autenticado' && erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
+  if (status === 'autenticado' && etapa !== 'completo') return <Navigate to={ROTA_ETAPA[etapa]} replace />
+  return children
+}

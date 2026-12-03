@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProvedorAuth } from './auth/ProvedorAuth'
-import { RotaAnonima, RotaEtapa, RotaProtegida, TelaCarregando } from './auth/Guardas'
+import { RotaAnonima, RotaEtapa, RotaProtegida, RotaPublica, TelaCarregando } from './auth/Guardas'
 import { Casca } from './components/Casca'
 import BoasVindas from './pages/auth/BoasVindas'
 import Entrar from './pages/auth/Entrar'
@@ -29,9 +29,11 @@ export default function App() {
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />
             <Route path="/cadastro/time" element={<RotaEtapa etapa="time"><EscolhaTime /></RotaEtapa>} />
-            <Route element={<RotaProtegida><Casca /></RotaProtegida>}>
+            <Route element={<RotaPublica><Casca /></RotaPublica>}>
               <Route index element={<MapaPagina />} />
               <Route path="/ranking" element={<RankingPagina />} />
+            </Route>
+            <Route element={<RotaProtegida><Casca /></RotaProtegida>}>
               <Route path="/stats" element={<StatsPagina />} />
               <Route path="/perfil" element={<PerfilPagina />} />
             </Route>

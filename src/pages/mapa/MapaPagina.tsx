@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Map as MapaLibre, AttributionControl, type GeoJSONSource } from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
+import { AttributionControl, MapaLibre, type GeoJSONSource } from '../../lib/maplibre'
 import type { FeatureCollection } from 'geojson'
 import contornoBrasil from '../../data/brazil-border.json'
 import { Icone } from '../../components/Icone'

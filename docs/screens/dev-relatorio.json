@@ -1,0 +1,86 @@
+[
+  {
+    "rota": "/",
+    "tela": "1440",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "rota": "/ranking",
+    "tela": "1440",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "rota": "/boas-vindas",
+    "tela": "1440",
+    "urlFinal": "/boas-vindas",
+    "erros": []
+  },
+  {
+    "rota": "/entrar",
+    "tela": "1440",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "rota": "/cadastro",
+    "tela": "1440",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "rota": "/esqueci-senha",
+    "tela": "1440",
+    "urlFinal": "/esqueci-senha",
+    "erros": []
+  },
+  {
+    "rota": "/privacidade",
+    "tela": "1440",
+    "urlFinal": "/privacidade",
+    "erros": []
+  },
+  {
+    "rota": "/",
+    "tela": "390",
+    "urlFinal": "/",
+    "erros": []
+  },
+  {
+    "rota": "/ranking",
+    "tela": "390",
+    "urlFinal": "/ranking",
+    "erros": []
+  },
+  {
+    "rota": "/boas-vindas",
+    "tela": "390",
+    "urlFinal": "/boas-vindas",
+    "erros": []
+  },
+  {
+    "rota": "/entrar",
+    "tela": "390",
+    "urlFinal": "/entrar",
+    "erros": []
+  },
+  {
+    "rota": "/cadastro",
+    "tela": "390",
+    "urlFinal": "/cadastro",
+    "erros": []
+  },
+  {
+    "rota": "/esqueci-senha",
+    "tela": "390",
+    "urlFinal": "/esqueci-senha",
+    "erros": []
+  },
+  {
+    "rota": "/privacidade",
+    "tela": "390",
+    "urlFinal": "/privacidade",
+    "erros": []
+  }
+]

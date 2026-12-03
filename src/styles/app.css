@@ -180,7 +180,8 @@ button:disabled {
   overflow: hidden;
 }
 
-.mapa__canvas {
+/* Especificidade maior que .maplibregl-map (position: relative), carregado depois. */
+.mapa .mapa__canvas {
   position: absolute;
   inset: 0;
 }
