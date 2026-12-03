@@ -9,12 +9,12 @@ import { formatarInteiro, formatarPercentual } from '../../lib/formatar'
 import { mostraPercentual, rotuloTorcedores } from '../../lib/lideranca'
 import { useSeo } from '../../lib/seo'
 import { ROTULO_SEXO, type Sexo } from '../../lib/sexo'
-import { tempoRelativo } from '../../lib/tempo'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { escreverEstadoRanking, lerEstadoRanking, type EstadoRankingUrl, type NivelUrl } from '../../lib/urlRanking'
 import type { Time } from '../../services/catalogo'
-import { buscarRanking, ultimaAtualizacao, type EntradaRanking } from '../../services/ranking'
+import { buscarRanking, type EntradaRanking } from '../../services/ranking'
 import './ranking.css'
+import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 
 const SEXOS_FILTRO: Sexo[] = ['masculino', 'feminino', 'outro']
 const ABAS: { nivel: NivelUrl; rotulo: string }[] = [
@@ -35,7 +35,6 @@ export default function Ranking() {
   const { times, estados, timePorId } = useCatalogo()
   const [carga, setCarga] = useState<Carga | null>(null)
   const [cidades, setCidades] = useState<{ uf: string; lista: EntradaRanking[] } | null>(null)
-  const [atualizado, setAtualizado] = useState<Date | null>(null)
   const [tentativa, setTentativa] = useState(0)
 
   const estado = url.uf ? (estados.find((e) => e.sigla === url.uf) ?? null) : null
@@ -75,10 +74,6 @@ export default function Ranking() {
     }
   }, [url.nivel, estado])
 
-  useEffect(() => {
-    ultimaAtualizacao().then(setAtualizado, (e) => console.error('[ranking] frescor', e))
-  }, [])
-
   const opcoesCidade = cidades && estado && cidades.uf === estado.sigla ? cidades.lista : []
   const cidadeNome = url.cidade ? (opcoesCidade.find((c) => c.id === url.cidade)?.nome ?? null) : null
   const nomeNivel = ABAS.find((a) => a.nivel === url.nivel)?.rotulo ?? ''
@@ -92,11 +87,13 @@ export default function Ranking() {
     <div className="s-pagina">
       <div className="s-container">
         <header className="s-pagina__cabecalho">
-          <p className="s-sobretitulo">Ranking</p>
+          <p className="s-titulo-ao-vivo">
+            <span className="s-sobretitulo">Ranking</span>
+            <SeloAoVivo />
+          </p>
           <h1 className="s-h1">{titulo}</h1>
           <p className="s-legenda">
             Territórios com ao menos 1 torcedor. A % do líder aparece a partir de 5 torcedores.
-            {atualizado && ` Atualizado ${tempoRelativo(atualizado)}.`}
           </p>
         </header>
 

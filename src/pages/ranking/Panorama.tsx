@@ -14,6 +14,7 @@ import type { Time } from '../../services/catalogo'
 import { buscarEstatisticas, type Estatisticas } from '../../services/estatisticas'
 import { buscarRanking, type EntradaRanking } from '../../services/ranking'
 import './ranking.css'
+import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 
 const SEXOS_FILTRO: Sexo[] = ['masculino', 'feminino', 'outro']
 
@@ -84,7 +85,10 @@ export default function Panorama() {
     <div className="s-pagina">
       <div className="s-container">
         <header className="s-pagina__cabecalho">
-          <p className="s-sobretitulo">Panorama</p>
+          <p className="s-titulo-ao-vivo">
+            <span className="s-sobretitulo">Panorama</span>
+            <SeloAoVivo />
+          </p>
           <h1 className="s-h1">{time ? `A torcida do ${time.nome} em números` : 'As torcidas do Brasil em números'}</h1>
           <p className="s-legenda">Só contagens agregadas. Recortes com menos de 5 pessoas ficam ocultos para proteger quem está aqui.</p>
         </header>

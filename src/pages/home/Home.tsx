@@ -14,15 +14,15 @@ import { rotuloTorcedores } from '../../lib/lideranca'
 import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
 import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
-import { tempoRelativo } from '../../lib/tempo'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { apenasDigitos, mascararCep } from '../../lib/validadores'
 import type { Time } from '../../services/catalogo'
 import { contar } from '../../services/contagem'
 import { buscarDuelo, timesMaisTorcedores, type Duelo } from '../../services/duelo'
-import { buscarRanking, ultimaAtualizacao, type EntradaRanking, type NivelRanking } from '../../services/ranking'
+import { buscarRanking, type EntradaRanking, type NivelRanking } from '../../services/ranking'
 import { resolverTerritorio } from '../../services/territorio'
 import './home.css'
+import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 
 const FILTROS_HERO = { timeId: null, estadoUf: null, sexo: null }
 const SEM_FILTRO = { timeId: null, sexo: null, estadoDbId: null }
@@ -39,7 +39,6 @@ interface Rankings {
   estado: EntradaRanking[]
   municipio: EntradaRanking[]
   bairro: EntradaRanking[]
-  atualizado: Date | null
 }
 
 interface DadosDuelo {
@@ -72,13 +71,12 @@ async function carregarTotais(): Promise<Totais> {
 }
 
 async function carregarRankings(): Promise<Rankings> {
-  const [estado, municipio, bairro, atualizado] = await Promise.all([
+  const [estado, municipio, bairro] = await Promise.all([
     buscarRanking('estado', SEM_FILTRO),
     buscarRanking('municipio', SEM_FILTRO),
     buscarRanking('bairro', SEM_FILTRO),
-    ultimaAtualizacao(),
   ])
-  return { estado: estado.slice(0, 5), municipio: municipio.slice(0, 5), bairro: bairro.slice(0, 5), atualizado }
+  return { estado: estado.slice(0, 5), municipio: municipio.slice(0, 5), bairro: bairro.slice(0, 5) }
 }
 
 export default function Home() {
@@ -192,15 +190,16 @@ function Hero({ totais, rankings, timePorId }: { totais: Carga<Totais>; rankings
       <div className="s-container home-hero__conteudo">
         <div className="home-hero__texto">
           <p className="home-hero__ao-vivo" aria-live="polite">
-            <span className="home-hero__pulso" aria-hidden="true" />
-            {totais.tipo === 'ok' && !vazio && (
-              <>
-                AO VIVO · {rotuloTorcedores(totais.valor.torcedores)} · {totais.valor.cidades} {totais.valor.cidades === 1 ? 'cidade' : 'cidades'}
-              </>
-            )}
-            {vazio && 'AO VIVO · Seja o primeiro torcedor do mapa'}
-            {totais.tipo === 'carregando' && 'AO VIVO'}
-            {totais.tipo === 'erro' && 'AO VIVO · totais indisponíveis agora'}
+            <SeloAoVivo>
+              {totais.tipo === 'ok' && !vazio && (
+                <>
+                  {' · '}
+                  {rotuloTorcedores(totais.valor.torcedores)} · {totais.valor.cidades} {totais.valor.cidades === 1 ? 'cidade' : 'cidades'}
+                </>
+              )}
+              {vazio && ' · Seja o primeiro torcedor do mapa'}
+              {totais.tipo === 'erro' && ' · totais indisponíveis agora'}
+            </SeloAoVivo>
           </p>
           <h1 id="home-titulo" className="s-display">
             De quem é <span className="s-gold">o seu bairro?</span>
@@ -323,13 +322,13 @@ function SecaoRanking({ rankings, timePorId, onTentar }: { rankings: Carga<Ranki
       <div className="s-container">
         <div className="s-cabecalho-secao">
           <div>
-            <p className="s-sobretitulo">Ranking ao vivo</p>
+            <p className="s-titulo-ao-vivo">
+              <span className="s-sobretitulo">Ranking</span>
+              <SeloAoVivo />
+            </p>
             <h2 id="home-ranking" className="s-h2">
               Onde cada torcida é maior
             </h2>
-            {rankings.tipo === 'ok' && rankings.valor.atualizado && (
-              <p className="s-legenda">Atualizado {tempoRelativo(rankings.valor.atualizado)}</p>
-            )}
           </div>
           <Link className="s-link-seta" to="/ranking">
             Ver ranking completo

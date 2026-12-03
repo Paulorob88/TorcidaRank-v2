@@ -1371,3 +1371,51 @@ button:disabled {
 .s-texto-longo a {
   color: var(--tr-cyan);
 }
+
+/* ── Selo "Ao vivo" ─────────────────────────────────────── */
+.s-ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--tr-r-pill);
+  border: 1px solid var(--tr-border-cy);
+  background: rgba(6, 21, 33, 0.7);
+  color: var(--tr-t1);
+  font-family: var(--tr-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.s-ao-vivo__pulso {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tr-ok);
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation: s-pulso 2s ease-out infinite;
+}
+
+@keyframes s-pulso {
+  to {
+    box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-ao-vivo__pulso {
+    animation: none;
+  }
+}
+
+.s-titulo-ao-vivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}

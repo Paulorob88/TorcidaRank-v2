@@ -108,18 +108,3 @@ async function nomearAreas(nivel: NivelRanking, ids: number[]): Promise<Nomes> {
   }
   return nomes
 }
-
-/**
- * Indicador de frescor (RF-RANK-004): última alteração nos contadores
- * fan_count_municipio, mantidos por trigger a cada cadastro/troca.
- */
-export async function ultimaAtualizacao(): Promise<Date | null> {
-  const { data, error } = await supabase
-    .from('fan_count_municipio')
-    .select('atualizado_em')
-    .order('atualizado_em', { ascending: false })
-    .limit(1)
-    .maybeSingle<{ atualizado_em: string }>()
-  if (error) throw new Error(`Falha ao consultar atualização: ${error.message}`)
-  return data ? new Date(data.atualizado_em) : null
-}

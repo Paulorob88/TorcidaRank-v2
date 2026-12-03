@@ -74,33 +74,11 @@
 }
 
 .home-hero__ao-vivo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
   margin: 0;
+}
+
+.home-hero__ao-vivo .s-ao-vivo {
   padding: 6px 12px;
-  border-radius: var(--tr-r-pill);
-  border: 1px solid var(--tr-border-cy);
-  background: rgba(6, 21, 33, 0.7);
-  font-family: var(--tr-font-display);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.home-hero__pulso {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tr-ok);
-  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
-  animation: home-pulso 2s ease-out infinite;
-}
-
-@keyframes home-pulso {
-  to {
-    box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
-  }
 }
 
 /* No alto à direita (Norte/Nordeste no enquadramento do Brasil): embaixo
@@ -404,12 +382,6 @@
 
   .home-duelo__escolha {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-hero__pulso {
-    animation: none;
   }
 }
 
