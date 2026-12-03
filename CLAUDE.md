@@ -26,7 +26,7 @@ torcidas do Brasil com drill-down estado → município → distrito → bairro,
 |---|---|
 | Front | React 19 + Vite + TypeScript |
 | Mapa | MapLibre GL JS + MapTiler (basemap) |
-| Hospedagem | Cloudflare Workers com static assets (`wrangler.jsonc`) |
+| Hospedagem | Cloudflare Workers com static assets (`wrangler.jsonc`) em **https://torcidarank.com.br** (www → raiz, 301) |
 | Backend | Supabase `vdxujzpdgmwbkfwlsnss` — PostgreSQL + PostGIS, Auth, Edge Functions, pg_cron |
 | E-mail | Resend (SMTP já configurado no Supabase) |
 | Geodados | IBGE + OpenStreetMap (Overpass/Nominatim) + CEP Aberto |
@@ -56,6 +56,15 @@ npm run lint       # oxlint
 npm run preview    # build + wrangler dev (simula o Cloudflare)
 npm run deploy     # build + wrangler deploy
 ```
+
+## Domínio (decidido em 2026-12-03)
+
+- Site na raiz **https://torcidarank.com.br**; `www` redireciona para a raiz (Redirect Rule da
+  zona, passo a passo em `docs/operacao.md`). Rotas em `wrangler.jsonc` (`custom_domain`).
+- URL base dos redirects de Auth (`emailRedirectTo`) vem de `VITE_SITE_URL`:
+  `.env.production` (commitado) = `https://torcidarank.com.br`; `.env.local` = `http://localhost:5173`.
+- Política de Privacidade pública em `/privacidade`; contato `noreply@torcidarank.com.br`.
+- Não alterar DNS nem registros de e-mail (MX, SPF, DKIM, DMARC do Resend).
 
 ## Convenções
 

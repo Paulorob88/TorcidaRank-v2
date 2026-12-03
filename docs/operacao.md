@@ -819,3 +819,28 @@ de sessão em `lib/screens/splash_screen.dart` (marcado com `TODO: reativar aute
 | `pendente` | Aguardando primeira tentativa de validação |
 | `nao_encontrado` | Todas as tentativas esgotadas sem sucesso |
 | `desconhecida_divergente` | Divergente sem correção disponível — revisar |
+
+## Domínio e publicação da v2 (web) — 2026-12-03
+
+O site responde em **https://torcidarank.com.br** (raiz). Configuração em `wrangler.jsonc`:
+`routes` com `custom_domain: true` para `torcidarank.com.br` e `www.torcidarank.com.br`.
+
+**Redirect www → raiz** (Redirect Rule da zona, criada no painel, não em código):
+Cloudflare → torcidarank.com.br → Rules → Redirect Rules → Create rule (Single Redirect):
+
+- Quando: `Hostname` igual a `www.torcidarank.com.br`
+- Então: URL dinâmica `concat("https://torcidarank.com.br", http.request.uri.path)`,
+  status **301**, **preservar query string** marcado.
+
+**Não mexer** em DNS de e-mail (MX, SPF, DKIM, DMARC do Resend) ao criar os custom domains:
+o `wrangler deploy` cria apenas os registros dos hostnames do Worker.
+
+**Variáveis de build:** `VITE_SITE_URL` vem de `.env.production` (`https://torcidarank.com.br`)
+no `npm run build`; em desenvolvimento, `.env.local` usa `http://localhost:5173`.
+O Supabase Auth usa esse valor como `emailRedirectTo`.
+
+**Supabase Auth (painel → Authentication → URL Configuration):**
+
+- Site URL: `https://torcidarank.com.br`
+- Redirect URLs: `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`,
+  `http://localhost:5173/**`

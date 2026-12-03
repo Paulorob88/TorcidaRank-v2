@@ -1,5 +1,76 @@
 # CONTEXT — estado de handoff
 
+## 2026-12-03 — RELATÓRIO DA NOITE
+
+Branch `develop`, tudo enviado para o origin. `npm run build`, `npm run lint` (sem avisos) e
+`npm test` (vitest: 17 testes de validadores e normalização do heatmap) passam.
+
+### O que ficou pronto, por etapa
+
+| Etapa | Situação | Commit |
+|---|---|---|
+| 0. Proteções (`.claude/settings.json` deny) | pronto | `7699406` |
+| 1. Mapa: heatmap real, contorno gold, filtros TIME/ESTADO/SEXO, card "zona mais quente" | pronto | `3d84e33` |
+| 2. Navegação: barra inferior Mapa/Ranking/Stats/Perfil (react-router, mobile-first) | pronto | `cc44ef4` |
+| 3. Auth: boas-vindas, cadastro com código de 6 dígitos, login, esqueci a senha, gate | pronto | `cc44ef4` |
+| 4. Endereço (`buscar_cep`, CPF, celular, sexo, nascimento ≥ 13 anos, duplicidade) + time | pronto; teste autenticado pendente | `cc44ef4` |
+| 5. Ranking (estado/município/bairro × time/sexo/estado) e Stats sobre `stats_contagem` | pronto | `cc44ef4` |
+| 6. Perfil: dados, trocar time (180 d), trocar endereço (90 d), excluir conta, sair | pronto | `cc44ef4` |
+| 7. PWA: manifest e ícones | pronto | `36e75fb` |
+| Domínio: rotas no `wrangler.jsonc`, `/privacidade`, `VITE_SITE_URL`, docs | pronto (sem deploy) | commit final |
+
+### Banco e Edge Functions
+
+- **Migrations aplicadas: nenhuma.** As RPCs existentes cobriram tudo: `heatmap_por_viewport`,
+  `stats_contagem`, `change_team`, `change_address`, `delete_own_account` e `find_bairro_by_coords`.
+  As views `stats_demographics*` não são lidas.
+- **Edge Function nova:** `buscar_cep` (v1, `verify_jwt` ligado). Recebe só o CEP, consulta o
+  CEP Aberto com o secret `CEP_ABERTO_TOKEN` e resolve o `bairro_id` com a lógica da `upsert_bairro`
+  (espacial, depois nome, depois criação). Pode **inserir** um bairro novo ou **preencher coordenadas
+  nulas** em `bairros`, como a `upsert_bairro` já fazia. Funções existentes: não redeployadas.
+- Secret `CEP_ABERTO_TOKEN`: o Paulo cadastrou pelo painel. O token responde HTTP 200 no CEP Aberto.
+
+### Bloqueado ou para decidir
+
+Detalhes em `TODO.md`, seção "Bloqueado — precisa do Paulo":
+
+1. **Teste autenticado da `buscar_cep`.** Sem sessão ela responde 401, como deve. O roteiro para
+   testar logado está no TODO.
+2. **CEP 02752080 resolve para o bairro errado.** O CEP Aberto devolve a coordenada na Zona Leste
+   e a regra espacial casa com Vila Carrão (105820) em vez de Vila Carbone (156982). É preciso decidir
+   a regra ou a fonte de coordenadas.
+3. **Supabase Auth:** Site URL `https://torcidarank.com.br`. Redirect URLs:
+   `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
+4. **Google OAuth:** origens JS `https://torcidarank.com.br` e `http://localhost:5173`; redirect
+   `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`. O botão Google ainda não existe no site.
+5. **Cloudflare:** `npx wrangler login`, depois `npm run deploy`. Em seguida, criar a Redirect Rule
+   www → raiz (`docs/operacao.md`, seção "Domínio"). DNS de e-mail não foi tocado.
+6. Conferir se os templates de e-mail do Auth mostram o código `{{ .Token }}`.
+
+### Observações
+
+- O `public/favicon.png` herdado era o logo padrão do Flutter. Ícones novos foram gerados de
+  `public/icons/icone.svg` (pin gold sobre o fundo dos tokens). Se houver um logo oficial,
+  basta trocar esse SVG.
+- A RLS de `user_profiles` (ALL do próprio usuário) deixa alterar `verification_level` e `origem`
+  pela API. A brecha já existia na v1; ver as limitações no TODO.
+- Não testei no navegador: a extensão do Chrome estava desconectada. Rotas e assets responderam
+  200 no `vite dev`, e build e lint estão limpos.
+
+### Para testar no celular (depois do deploy, ou com `npm run dev -- --host` na mesma rede)
+
+1. Boas-vindas → Criar conta → código chega por e-mail (ver spam) → endereço (CEP, CPF, celular,
+   nascimento, sexo) → time → mapa.
+2. Mapa: arrastar e dar zoom (município → distrito → bairro), filtros TIME, ESTADO e SEXO,
+   botão "home", card "zona mais quente".
+3. Ranking: abas Município/Estado/Bairro e chips de estado, time e sexo.
+4. Stats: métricas, barra por sexo, faixas etárias, regiões, estados, top times e filtros.
+5. Perfil: editar dados, trocar time (fica bloqueado por 180 dias), trocar endereço (90 dias),
+   política de privacidade, sair, entrar de novo, "esqueci a senha".
+6. Chrome → menu → "Instalar app": ícone e abertura em tela cheia.
+7. **Não** testar "Excluir conta" com a conta principal: a exclusão é definitiva.
+
+
 ## 2026-12-02 — criação do projeto v2
 
 - Projeto criado com Vite + React 19 + TypeScript, MapLibre GL JS, supabase-js,
@@ -15,6 +86,9 @@
 
 ## Decisões tomadas
 
+- Domínio (2026-12-03): raiz `https://torcidarank.com.br`, www → raiz (301). `VITE_SITE_URL` define a URL dos redirects de Auth.
+- Acesso sem login (V-003 pendente em docs/produto.md): mapa, ranking e stats **exigem login** por enquanto.
+
 - Stack: React + Vite + TS + MapLibre GL JS, Cloudflare Workers (static assets), mesmo Supabase.
 - Repositório próprio `TorcidaRank-v2`; migrations e Edge Functions passam a viver aqui.
 - Fluxo de bairro da v1 mantido (resolução espacial → nome → criação, ADR-003/004).
@@ -22,7 +96,6 @@
 
 ## Pendentes de decisão
 
-- Domínio: `app.torcidarank.com.br` ou raiz `torcidarank.com.br`.
 - Fonte de coordenada do CEP: manter CEP Aberto, ativar Google Geocoding (código já existe em
   `scripts/validar_bairros_pendentes.dart`) ou avaliar CNEFE/IBGE.
 - Uso da Malha de Bairros IBGE 2022 para completar polígonos onde o OSM falha.
