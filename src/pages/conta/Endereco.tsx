@@ -3,9 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
-import { CampoCep } from '../../components/CampoCep'
-import { Botao, CabecalhoAuth, Campo, MensagemErro } from '../../components/Formulario'
-import { SeletorSexo } from '../../components/SeletorSexo'
+import { CampoCepConta } from '../../components/conta/CampoCepConta'
+import { CampoTexto, ErroFormulario } from '../../components/conta/CampoTexto'
+import { GrupoSexo } from '../../components/conta/GrupoSexo'
+import { LayoutConta, Stepper } from '../../components/conta/LayoutConta'
+import { lerCepPendente, limparCepPendente } from '../../lib/cepPendente'
+import { useSeo } from '../../lib/seo'
 import type { Sexo } from '../../lib/sexo'
 import {
   apenasDigitos,
@@ -22,8 +25,10 @@ import type { EnderecoCep } from '../../services/cep'
 
 /** Etapa 3 do cadastro: CEP + CPF + celular + nascimento + sexo (address_screen.dart). */
 export default function Endereco() {
+  useSeo('Seu endereço', 'Informe seu CEP para marcar seu território.')
   const { usuario, recarregarPerfil, sair } = useAuth()
   const navegar = useNavigate()
+  const [cepInicial] = useState(() => lerCepPendente())
   const [endereco, setEndereco] = useState<EnderecoCep | null>(null)
   const [cpf, setCpf] = useState('')
   const [cpfTocado, setCpfTocado] = useState(false)
@@ -48,13 +53,7 @@ export default function Endereco() {
   const erroCelular = apenasDigitos(celular).length === 11 && !celularValido(celular) ? 'Celular inválido.' : null
   const erroNascimento = nascimento && !nascimentoValido(nascimento) ? `Você precisa ter pelo menos ${IDADE_MINIMA} anos.` : null
 
-  const podeSalvar =
-    !salvando &&
-    endereco !== null &&
-    cpfValido(cpf) &&
-    celularValido(celular) &&
-    sexo !== null &&
-    nascimentoValido(nascimento)
+  const podeSalvar = !salvando && endereco !== null && cpfValido(cpf) && celularValido(celular) && sexo !== null && nascimentoValido(nascimento)
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
@@ -63,6 +62,7 @@ export default function Endereco() {
     setErro(null)
     try {
       await salvarEndereco(usuario.id, { endereco, cpf, celular, sexo, dataNascimento: nascimento })
+      limparCepPendente()
       await recarregarPerfil()
       navegar(ROTA_ETAPA.time, { replace: true })
     } catch (falha) {
@@ -73,47 +73,44 @@ export default function Endereco() {
   }
 
   return (
-    <form className="tela-auth" onSubmit={salvar} noValidate>
-      <CabecalhoAuth
-        passo="3 / 4"
-        acao={
-          <button type="button" className="botao-texto botao-texto--discreto" onClick={() => void sair()}>
-            Sair
-          </button>
-        }
-      />
-      <h1 className="tela-auth__titulo">
-        Onde você <span className="gold">torce?</span>
-      </h1>
-      <p className="tela-auth__texto">
-        Seu CEP define seu território no mapa e não é compartilhado com outros usuários. CPF e celular garantem uma
-        conta por pessoa. Sexo e data de nascimento alimentam estatísticas agregadas e nunca identificam você.
-      </p>
+    <LayoutConta>
+      <form className="conta-form" onSubmit={salvar} noValidate>
+        <Stepper atual={3} />
+        <header className="conta-form__cabecalho">
+          <h1 className="s-h1">
+            Onde você <span className="s-gold">torce?</span>
+          </h1>
+          <p className="s-texto-2">
+            Seu CEP posiciona sua torcida no bairro e nunca aparece para ninguém. CPF e celular garantem uma conta por pessoa. Sexo e nascimento só entram em
+            estatísticas agregadas.
+          </p>
+        </header>
 
-      <div className="tela-auth__campos">
-        <CampoCep endereco={endereco} onEndereco={setEndereco} />
-        <Campo
-          icone="badge"
+        <CampoCepConta endereco={endereco} onEndereco={setEndereco} cepInicial={cepInicial} />
+        <CampoTexto
           rotulo="CPF"
+          icone="badge"
           inputMode="numeric"
+          placeholder="000.000.000-00"
           value={cpf}
           onChange={(e) => setCpf(mascararCpf(e.target.value))}
           onBlur={() => setCpfTocado(true)}
           erro={erroCpf}
         />
-        <Campo
+        <CampoTexto
+          rotulo="Celular"
           icone="smartphone"
-          rotulo="Celular (XX) XXXXX-XXXX"
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
+          placeholder="(00) 00000-0000"
           value={celular}
           onChange={(e) => setCelular(mascararCelular(e.target.value))}
           erro={erroCelular}
         />
-        <Campo
-          icone="cake"
+        <CampoTexto
           rotulo="Data de nascimento"
+          icone="cake"
           type="date"
           min="1906-01-01"
           max={hoje}
@@ -121,20 +118,19 @@ export default function Endereco() {
           onChange={(e) => setNascimento(e.target.value)}
           erro={erroNascimento}
         />
-        <div>
-          <p className="rotulo-secao">Sexo</p>
-          <SeletorSexo valor={sexo} onMudar={setSexo} variante="completo" permiteLimpar={false} />
-        </div>
-      </div>
+        <GrupoSexo valor={sexo} onMudar={setSexo} />
 
-      <MensagemErro>{erro}</MensagemErro>
-      <Botao carregando={salvando} desabilitado={!podeSalvar}>
-        Continuar
-      </Botao>
-      <p className="tela-auth__legal">
-        Seu CEP nunca aparece para outros usuários. Usamos apenas para posicionar você no mapa.{' '}
-        <Link to="/privacidade">Política de privacidade</Link>.
-      </p>
-    </form>
+        <ErroFormulario>{erro}</ErroFormulario>
+        <button type="submit" className="s-botao s-botao--primario s-botao--bloco" disabled={!podeSalvar}>
+          {salvando ? 'Salvando…' : 'Continuar'}
+        </button>
+        <p className="conta-form__rodape">
+          <Link to="/privacidade">Política de privacidade</Link> ·{' '}
+          <button type="button" className="conta-link" onClick={() => void sair()}>
+            Sair
+          </button>
+        </p>
+      </form>
+    </LayoutConta>
   )
 }

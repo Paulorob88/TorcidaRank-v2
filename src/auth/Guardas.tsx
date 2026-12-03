@@ -56,6 +56,8 @@ export function RotaEtapa({ etapa: esperada, children }: { etapa: 'endereco' | '
   if (status === 'carregando') return <TelaCarregando />
   if (status === 'anonimo') return <Navigate to="/cadastro" replace />
   if (erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
+  // Quem acaba de escolher o time cai em "Você está no mapa" (fim do assistente, §5.6).
+  if (etapa === 'completo' && esperada === 'time') return <Navigate to="/cadastro/pronto" replace />
   if (etapa !== esperada) return <Navigate to={ROTA_ETAPA[etapa]} replace />
   return children
 }

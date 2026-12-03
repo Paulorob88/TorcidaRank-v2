@@ -24,9 +24,9 @@ export class FalhaCep extends Error {
 
 const MENSAGEM: Record<ErroCep, string> = {
   cep_invalido: 'O CEP precisa ter 8 dígitos.',
-  nao_encontrado: 'CEP não localizado.',
-  sem_bairro: 'Use um CEP residencial.',
-  indisponivel: 'Não foi possível validar o CEP agora.',
+  nao_encontrado: 'CEP não encontrado. Confira o número.',
+  sem_bairro: 'Use o CEP da sua rua, não um CEP geral da cidade.',
+  indisponivel: 'Serviço de CEP indisponível. Tente de novo em instantes.',
   nao_autorizado: 'Sua sessão expirou. Entre novamente.',
 }
 

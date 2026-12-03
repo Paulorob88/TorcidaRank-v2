@@ -12,7 +12,7 @@ import { join } from 'node:path'
 
 const [base = 'http://localhost:5173', saida = 'docs/screens', prefixo = '', filtro = ''] = process.argv.slice(2)
 
-// esperaMapa: rota com MapLibre (espera o canvas e o heatmap; screenshot sem página inteira).
+// esperaMapa: rota com MapLibre (espera o canvas e o heatmap). 'desktop': o mapa só existe a partir de 1024 px.
 const TODAS = [
   { nome: 'home', caminho: '/', esperaMapa: true, paginaInteira: true },
   { nome: 'mapa', caminho: '/mapa', esperaMapa: true },
@@ -22,9 +22,9 @@ const TODAS = [
   { nome: 'times', caminho: '/times' },
   { nome: 'time', caminho: '/times/palmeiras', esperaMapa: true, paginaInteira: true },
   { nome: 'comparar', caminho: '/comparar', esperaMapa: true, paginaInteira: true },
-  { nome: 'entrar', caminho: '/entrar', esperaMapa: true, paginaInteira: true },
-  { nome: 'cadastro', caminho: '/cadastro', esperaMapa: true, paginaInteira: true },
-  { nome: 'recuperar-senha', caminho: '/recuperar-senha', esperaMapa: true, paginaInteira: true },
+  { nome: 'entrar', caminho: '/entrar', esperaMapa: 'desktop', paginaInteira: true },
+  { nome: 'cadastro', caminho: '/cadastro', esperaMapa: 'desktop', paginaInteira: true },
+  { nome: 'recuperar-senha', caminho: '/recuperar-senha', esperaMapa: 'desktop', paginaInteira: true },
   { nome: 'privacidade', caminho: '/privacidade' },
   { nome: '404', caminho: '/rota-que-nao-existe' },
 ]
@@ -59,6 +59,7 @@ for (const tela of TELAS) {
     reducedMotion: 'reduce',
   })
   for (const rota of ROTAS) {
+    const comMapa = rota.esperaMapa === true || (rota.esperaMapa === 'desktop' && !tela.mobile)
     const pagina = await contexto.newPage()
     const erros = []
     pagina.on('console', (m) => {
@@ -74,9 +75,9 @@ for (const tela of TELAS) {
       if (r.status() >= 400) erros.push(`[http ${r.status()}] ${r.url()}`)
     })
     await pagina
-      .goto(base + rota.caminho, { waitUntil: rota.esperaMapa ? 'load' : 'networkidle', timeout: 45000 })
+      .goto(base + rota.caminho, { waitUntil: comMapa ? 'load' : 'networkidle', timeout: 45000 })
       .catch((e) => erros.push(`[goto] ${e.message}`))
-    if (rota.esperaMapa) {
+    if (comMapa) {
       await pagina
         .waitForFunction(() => document.querySelector('.maplibregl-canvas') !== null, null, { timeout: 20000 })
         .catch(() => erros.push('[mapa] canvas do MapLibre não apareceu'))

@@ -13,11 +13,12 @@ const TimePagina = lazy(() => import('./pages/times/Time'))
 const Comparar = lazy(() => import('./pages/comparar/Comparar'))
 const Panorama = lazy(() => import('./pages/ranking/Panorama'))
 const PerfilPagina = lazy(() => import('./pages/perfil/PerfilPagina'))
-const Entrar = lazy(() => import('./pages/auth/Entrar'))
-const Cadastro = lazy(() => import('./pages/auth/Cadastro'))
-const EsqueciSenha = lazy(() => import('./pages/auth/EsqueciSenha'))
-const Endereco = lazy(() => import('./pages/cadastro/Endereco'))
-const EscolhaTime = lazy(() => import('./pages/cadastro/EscolhaTime'))
+const Entrar = lazy(() => import('./pages/conta/Entrar'))
+const Cadastro = lazy(() => import('./pages/conta/Cadastro'))
+const RecuperarSenha = lazy(() => import('./pages/conta/RecuperarSenha'))
+const NoMapa = lazy(() => import('./pages/conta/NoMapa'))
+const Endereco = lazy(() => import('./pages/conta/Endereco'))
+const EscolhaTime = lazy(() => import('./pages/conta/EscolhaTime'))
 const Privacidade = lazy(() => import('./pages/Privacidade'))
 
 export default function App() {
@@ -37,7 +38,8 @@ export default function App() {
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />
             <Route path="/cadastro/time" element={<RotaEtapa etapa="time"><EscolhaTime /></RotaEtapa>} />
-            <Route path="/recuperar-senha" element={<EsqueciSenha />} />
+            <Route path="/cadastro/pronto" element={<RotaLogada><NoMapa /></RotaLogada>} />
+            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
             <Route path="/perfil" element={<RotaLogada><PerfilPagina /></RotaLogada>} />
             <Route path="/privacidade" element={<Privacidade />} />
 
