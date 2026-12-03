@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { larguraBarra, linhasQueCabem, ordenarRanking, tomDaPosicao } from './rankingBarras'
+import { larguraBarra, ordenarRanking, tomDaPosicao } from './rankingBarras'
 
 const itens = [
   { id: 1, nome: 'Vasco', total: 3 },
@@ -40,18 +40,5 @@ describe('larguraBarra', () => {
 describe('tomDaPosicao', () => {
   it('pódio em gold, o resto em cyan', () => {
     expect([1, 2, 3, 4, 10].map(tomDaPosicao)).toEqual(['gold', 'gold', 'gold', 'ciano', 'ciano'])
-  })
-})
-
-describe('linhasQueCabem', () => {
-  it('divide a altura em linhas de 30 px', () => {
-    expect(linhasQueCabem(450)).toBe(15)
-    expect(linhasQueCabem(479)).toBe(15)
-  })
-  it('nunca menos de 10 nem mais de 20', () => {
-    expect(linhasQueCabem(120)).toBe(10)
-    expect(linhasQueCabem(0)).toBe(10)
-    expect(linhasQueCabem(2000)).toBe(20)
-    expect(linhasQueCabem(Number.NaN)).toBe(10)
   })
 })

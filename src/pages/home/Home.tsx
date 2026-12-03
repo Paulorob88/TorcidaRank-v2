@@ -13,7 +13,6 @@ import { SeloAoVivo } from '../../components/site/SeloAoVivo'
 import { Seletor } from '../../components/site/Seletor'
 import { coresComparacao, EMPATE } from '../../lib/coresComparacao'
 import { formatarInteiro } from '../../lib/formatar'
-import { linhasQueCabem, LINHAS_MINIMAS } from '../../lib/rankingBarras'
 import { rotuloTorcedores } from '../../lib/lideranca'
 import { BOUNDS_BRASIL } from '../../lib/focoBrasil'
 import { enquadrarBrasil, type MapaLibre } from '../../lib/maplibre'
@@ -312,22 +311,15 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
         })
       : []
   const comTorcida = linhas.some((l) => l.total > 0)
-  // No painel do desktop, a lista ocupa a altura entre o cabeçalho e o rodapé: N = quantas linhas de 30 px
-  // cabem (10 a 20), recalculado a cada mudança de tamanho. No celular, top 10.
-  const listaRef = useRef<HTMLDivElement | null>(null)
-  const [limite, setLimite] = useState(LINHAS_MINIMAS)
-  useEffect(() => {
-    const lista = listaRef.current
-    if (!vidro || !lista) {
-      setLimite(LINHAS_MINIMAS)
-      return
-    }
-    const medir = () => setLimite(linhasQueCabem(lista.clientHeight))
-    medir()
-    const observador = new ResizeObserver(medir)
-    observador.observe(lista)
-    return () => observador.disconnect()
-  }, [vidro, carga.tipo])
+  // Painel do desktop: todos os times com torcida numa lista que rola entre o cabeçalho e o rodapé,
+  // com esmaecimento nas bordas (o de cima só depois de rolar). Celular: top 10 e o link.
+  const [rolagem, setRolagem] = useState({ rolou: false, noFim: true })
+  const medirRolagem = useCallback((lista: HTMLDivElement | null) => {
+    if (!lista) return
+    const rolou = lista.scrollTop > 1
+    const noFim = lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 1
+    setRolagem((atual) => (atual.rolou === rolou && atual.noFim === noFim ? atual : { rolou, noFim }))
+  }, [])
   return (
     <section className={`s-cartao home-times${vidro ? ' s-cartao--flutuante' : ''}`} aria-labelledby="home-times-titulo">
       <header className="home-times__cabecalho">
@@ -355,9 +347,20 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
         </Vazio>
       )}
       {carga.tipo === 'ok' && comTorcida && (
-        <div className="home-times__lista" ref={listaRef} data-linhas={limite}>
-          <RankingBarras itens={linhas} limite={limite} rotulo="Ranking de times por torcedores cadastrados no Brasil" />
-        </div>
+        vidro ? (
+          <div
+            className={`home-times__lista${rolagem.rolou ? ' home-times__lista--rolou' : ''}${rolagem.noFim ? '' : ' home-times__lista--mais'}`}
+            ref={medirRolagem}
+            onScroll={(e) => medirRolagem(e.currentTarget)}
+            tabIndex={0}
+            role="region"
+            aria-label="Ranking de times, role para ver todos"
+          >
+            <RankingBarras itens={linhas} limite={linhas.length} rotulo="Ranking de times por torcedores cadastrados no Brasil" />
+          </div>
+        ) : (
+          <RankingBarras itens={linhas} rotulo="Ranking de times por torcedores cadastrados no Brasil" />
+        )
       )}
       <footer className="home-times__rodape">
         <Link className="s-link-seta" to="/ranking">

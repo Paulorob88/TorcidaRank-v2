@@ -164,11 +164,64 @@
   -webkit-backdrop-filter: none;
 }
 
-/* A lista ocupa o espaço que sobra; o número de linhas é medido no JS, sem rolagem. */
+/* Todos os times: a lista ocupa o espaço entre cabeçalho e rodapé e só ela rola,
+   com barra discreta e esmaecimento de 24 px nas bordas (o de cima só depois de rolar). */
 .home-hero__painel .home-times__lista {
+  --esmaece-topo: 0px;
+  --esmaece-base: 0px;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  /* Os 8 px de cada lado são do fundo do 1º lugar; à direita, mais 6 px para a faixa da barra
+     (scrollbar-gutter), tirados do padding do painel: o nome mantém a largura sem barra. */
+  margin-inline: -8px -14px;
+  padding-inline: 8px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--esmaece-topo), #000 calc(100% - var(--esmaece-base)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--esmaece-topo), #000 calc(100% - var(--esmaece-base)), transparent 100%);
+}
+
+/* Firefox: barra fina. Só nele: no Chrome 121+, scrollbar-width venceria o ::-webkit-scrollbar de 6 px. */
+@supports (-moz-appearance: none) {
+  .home-hero__painel .home-times__lista {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+}
+
+.home-hero__painel .home-times__lista--rolou {
+  --esmaece-topo: 24px;
+}
+
+.home-hero__painel .home-times__lista--mais {
+  --esmaece-base: 24px;
+}
+
+.home-hero__painel .home-times__lista:focus-visible {
+  outline: 2px solid var(--tr-cyan);
+  outline-offset: 2px;
+}
+
+.home-hero__painel .home-times__lista::-webkit-scrollbar {
+  width: 6px;
+}
+
+.home-hero__painel .home-times__lista::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.home-hero__painel .home-times__lista::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.home-hero__painel .home-times__lista::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.home-hero__painel .home-times__lista::-webkit-scrollbar-button {
+  display: none;
 }
 
 /* Número em 52 px (cabe "10.000" a 14 px): os 12 px vão para o nome, que não pode ser cortado. */
