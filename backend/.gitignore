@@ -1,0 +1,51 @@
+############################
+# TorcidaRank / backend
+# Regras específicas para Supabase + PostgreSQL
+# (complementam o .gitignore da raiz)
+############################
+
+# ----- Supabase CLI (dev local) -----
+# Branches e arquivos temporários do Supabase CLI
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.cache/
+
+# ----- PostgreSQL / dumps -----
+# NUNCA versionar dumps de produção ou dados reais
+*.dump
+*.backup
+*.sql.bak
+*.pg_dump
+pgdata/
+.psqlrc.local
+
+# ----- Segredos e credenciais -----
+# Arquivo de variáveis locais do backend
+.env
+.env.*
+!.env.example
+supabase-keys.json
+.supabase
+service-account*.json
+
+# ----- Docker (stack local) -----
+docker-volumes/
+.dockerenv
+
+# ----- Node.js (scripts/ferramentas) -----
+node_modules/
+dist/
+.cache/
+*.tgz
+
+# ----- Python (scripts de migração/seed) -----
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# ----- Logs -----
+*.log
+logs/

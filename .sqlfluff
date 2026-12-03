@@ -1,0 +1,51 @@
+# =============================================================================
+# TorcidaRank — Configuração do sqlfluff
+# Dialeto: PostgreSQL (Supabase)
+# Documentação: https://docs.sqlfluff.com/en/stable/configuration.html
+# =============================================================================
+
+[sqlfluff]
+# Dialeto PostgreSQL — alinhado com o banco Supabase do projeto.
+dialect = postgres
+
+# Nível de severidade mínimo para reportar (warning | error).
+# "warning" reporta tudo; mude para "error" para suprimir avisos menores.
+templater = jinja
+
+[sqlfluff:indentation]
+# Indentação padrão: 4 espaços.
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:layout:type:comma]
+# Vírgulas no final da linha (trailing comma style).
+line_position = trailing
+
+[sqlfluff:rules:capitalisation.keywords]
+# CP01 — Case das palavras-chave SQL.
+# "upper" obriga SELECT, FROM, WHERE, JOIN etc. em maiúsculas.
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+# CP02 — Case dos identificadores (nomes de tabela, coluna).
+# "lower" obriga snake_case minúsculo (padrão do projeto).
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+# CP03 — Case dos nomes de função (COUNT, RANK, etc.).
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.literals]
+# CP04 — Case dos literais booleanos/nulos (TRUE, FALSE, NULL).
+capitalisation_policy = upper
+
+# =============================================================================
+# Regras excluídas globalmente (justificativa)
+# =============================================================================
+# CP01  — Incluso acima com política explícita; exclusão desnecessária aqui.
+# LT05  — Comprimento máximo de linha: SQL descritivo (CTEs, comentários
+#          em pt-BR) pode ultrapassar 88 chars sem prejuízo de legibilidade.
+# RF04  — Keywords como nomes de objeto: o schema usa snake_case com termos
+#          em português que coincidem com palavras reservadas em inglês
+#          (ex.: "estado", "regiao"). Excluir evita falsos positivos.
+exclude_rules = LT05,RF04

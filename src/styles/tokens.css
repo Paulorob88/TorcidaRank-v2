@@ -1,0 +1,50 @@
+/*
+ * Tokens do sistema de design v2 "Premium Dark".
+ * Origem: frontend/lib/theme/colors.dart e app_theme.dart da v1 (reskin de 2026-06-17).
+ * Não alterar sem decisão explícita (regra herdada do CLAUDE.md da v1).
+ */
+:root {
+  /* Superfícies */
+  --tr-bg: #061521;
+  --tr-bg2: #071a2a;
+  --tr-card: #0b1f33;
+  --tr-card-hi: #102b45;
+  --tr-card-dk: #081827;
+
+  /* Marca */
+  --tr-gold: #ffc928;
+  --tr-gold-dk: #d99b00;
+  --tr-gold-dim: rgba(255, 201, 40, 0.1);
+  --tr-cyan: #00d5ff;
+  --tr-cyan2: #19bdeb;
+  --tr-cyan-dim: rgba(0, 213, 255, 0.1);
+
+  /* Texto */
+  --tr-t1: #f4f8ff;
+  --tr-t2: #8fa7c2;
+  --tr-t3: #5f748c;
+
+  /* Bordas */
+  --tr-border: rgba(255, 255, 255, 0.08);
+  --tr-border-cy: rgba(0, 213, 255, 0.35);
+  --tr-border-gd: rgba(255, 201, 40, 0.45);
+
+  /* Estados */
+  --tr-err: #ff4d5e;
+  --tr-ok: #34d399;
+
+  /* CTA */
+  --tr-cta-fg: #1a1305;
+
+  /* Raios (AppRadii) */
+  --tr-r-sm: 10px;
+  --tr-r-md: 12px;
+  --tr-r-lg: 14px;
+  --tr-r-xl: 16px;
+  --tr-r-xxl: 22px;
+  --tr-r-pill: 999px;
+
+  /* Tipografia: Sora (títulos/números) + Inter (corpo) */
+  --tr-font-display: 'Sora', system-ui, sans-serif;
+  --tr-font-body: 'Inter', system-ui, sans-serif;
+}

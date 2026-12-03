@@ -1,0 +1,11 @@
+// Cloudflare Workers com static assets (sem script de Worker por enquanto).
+// O build do Vite gera ./dist; rotas desconhecidas caem no index.html (SPA).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "torcidarank-v2",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
