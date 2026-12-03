@@ -27,13 +27,14 @@ export default function App() {
       <ProvedorAuth>
         <Routes>
           <Route element={<LayoutSite />}>
+            {/* Home pública (vitrine); mapa, rankings, times e comparar exigem cadastro completo. */}
             <Route index element={<Home />} />
-            <Route path="/mapa" element={<Explorador />} />
-            <Route path="/ranking" element={<Ranking />} />
-            <Route path="/ranking/panorama" element={<Panorama />} />
-            <Route path="/times" element={<Times />} />
-            <Route path="/times/:slug" element={<TimePagina />} />
-            <Route path="/comparar" element={<Comparar />} />
+            <Route path="/mapa" element={<RotaLogada><Explorador /></RotaLogada>} />
+            <Route path="/ranking" element={<RotaLogada><Ranking /></RotaLogada>} />
+            <Route path="/ranking/panorama" element={<RotaLogada><Panorama /></RotaLogada>} />
+            <Route path="/times" element={<RotaLogada><Times /></RotaLogada>} />
+            <Route path="/times/:slug" element={<RotaLogada><TimePagina /></RotaLogada>} />
+            <Route path="/comparar" element={<RotaLogada><Comparar /></RotaLogada>} />
             <Route path="/entrar" element={<RotaAnonima><Entrar /></RotaAnonima>} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />

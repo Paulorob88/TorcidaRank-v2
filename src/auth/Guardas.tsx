@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { Icone } from '../components/Icone'
 import { Esqueleto } from '../components/site/Estados'
+import { useEffect } from 'react'
 import { useAuth } from './contexto'
-import { ROTA_ETAPA } from './rotas'
+import { guardarVolta, lerVolta, limparVolta, ROTA_ETAPA } from './rotas'
 
 export function TelaCarregando() {
   return (
@@ -36,17 +37,32 @@ function ErroPerfil({ mensagem }: { mensagem: string }) {
 }
 
 /**
- * Páginas da conta (/perfil): exigem sessão com e-mail confirmado + bairro_id
- * + time_id (gate V-001). As páginas públicas não usam guarda: visitante e
- * cadastro incompleto navegam livremente (ux-site §12, decisão 6).
+ * Páginas que exigem conta com cadastro completo (e-mail confirmado + bairro_id
+ * + time_id, gate V-001): /mapa, /ranking, /ranking/panorama, /times,
+ * /times/:slug, /comparar e /perfil (decisão de 2026-12-04). Sem sessão vai
+ * para /entrar e volta para cá depois; cadastro incompleto vai para a etapa
+ * que falta. A home, /privacidade e as telas de conta continuam públicas.
  */
 export function RotaLogada({ children }: { children: ReactNode }) {
   const { status, etapa, erroPerfil } = useAuth()
   const local = useLocation()
+  const destino = local.pathname + local.search + local.hash
   if (status === 'carregando') return <TelaCarregando />
-  if (status === 'anonimo') return <Navigate to="/entrar" replace state={{ de: local.pathname }} />
+  if (status === 'anonimo') {
+    guardarVolta(destino)
+    return <Navigate to="/entrar" replace state={{ de: destino }} />
+  }
   if (erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
-  if (etapa !== 'completo') return <Navigate to={ROTA_ETAPA[etapa]} replace />
+  if (etapa !== 'completo') {
+    guardarVolta(destino)
+    return <Navigate to={ROTA_ETAPA[etapa]} replace />
+  }
+  return <Chegou>{children}</Chegou>
+}
+
+/** Já na página protegida: a volta guardada foi usada. */
+function Chegou({ children }: { children: ReactNode }) {
+  useEffect(limparVolta, [])
   return children
 }
 
@@ -68,7 +84,7 @@ export function RotaAnonima({ children }: { children: ReactNode }) {
   const local = useLocation()
   if (status === 'carregando') return <TelaCarregando />
   if (status === 'autenticado') {
-    const de = (local.state as { de?: string } | null)?.de
+    const de = (local.state as { de?: string } | null)?.de ?? lerVolta()
     return <Navigate to={etapa === 'completo' && de ? de : ROTA_ETAPA[etapa]} replace />
   }
   return children
