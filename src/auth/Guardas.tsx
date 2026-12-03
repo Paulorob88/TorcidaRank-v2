@@ -50,7 +50,7 @@ export function RotaLogada({ children }: { children: ReactNode }) {
   if (status === 'carregando') return <TelaCarregando />
   if (status === 'anonimo') {
     guardarVolta(destino)
-    return <Navigate to="/entrar" replace state={{ de: destino }} />
+    return <Navigate to="/entrar" replace state={{ de: destino, aviso: 'Entre com sua conta Gmail para ver o mapa completo.' }} />
   }
   if (erroPerfil) return <ErroPerfil mensagem={erroPerfil} />
   if (etapa !== 'completo') {
@@ -78,7 +78,7 @@ export function RotaEtapa({ etapa: esperada, children }: { etapa: 'endereco' | '
   return children
 }
 
-/** Login e recuperação de senha: quem já tem sessão volta para onde estava ou para a etapa que falta. */
+/** Entrar e cadastro: quem já tem sessão volta para onde estava ou para a etapa que falta. */
 export function RotaAnonima({ children }: { children: ReactNode }) {
   const { status, etapa } = useAuth()
   const local = useLocation()

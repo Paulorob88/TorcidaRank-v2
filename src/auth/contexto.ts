@@ -10,6 +10,8 @@ export interface EstadoAuth {
   perfil: Perfil | null
   etapa: EtapaCadastro
   erroPerfil: string | null
+  /** Conta recusada na volta do Google (e-mail que não é @gmail.com): a sessão é encerrada. */
+  avisoConta: string | null
   recarregarPerfil: () => Promise<void>
   sair: () => Promise<void>
 }
@@ -23,9 +25,8 @@ export function useAuth(): EstadoAuth {
 }
 
 /**
- * Nome exibido: full_name (gravado no cadastro por e-mail, mesma chave da v1,
- * e também enviado pelo Google), depois name (outros provedores OAuth) e,
- * por último, o começo do e-mail.
+ * Nome exibido: full_name (enviado pelo Google; mesma chave da v1), depois
+ * name e, por último, o começo do e-mail.
  */
 export function nomeDoUsuario(usuario: Pick<User, 'user_metadata' | 'email'> | null): string {
   for (const chave of ['full_name', 'name']) {

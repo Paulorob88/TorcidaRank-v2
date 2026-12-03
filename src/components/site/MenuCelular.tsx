@@ -5,6 +5,7 @@ import { ROTA_ETAPA } from '../../auth/rotas'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { Icone } from '../Icone'
 import { Marca } from '../Marca'
+import { BotaoEntrar } from './BotaoEntrar'
 import { Monograma } from './Monograma'
 import { LINKS_PRINCIPAIS } from './navegacao'
 
@@ -112,14 +113,7 @@ export function MenuCelular({ onFechar }: { onFechar: () => void }) {
             </button>
           </>
         ) : (
-          <>
-            <Link className="s-botao s-botao--primario" to="/cadastro" onClick={onFechar}>
-              Marque seu território
-            </Link>
-            <Link className="s-botao s-botao--secundario" to="/entrar" onClick={onFechar}>
-              Entrar
-            </Link>
-          </>
+          <BotaoEntrar className="s-botao s-botao--secundario" />
         )}
       </div>
 

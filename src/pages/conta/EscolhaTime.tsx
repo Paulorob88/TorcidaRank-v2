@@ -60,7 +60,7 @@ export default function EscolhaTime() {
   return (
     <LayoutConta largo>
       <div className="conta-form">
-        <Stepper atual={4} />
+        <Stepper atual={3} />
         <header className="conta-form__cabecalho">
           <h1 className="s-h1">
             Qual é o <span className="s-gold">seu time?</span>

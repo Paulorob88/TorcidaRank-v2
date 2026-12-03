@@ -75,7 +75,7 @@ export default function Endereco() {
   return (
     <LayoutConta>
       <form className="conta-form" onSubmit={salvar} noValidate>
-        <Stepper atual={3} />
+        <Stepper atual={2} />
         <header className="conta-form__cabecalho">
           <h1 className="s-h1">
             Onde você <span className="s-gold">torce?</span>

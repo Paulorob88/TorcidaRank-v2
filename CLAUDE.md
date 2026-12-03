@@ -40,7 +40,7 @@ Drill-down estado → município → distrito → bairro, ranking e estatística
 | `src/styles/tokens.css` | Tokens v2 "Premium Dark" | `colors.dart`/`app_theme.dart` da v1 |
 | `src/data/brazil-border.json` | Contorno do Brasil (Natural Earth 1:110m) | `brazil_border.dart` da v1 |
 | `backend/db/` | Migrations, schema, queries, seed | v1 (fonte da verdade do banco agora é este repo) |
-| `supabase/functions/` | Edge Functions `upsert_bairro`, `enriquecer_bairros_pendentes`, `popular_geom_poly_bairros` | v1 |
+| `supabase/functions/` | Edge Functions `buscar_cep` (CEP → bairro, usada pelo site), `upsert_bairro`, `enriquecer_bairros_pendentes`, `popular_geom_poly_bairros` | v1 + nova |
 | `scripts/` | Pipeline IBGE/OSM em Dart standalone (manutenção do banco) | v1 |
 | `docs/`, `docs/adr/` | Produto, arquitetura, operação, ADRs 000–005 | v1 |
 | `docs/v1/` | `CHANGELOG.md` e `V1_LIMITATIONS.md` da v1 (histórico, só leitura) | v1 |
@@ -67,6 +67,25 @@ npm run deploy     # build + wrangler deploy
   `.env.production` (commitado) = `https://torcidarank.com.br`; `.env.local` = `http://localhost:5173`.
 - Política de Privacidade pública em `/privacidade`; contato `noreply@torcidarank.com.br`.
 - Não alterar DNS nem registros de e-mail (MX, SPF, DKIM, DMARC do Resend).
+
+## Acesso e conta (decidido em 2026-12-04)
+
+- **Login e cadastro só com Google**, só contas **@gmail.com**. Garantia no servidor: hook "before user created"
+  `public.hook_cadastro_so_gmail` + trigger `trg_cadastro_so_gmail` em `auth.users`. Não há e-mail/senha,
+  código de 6 dígitos nem recuperação de senha (`/recuperar-senha` → `/entrar`).
+- **Públicas:** `/` (vitrine: hero, mapa do hero, Ranking de times, CTA), `/privacidade`, `/entrar`, `/cadastro`.
+- **Exigem login com cadastro completo** (`RotaLogada`): `/mapa`, `/ranking`, `/ranking/panorama`, `/times`,
+  `/times/:slug`, `/comparar`, `/perfil`. Sem login → `/entrar` e volta à página depois; cadastro incompleto
+  → etapa que falta (endereço → time).
+
+## Modo de trabalho atual (desde 2026-12-03)
+
+- Decidir pelo `docs/ux-site.md` e pelo `docs/decisoes.md` sem perguntar; o que eles não cobrem, escolher a opção
+  mais simples e acessível e registrar em `docs/decisoes.md` (data | decisão | motivo).
+- Parar só para: operação destrutiva ou que altere dados existentes no banco; algo que gere custo; algo que só o
+  Paulo pode fazer (vai para "Precisa do Paulo" no `TODO.md`).
+- Trabalho em branch de feature (hoje `feat/site-premium`), commit e push por item. **Merge em `develop`/`main`
+  só com aprovação do Paulo.** Nunca `push --force` nem `reset --hard`.
 
 ## Convenções
 
@@ -106,7 +125,7 @@ npm run deploy     # build + wrangler deploy
 
 | Tela/serviço v2 | Ler na v1 antes de implementar |
 |---|---|
-| Mapa / heatmap | `heatmap_service.dart` (normalização com piso de saturação 100) e `arena_screen.dart` (`heatmapWeight`, `heatmapIntensity`, `heatmapColor`, `heatmapRadius`, opacidade 0.65) |
+| Mapa / heatmap | Escala adaptativa do `docs/ux-site.md` §8 (log + p90 + camada de presença; substitui o piso de saturação 100 da v1). Referência visual: `heatmap_service.dart` e `arena_screen.dart` (`heatmapWeight`, `heatmapIntensity`, `heatmapColor`, `heatmapRadius`, opacidade 0.65) |
 | Cadastro / CEP | `cep_service.dart`, `coords_service.dart`, `address_screen.dart`, `supabase/functions/upsert_bairro` |
 | Validações | `validators.dart` (CPF, idade mínima 13 anos) |
 | Ranking / Stats | `ranking_service.dart`, `stats_service.dart` — **reescrever sobre `stats_contagem`** |

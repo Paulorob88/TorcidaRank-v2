@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { isAuthApiError, type Session } from '@supabase/supabase-js'
+import { AVISO_SO_GMAIL, ehGmail } from '../lib/gmail'
 import { supabase } from '../lib/supabase'
 import { buscarPerfil, etapaDoPerfil, type Perfil } from '../services/perfil'
 import { ContextoAuth, type EstadoAuth } from './contexto'
@@ -10,6 +11,7 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [perfilDoUsuario, setPerfilDoUsuario] = useState<string | null>(null)
   const [erroPerfil, setErroPerfil] = useState<string | null>(null)
+  const [avisoConta, setAvisoConta] = useState<string | null>(null)
 
   const userId = sessao?.user.id ?? null
 
@@ -32,6 +34,13 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
         await supabase.auth.signOut()
         atual = null
       }
+      // Cadastro só @gmail.com (o servidor já recusa a criação; isto cobre
+      // contas antigas e qualquer sessão que escape): encerra e avisa.
+      if (atual && !ehGmail(atual.user.email)) {
+        await supabase.auth.signOut()
+        atual = null
+        if (ativo) setAvisoConta(AVISO_SO_GMAIL)
+      }
       if (!ativo) return
       setSessao(atual)
       setSessaoPronta(true)
@@ -40,6 +49,14 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
 
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
       if (!ativo) return
+      if (novaSessao && !ehGmail(novaSessao.user.email)) {
+        setAvisoConta(AVISO_SO_GMAIL)
+        setSessao(null)
+        // Fora do callback: o supabase-js não aceita chamada de auth aqui dentro.
+        setTimeout(() => void supabase.auth.signOut(), 0)
+        return
+      }
+      if (novaSessao) setAvisoConta(null)
       setSessao(novaSessao && novaSessao.user.email_confirmed_at ? novaSessao : null)
     })
     return () => {
@@ -102,10 +119,11 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
       perfil: perfilAtual,
       etapa: etapaDoPerfil(perfilAtual),
       erroPerfil: perfilPronto ? erroPerfil : null,
+      avisoConta,
       recarregarPerfil,
       sair,
     }
-  }, [sessaoPronta, userId, perfilDoUsuario, perfil, sessao, erroPerfil, recarregarPerfil, sair])
+  }, [sessaoPronta, userId, perfilDoUsuario, perfil, sessao, erroPerfil, avisoConta, recarregarPerfil, sair])
 
   return <ContextoAuth.Provider value={valor}>{children}</ContextoAuth.Provider>
 }

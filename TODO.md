@@ -32,21 +32,18 @@
       `buscar_cep` v3 e `upsert_bairro` v6 publicadas. `find_bairro_by_nome('Vila Carbone', 3280)` = 156982.
 - [ ] **Supabase Auth → URL Configuration:** Site URL `https://torcidarank.com.br`. Redirect URLs:
       `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`.
-- [ ] **Google OAuth (opção principal de entrada; o site já está pronto, atrás de `VITE_GOOGLE_OAUTH`).**
-      1. Google Cloud → APIs e serviços → **Tela de consentimento OAuth**: tipo Externo; nome "TorcidaRank";
-         e-mail de suporte; domínio autorizado `torcidarank.com.br`; escopos `openid`, `email`, `profile`
-         (nenhum sensível); política de privacidade `https://torcidarank.com.br/privacidade`; publicar o app
-         (sair de "Teste").
-      2. Google Cloud → **Credenciais → Criar ID do cliente OAuth** → Aplicativo da Web:
-         - Origens JavaScript autorizadas: `https://torcidarank.com.br` e `http://localhost:5173`
-         - URI de redirecionamento autorizado (só este): `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`
-      3. Supabase → Authentication → **Sign In / Providers → Google**: ativar e colar o Client ID e o Client Secret
-         do passo 2.
-      4. Supabase → Authentication → **URL Configuration**: Site URL `https://torcidarank.com.br`; Redirect URLs
-         `https://torcidarank.com.br/**`, `https://www.torcidarank.com.br/**`, `http://localhost:5173/**`
-         (o site volta do Google para `/entrar`, coberto por `/**`).
-      5. Testar em localhost com `VITE_GOOGLE_OAUTH=true` no `.env.local`. Depois ligar em produção trocando
-         para `VITE_GOOGLE_OAUTH=true` no `.env.production` (é um commit; o build lê a variável).
+- [ ] **Login só com Google (já ativo no Supabase, client da v1).** Conferido em 2026-12-04: o provedor Google está
+      ligado e `/auth/v1/authorize?provider=google` redireciona para o Google com o callback
+      `https://vdxujzpdgmwbkfwlsnss.supabase.co/auth/v1/callback`. Falta só o que não dá para ver de fora:
+      1. Supabase → Authentication → **URL Configuration → Redirect URLs**: precisa conter `http://localhost:5173/**`
+         e `https://torcidarank.com.br/**`. Sem isso, o Google volta para o Site URL em vez de /entrar.
+      2. Supabase → Authentication → **Hooks → Before User Created**: ativar, tipo Postgres, schema `public`,
+         função `hook_cadastro_so_gmail`. Assim a recusa de não-gmail chega com mensagem clara (o trigger já
+         garante a regra mesmo desligado).
+      3. Supabase → Authentication → **Sign In / Providers → Email**: desligar. O site não usa mais e-mail e
+         senha; desligado, ninguém cria conta por e-mail chamando a API direto.
+      4. Google Cloud → tela de consentimento: se o app estiver em "Teste", só os usuários de teste entram.
+         Publicar (escopos `email`, `profile`, `openid`) antes do lançamento.
 - [ ] **Cloudflare:** `npx wrangler login` e `npm run deploy` (cria os custom domains de `wrangler.jsonc`).
       Depois, criar a Redirect Rule www → raiz (passo a passo em `docs/operacao.md`, seção "Domínio").
 - [ ] **Template de e-mail OTP** (Supabase → Auth → Email Templates): conferir se "Magic Link" e
@@ -72,7 +69,7 @@
 ## Fase 2 — Cadastro e login
 
 - [x] Cadastro com e-mail + código de 6 dígitos, login com e-mail e senha, recuperação de senha por código
-- [x] Continuar com Google como opção principal em /entrar e /cadastro (atrás de VITE_GOOGLE_OAUTH; configuração: ver acima)
+- [x] Login e cadastro só com Google, só @gmail.com (hook + trigger no servidor; configuração: ver "Precisa do Paulo")
 - [x] Endereço: CEP + CPF + celular + sexo + data de nascimento (validadores com testes)
 - [x] Edge Function `buscar_cep` publicada (token do CEP Aberto só no secret)
 - [ ] Teste autenticado da `buscar_cep`, bloqueado: ver acima (esperado para 02752080: bairro_id 156982,

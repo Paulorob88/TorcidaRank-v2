@@ -15,7 +15,6 @@ const Panorama = lazy(() => import('./pages/ranking/Panorama'))
 const Perfil = lazy(() => import('./pages/perfil/Perfil'))
 const Entrar = lazy(() => import('./pages/conta/Entrar'))
 const Cadastro = lazy(() => import('./pages/conta/Cadastro'))
-const RecuperarSenha = lazy(() => import('./pages/conta/RecuperarSenha'))
 const NoMapa = lazy(() => import('./pages/conta/NoMapa'))
 const Endereco = lazy(() => import('./pages/conta/Endereco'))
 const EscolhaTime = lazy(() => import('./pages/conta/EscolhaTime'))
@@ -36,17 +35,18 @@ export default function App() {
             <Route path="/times/:slug" element={<RotaLogada><TimePagina /></RotaLogada>} />
             <Route path="/comparar" element={<RotaLogada><Comparar /></RotaLogada>} />
             <Route path="/entrar" element={<RotaAnonima><Entrar /></RotaAnonima>} />
-            <Route path="/cadastro" element={<Cadastro />} />
+            <Route path="/cadastro" element={<RotaAnonima><Cadastro /></RotaAnonima>} />
             <Route path="/cadastro/endereco" element={<RotaEtapa etapa="endereco"><Endereco /></RotaEtapa>} />
             <Route path="/cadastro/time" element={<RotaEtapa etapa="time"><EscolhaTime /></RotaEtapa>} />
             <Route path="/cadastro/pronto" element={<RotaLogada><NoMapa /></RotaLogada>} />
-            <Route path="/recuperar-senha" element={<RecuperarSenha />} />
             <Route path="/perfil" element={<RotaLogada><Perfil /></RotaLogada>} />
             <Route path="/privacidade" element={<Privacidade />} />
 
             {/* Compatibilidade com rotas antigas (ux-site §3) */}
             <Route path="/boas-vindas" element={<Navigate to="/" replace />} />
-            <Route path="/esqueci-senha" element={<Navigate to="/recuperar-senha" replace />} />
+            {/* Login só com Google desde 2026-12-04: não há senha para recuperar. */}
+            <Route path="/recuperar-senha" element={<Navigate to="/entrar" replace />} />
+            <Route path="/esqueci-senha" element={<Navigate to="/entrar" replace />} />
             <Route path="/stats" element={<Navigate to="/ranking/panorama" replace />} />
             <Route path="/estatisticas" element={<Navigate to="/ranking/panorama" replace />} />
 

@@ -11,7 +11,7 @@ export default function Privacidade() {
         <header className="s-pagina__cabecalho">
           <p className="s-sobretitulo">Privacidade</p>
           <h1 className="s-h1">Política de Privacidade</h1>
-          <p className="s-legenda">Última atualização: 3 de dezembro de 2026</p>
+          <p className="s-legenda">Última atualização: 4 de dezembro de 2026</p>
         </header>
 
         <p>
@@ -24,11 +24,11 @@ export default function Privacidade() {
         <h2>1. Dados que coletamos</h2>
         <ul>
           <li>
-            <strong>E-mail e nome</strong> — identificam sua conta e permitem o login e a recuperação de senha.
-          </li>
-          <li>
-            <strong>Senha</strong> — guardada apenas de forma criptografada (hash) pelo serviço de autenticação; nunca
-            temos acesso a ela.
+            <strong>Dados da sua conta Google</strong> — o login é só com o Google (contas @gmail.com). Ao entrar, o
+            Google nos envia seu <strong>nome</strong>, seu <strong>e-mail</strong> e o endereço da sua{' '}
+            <strong>foto de perfil</strong>. Usamos o nome e o e-mail para identificar sua conta. A foto fica guardada
+            pelo serviço de autenticação junto com a conta, mas o site não a exibe. Não recebemos sua senha do Google
+            nem acesso a outros dados da sua conta.
           </li>
           <li>
             <strong>CPF</strong> e <strong>telefone celular</strong> — garantem uma conta por pessoa e evitam cadastros
@@ -77,7 +77,10 @@ export default function Privacidade() {
             <strong>Supabase</strong> — banco de dados e autenticação, onde seus dados ficam armazenados.
           </li>
           <li>
-            <strong>Resend</strong> — envio dos e-mails com o código de verificação.
+            <strong>Google</strong> — login (OAuth). O Google fica sabendo que você entrou no TorcidaRank.
+          </li>
+          <li>
+            <strong>Resend</strong> — envio de e-mails de serviço, quando necessário.
           </li>
           <li>
             <strong>CEP Aberto</strong> — consulta do endereço a partir do CEP (recebe só o CEP).

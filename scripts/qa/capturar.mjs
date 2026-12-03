@@ -24,7 +24,6 @@ const TODAS = [
   { nome: 'comparar', caminho: '/comparar', esperaMapa: true, paginaInteira: true },
   { nome: 'entrar', caminho: '/entrar', esperaMapa: 'desktop', paginaInteira: true },
   { nome: 'cadastro', caminho: '/cadastro', esperaMapa: 'desktop', paginaInteira: true },
-  { nome: 'recuperar-senha', caminho: '/recuperar-senha', esperaMapa: 'desktop', paginaInteira: true },
   { nome: 'privacidade', caminho: '/privacidade' },
   { nome: '404', caminho: '/rota-que-nao-existe' },
 ]

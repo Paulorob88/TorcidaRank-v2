@@ -5,13 +5,13 @@ import { rotuloTorcedores } from '../../lib/lideranca'
 import { useMidia } from '../../lib/useMidia'
 import './conta.css'
 
-const ETAPAS = ['Conta', 'Código', 'Endereço', 'Time']
+const ETAPAS = ['Conta', 'Endereço', 'Time']
 const FILTROS = { timeId: null, estadoUf: null, sexo: null }
 
-/** Stepper do cadastro: "1 Conta · 2 Código · 3 Endereço · 4 Time". */
-export function Stepper({ atual }: { atual: 1 | 2 | 3 | 4 }) {
+/** Stepper do cadastro: "1 Conta (Google) · 2 Endereço · 3 Time". */
+export function Stepper({ atual }: { atual: 1 | 2 | 3 }) {
   return (
-    <ol className="conta-stepper" aria-label={`Etapa ${atual} de 4`}>
+    <ol className="conta-stepper" aria-label={`Etapa ${atual} de ${ETAPAS.length}`}>
       {ETAPAS.map((nome, i) => {
         const n = i + 1
         const estado = n < atual ? 'feita' : n === atual ? 'atual' : 'futura'

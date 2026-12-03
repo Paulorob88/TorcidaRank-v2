@@ -37,23 +37,6 @@ export function CampoTexto({ rotulo, icone, erro, ajuda, sufixo, ...resto }: Cam
   )
 }
 
-/** Senha com botão de mostrar/ocultar. */
-export function CampoSenha(props: Omit<CampoTextoProps, 'type' | 'sufixo' | 'icone'> & { visivel: boolean; onAlternar: () => void }) {
-  const { visivel, onAlternar, ...resto } = props
-  return (
-    <CampoTexto
-      {...resto}
-      icone="lock"
-      type={visivel ? 'text' : 'password'}
-      sufixo={
-        <button type="button" className="conta-olho" onClick={onAlternar} aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={visivel}>
-          <Icone nome={visivel ? 'visibility_off' : 'visibility'} tamanho={20} />
-        </button>
-      }
-    />
-  )
-}
-
 /** Mensagem de erro do formulário inteiro (anunciada ao aparecer). */
 export function ErroFormulario({ children }: { children: ReactNode }) {
   if (!children) return null

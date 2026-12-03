@@ -563,7 +563,7 @@ function SecaoDuelo({ times, timePorId }: { times: Time[]; timePorId: Map<number
 // ── Como funciona ────────────────────────────────────────────
 
 const PASSOS = [
-  { icone: 'person_add', titulo: 'Crie sua conta', texto: 'Com e-mail e senha. Confirmamos com um código de 6 dígitos.' },
+  { icone: 'person_add', titulo: 'Crie sua conta', texto: 'Com um clique, usando sua conta Gmail.' },
   { icone: 'location_on', titulo: 'Informe seu CEP', texto: 'Ele posiciona sua torcida no bairro e nunca aparece para ninguém.' },
   { icone: 'shield', titulo: 'Escolha seu time', texto: 'Pronto: seu bairro ganha mais um torcedor no mapa e no ranking.' },
 ]

@@ -5,6 +5,7 @@ import { ROTA_ETAPA } from '../../auth/rotas'
 import { useCatalogo } from '../../lib/useCatalogo'
 import { Icone } from '../Icone'
 import { Marca } from '../Marca'
+import { BotaoEntrar } from './BotaoEntrar'
 import { MenuCelular } from './MenuCelular'
 import { Monograma } from './Monograma'
 import { LINKS_PRINCIPAIS } from './navegacao'
@@ -128,14 +129,7 @@ export function Topo({ transparente }: { transparente: boolean }) {
               <MenuConta />
             </>
           ) : status === 'anonimo' ? (
-            <>
-              <Link className="s-botao s-botao--fantasma s-botao--pequeno" to="/entrar">
-                Entrar
-              </Link>
-              <Link className="s-botao s-botao--primario s-botao--pequeno" to="/cadastro">
-                Marque seu território
-              </Link>
-            </>
+            <BotaoEntrar className="s-botao s-botao--secundario s-botao--pequeno" />
           ) : null}
         </div>
         <div className="s-topo__acoes s-topo__acoes--celular">

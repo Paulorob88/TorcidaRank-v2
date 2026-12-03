@@ -82,14 +82,13 @@
 | `/times/:slug` | logado (cadastro completo) | Onde está a torcida de um time |
 | `/comparar` | logado (cadastro completo) | Time A × Time B no mapa e em números (`/comparar?a=palmeiras&b=corinthians`) |
 | `/ranking/panorama` | logado (cadastro completo) | Panorama demográfico (sexo, idade, regiões, top estados e municípios), com piso de k-anonimato |
-| `/entrar` | público | Login com e-mail e senha (+ Google quando configurado) |
-| `/cadastro` | público → logado | Assistente: conta → código → endereço → time |
-| `/recuperar-senha` | público | Esqueci a senha (código + nova senha) |
+| `/entrar` | público | "Continuar com Google" (só contas @gmail.com, desde 2026-12-04) |
+| `/cadastro` | público → logado | Assistente: conta (Google) → endereço → time |
 | `/perfil` | logado | Meu território, meus dados, trocas, conta |
 | `/privacidade` | público | Política de privacidade |
 | `*` | público | 404 desenhado, com atalhos para mapa e ranking |
 
-**Redirecionamentos de compatibilidade:** `/boas-vindas` → `/` · `/esqueci-senha` → `/recuperar-senha` · `/stats` e `/estatisticas` → `/ranking/panorama`.
+**Redirecionamentos de compatibilidade:** `/boas-vindas` → `/` · `/esqueci-senha` e `/recuperar-senha` → `/entrar` · `/stats` e `/estatisticas` → `/ranking/panorama`.
 
 **Estado na URL** (tudo compartilhável, RF-ENG-002):
 - `/mapa?time=palmeiras&uf=SP&sexo=feminino&z=6.2&c=-46.6,-23.5`
@@ -350,18 +349,17 @@ torcedores aparecem esmaecidos com "sem torcedores ainda".
 - **Seleção.** Sem times escolhidos, a página sugere os dois com mais torcedores e deixa escolher.
   Sem dados, mostra o estado vazio.
 
-### 5.6 `/entrar`, `/cadastro`, `/recuperar-senha`
+### 5.6 `/entrar` e `/cadastro`
 
 **Desktop:** duas colunas. À esquerda, o formulário (máx. 440 px). À direita, um painel com mapa vivo
 desfocado + frase da marca + contador real de torcedores. **Celular:** só o formulário, com a marca no topo.
 
-**`/cadastro`**: um assistente com stepper visível ("1 Conta · 2 Código · 3 Endereço · 4 Time"),
-mantendo exatamente as regras da v1 (`docs/auditoria-paridade.md` §4.2).
+**`/cadastro`**: um assistente com stepper visível ("1 Conta · 2 Endereço · 3 Time"). Desde 2026-12-04 a conta
+é criada só com o Google (contas @gmail.com): /entrar e /cadastro têm um único botão "Continuar com Google".
 
 | Etapa | Conteúdo |
 |---|---|
-| Conta | nome, e-mail, senha com medidor de força simples (comprimento ≥ 8 obrigatório); aceite da privacidade em texto com link |
-| Código | 6 caixas de dígito (colar preenche todas), reenviar com contagem regressiva de 60 s |
+| Conta | "Continuar com Google"; aceite da privacidade em texto com link; conta que não é @gmail.com é recusada com "Por enquanto, o cadastro é só com contas @gmail.com" |
 | Endereço | CEP com consulta ao completar 8 dígitos; resultado em cartão ("Vila Carbone · São Paulo · SP"); CPF, celular, nascimento e sexo; erros em linha sob cada campo; duplicidade de CPF/celular com mensagem clara |
 | Time | grade de monogramas com busca, os 20 da Série A em destaque; confirmação com o monograma grande |
 
