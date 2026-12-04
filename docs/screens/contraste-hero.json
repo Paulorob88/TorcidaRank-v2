@@ -3,20 +3,20 @@
     "tela": "1440x900",
     "resultado": [
       {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 17.04,
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 17.31,
         "minimo": 4.5,
         "ok": true
       },
       {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 13.64,
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 13.82,
         "minimo": 4.5,
         "ok": true
       },
       {
         "texto": "Qual é o seu",
-        "contraste": 13.12,
+        "contraste": 13.62,
         "minimo": 3,
         "ok": true
       },
@@ -28,119 +28,13 @@
       },
       {
         "texto": "coração?",
-        "contraste": 7.51,
+        "contraste": 8.31,
         "minimo": 3,
         "ok": true
       },
       {
         "texto": "Veja onde cada torcida domina ",
-        "contraste": 4.91,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Grátis, com sua conta Gmail. S",
-        "contraste": 7.32,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Explorar o mapaarrow_forward",
-        "contraste": 10.43,
-        "minimo": 4.5,
-        "ok": true
-      }
-    ]
-  },
-  {
-    "tela": "1280x800",
-    "resultado": [
-      {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 17.16,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 14.03,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Qual é o seu",
-        "contraste": 13.98,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "time do",
-        "contraste": 9.58,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "coração?",
-        "contraste": 9.19,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "Veja onde cada torcida domina ",
-        "contraste": 5.08,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Grátis, com sua conta Gmail. S",
-        "contraste": 7.32,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Explorar o mapaarrow_forward",
-        "contraste": 10.43,
-        "minimo": 4.5,
-        "ok": true
-      }
-    ]
-  },
-  {
-    "tela": "1920x1080",
-    "resultado": [
-      {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 17.21,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Ao vivo · 10.001 torcedores",
-        "contraste": 17.19,
-        "minimo": 4.5,
-        "ok": true
-      },
-      {
-        "texto": "Qual é o seu",
-        "contraste": 17.04,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "time do",
-        "contraste": 11.89,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "coração?",
-        "contraste": 3.83,
-        "minimo": 3,
-        "ok": true
-      },
-      {
-        "texto": "Veja onde cada torcida domina ",
-        "contraste": 7.32,
+        "contraste": 5.07,
         "minimo": 4.5,
         "ok": true
       },
@@ -152,7 +46,113 @@
       },
       {
         "texto": "Explorar o mapaarrow_forward",
-        "contraste": 10.43,
+        "contraste": 10.5,
+        "minimo": 4.5,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "tela": "1280x800",
+    "resultado": [
+      {
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 17.32,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 13.82,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Qual é o seu",
+        "contraste": 14,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "time do",
+        "contraste": 9.56,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "coração?",
+        "contraste": 9.42,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "Veja onde cada torcida domina ",
+        "contraste": 5.45,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Grátis, com sua conta Gmail. S",
+        "contraste": 7.39,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Explorar o mapaarrow_forward",
+        "contraste": 10.51,
+        "minimo": 4.5,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "tela": "1920x1080",
+    "resultado": [
+      {
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 17.31,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Ao vivo · Seja o primeiro torc",
+        "contraste": 17.19,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Qual é o seu",
+        "contraste": 17.19,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "time do",
+        "contraste": 11.89,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "coração?",
+        "contraste": 3.27,
+        "minimo": 3,
+        "ok": true
+      },
+      {
+        "texto": "Veja onde cada torcida domina ",
+        "contraste": 7.39,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Grátis, com sua conta Gmail. S",
+        "contraste": 7.39,
+        "minimo": 4.5,
+        "ok": true
+      },
+      {
+        "texto": "Explorar o mapaarrow_forward",
+        "contraste": 10.5,
         "minimo": 4.5,
         "ok": true
       }

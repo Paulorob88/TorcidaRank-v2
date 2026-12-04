@@ -30,7 +30,8 @@ const TODAS = [
   { nome: 'panorama', caminho: '/ranking/panorama', protegida: true },
   { nome: 'times', caminho: '/times', protegida: true },
   { nome: 'time', caminho: '/times/palmeiras', esperaMapa: true, paginaInteira: true, protegida: true },
-  { nome: 'comparar', caminho: '/comparar', esperaMapa: true, paginaInteira: true, protegida: true },
+  // Sem times na URL, o Comparar parte dos 2 com mais torcedores; com o banco vazio, só os seletores.
+  { nome: 'comparar', caminho: '/comparar', paginaInteira: true, protegida: true },
   { nome: 'comparar-fla-cor', caminho: '/comparar?a=flamengo&b=corinthians', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'comparar-fla-sao', caminho: '/comparar?a=flamengo&b=sao-paulo', esperaMapa: true, paginaInteira: true, protegida: true },
   { nome: 'comparar-fla-cor-lidera', caminho: '/comparar?a=flamengo&b=corinthians&modo=lidera', esperaMapa: true, paginaInteira: true, protegida: true },
