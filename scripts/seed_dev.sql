@@ -1,4 +1,6 @@
 -- ============================================================================
+-- ⚠ NUNCA RODAR EM PRODUÇÃO. Só para testes locais ou num projeto Supabase de teste. A produção foi
+-- zerada em 2026-12-04 e recebe só torcedores reais.
 -- TorcidaRank — base de teste: 10.000 torcedores em São Paulo e Rio de Janeiro
 -- ----------------------------------------------------------------------------
 -- Uso: rodar no SQL Editor do Supabase (ou execute_sql). Não roda duas vezes:

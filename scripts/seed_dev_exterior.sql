@@ -1,4 +1,6 @@
 -- ============================================================================
+-- ⚠ NUNCA RODAR EM PRODUÇÃO. Só para testes locais ou num projeto Supabase de teste. A produção foi
+-- zerada em 2026-12-04 e recebe só torcedores reais.
 -- TorcidaRank — base de teste: 30 torcedores no exterior
 -- ----------------------------------------------------------------------------
 -- Mesma marcação da base de teste do Brasil (scripts/seed_dev.sql):

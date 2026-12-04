@@ -2,6 +2,12 @@
 
 ## Precisa do Paulo
 
+- [ ] **PostGIS fora do schema `public`** (advisor do Supabase): `spatial_ref_sys` (ERROR "RLS disabled", e anon/authenticated
+      podem escrever) e as 3 assinaturas de `st_estimatedextent` (SECURITY DEFINER executável por anon) pertencem ao
+      `supabase_admin`; o usuário `postgres` não consegue revogar nem ligar RLS ("must be owner"). Caminho: abrir um
+      chamado no suporte do Supabase pedindo `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.spatial_ref_sys FROM
+      anon, authenticated` e `REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(...) FROM anon, authenticated`
+      (ou a mudança da extensão para o schema `extensions`, que é mais invasiva). O site não usa nenhum dos dois.
 - [ ] **Teste dos 20 CEPs reais (SP e RJ) na `buscar_cep`.** A função exige a sessão de um usuário real
       (`auth.getUser()`); a service_role não passa nesse teste e eu não crio contas no Auth. Depois de criar sua conta:
       `npm run dev`, entrar em http://localhost:5173, colar `scripts/qa/ceps-teste.js` no console. A tabela mostra
@@ -90,18 +96,15 @@
 
 ### Antes do lançamento
 
-- [ ] **Remover a base de teste** (10.030 torcedores: 10.000 em SP e RJ, `scripts/seed_dev.sql`, e 30 no exterior,
-      `scripts/seed_dev_exterior.sql`, aplicadas em 2026-12-04):
-      `DELETE FROM public.user_profiles WHERE origem = 'seed_dev';` — o trigger desconta em cascata e zera os
-      `fan_count_*` e o `fan_count_pais` desses perfis. Conferir depois: `SELECT sum(total_torcedores) FROM fan_count_municipio;`
-      igual ao número de perfis reais do Brasil, e `SELECT sum(total_torcedores) FROM fan_count_pais;` igual ao do exterior.
+- [x] **Banco zerado para o lançamento** (2026-12-04): todas as contas do Auth (inclusive a do Paulo), os
+      10.031 perfis (10.000 + 30 de teste e 1 real), os históricos e todas as linhas de `fan_count_*` e `fan_count_pais`
+      apagados; `backup_2026_12_03` removido. Mantidos: bairros, distritos, municípios, estados, regiões, times e
+      invite_codes. Os scripts `scripts/seed_dev.sql` e `scripts/seed_dev_exterior.sql` ficam para testes locais:
+      **nunca rodar em produção**.
 - [ ] **Ativar o job `excluir-contas-abandonadas`** (pg_cron, diário 04:15 UTC, criado desativado em 2026-12-04): exclui contas
       com cadastro incompleto há mais de 30 dias. Antes, conferir quantas sairiam:
       `SELECT count(*) FROM auth.users u LEFT JOIN public.user_profiles up ON up.user_id = u.id WHERE u.created_at < now() - interval '30 days' AND (up.id IS NULL OR up.time_id IS NULL);`
       Ativar: `SELECT cron.alter_job((SELECT jobid FROM cron.job WHERE jobname = 'excluir-contas-abandonadas'), active := true);`
-- [ ] **`DROP SCHEMA backup_2026_12_03 CASCADE`**: o backup da limpeza de 2026-12-04 guarda e-mails e hashes de
-      senha de contas apagadas (`auth_users`, `auth_identities`, `user_profiles`). Não manter depois de
-      validar a base de teste. Sem acesso para `anon`, `authenticated` e `public`.
 
 - [ ] **Religar os 3 jobs do pg_cron antes do lançamento** (`enriquecer-bairros-pendentes`,
       `popular-geom-poly-bairros`, `recalcular-heatmap-horario`). Ficam desligados durante o
