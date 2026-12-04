@@ -2,6 +2,10 @@
 
 ## Precisa do Paulo
 
+- [ ] **Token do Cloudflare Web Analytics.** Painel da Cloudflare → Analytics & Logs → Web Analytics → "Add a site" →
+      `torcidarank.com.br` → escolher a opção do snippet JS (não a automática, para não duplicar) e copiar o `token`
+      de dentro do `data-cf-beacon`. Colocar em `.env.production` como `VITE_CF_ANALYTICS_TOKEN=...` (é público) e
+      fazer o deploy. Vazio, o beacon não carrega.
 - [ ] **PostGIS fora do schema `public`** (advisor do Supabase): `spatial_ref_sys` (ERROR "RLS disabled", e anon/authenticated
       podem escrever) e as 3 assinaturas de `st_estimatedextent` (SECURITY DEFINER executável por anon) pertencem ao
       `supabase_admin`; o usuário `postgres` não consegue revogar nem ligar RLS ("must be owner"). Caminho: abrir um
