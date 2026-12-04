@@ -7,7 +7,7 @@ import { PESO_HEATMAP, RAIO_HEATMAP, intensidadeHeatmap } from '../../lib/heatma
 import { denominador, escalaConjunta, fatorIntensidade } from '../../lib/heatmapPeso'
 import { carregarEstilo, criarMapa, enquadrarBrasil, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
 import { buscarHeatmap, pesarComEscala } from '../../services/heatmap'
-import type { LadosDuelo } from './MapaDuelo'
+import type { LadosDuelo } from './PontoLado'
 
 const DEBOUNCE_MS = 350
 /** Cada camada a 0,75: forte o bastante para ler, e onde os dois se sobrepõem as cores ainda se misturam. */

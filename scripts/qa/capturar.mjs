@@ -21,8 +21,9 @@ import { join } from 'node:path'
 const [base = 'http://localhost:5173', saida = 'docs/screens', prefixo = '', filtro = ''] = process.argv.slice(2)
 
 // esperaMapa: rota com MapLibre (espera o canvas e o heatmap). 'desktop': o mapa só existe a partir de 1024 px.
+// semTiles: rota sem MapLibre (home, 2026-12-04): qualquer request para api.maptiler.com é erro.
 const TODAS = [
-  { nome: 'home', caminho: '/', esperaMapa: true, paginaInteira: true },
+  { nome: 'home', caminho: '/', paginaInteira: true, semTiles: true },
   { nome: 'mapa', caminho: '/mapa', esperaMapa: true, protegida: true },
   { nome: 'ranking', caminho: '/ranking', protegida: true },
   { nome: 'ranking-bairros', caminho: '/ranking?nivel=bairro', protegida: true },
@@ -57,6 +58,7 @@ const RUIDO_AMBIENTE = /GL Driver Message|GPU stall due to ReadPixels/
 const RUIDO_CAPTURA = /^\[\.WebGL-/
 
 import { rodarCliques } from './cliques.mjs'
+import { rodarHeroAnimado } from './heroAnimado.mjs'
 import { medirContrasteHero } from './contrasteHero.mjs'
 import { ligarSessaoDeTeste } from './sessaoTeste.mjs'
 
@@ -115,6 +117,10 @@ for (const tela of TELAS) {
       if ((m.type() === 'error' || m.type() === 'warning') && !RUIDO_AMBIENTE.test(m.text())) erros.push(`[console.${m.type()}] ${m.text()}`)
     })
     pagina.on('pageerror', (e) => erros.push(`[pageerror] ${e.message}`))
+    if (rota.semTiles)
+      pagina.on('request', (r) => {
+        if (/api\.maptiler\.com/.test(r.url())) erros.push(`[maptiler] request proibido nesta página: ${r.url()}`)
+      })
     pagina.on('requestfailed', (r) => {
       // Requisições canceladas pelo próprio MapLibre ao mover o mapa não são falhas.
       if (/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) return
@@ -172,6 +178,9 @@ for (const r of relatorio) {
 // Contraste do texto do hero sobre o mapa (o axe não mede texto sobre canvas): com a home no filtro.
 if (!nomes || nomes.includes('home')) {
   if (!(await medirContrasteHero(base, saida))) falhou = true
+  // Hero animado com dados interceptados (passeio pelas paradas, 390, movimento reduzido, zero MapTiler).
+  const hero = await rodarHeroAnimado(base, saida)
+  if (hero.some((h) => h.erros.length)) falhou = true
 }
 
 // Cliques reais (topo, menu do avatar, teclado, exclusão): sem filtro de rotas, ou com "cliques" no filtro.

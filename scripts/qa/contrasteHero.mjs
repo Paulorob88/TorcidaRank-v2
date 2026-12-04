@@ -15,7 +15,7 @@ const relatorio = []
 for (const [w, h] of [[1440, 900], [1280, 800], [1920, 1080]]) {
   const pg = await navegador.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
   await pg.goto(base + '/', { waitUntil: 'networkidle' })
-  await pg.waitForSelector('.home-hero .maplibregl-canvas')
+  await pg.waitForSelector('.home-hero .hero-mapa canvas')
   await pg.waitForTimeout(3500)
   await pg.screenshot({ path: join(saida, `hero-${w}x${h}.png`) })
   const textos = await pg.evaluate((sel) => [...document.querySelectorAll(sel)].flatMap((el) => {

@@ -6,15 +6,13 @@ import { corDoAnel, EMPATE } from '../../lib/coresComparacao'
 import { formatarInteiro } from '../../lib/formatar'
 import { carregarEstilo, criarMapa, type GeoJSONSource, type MapaLibre } from '../../lib/maplibre'
 import type { Duelo } from '../../services/duelo'
+import { PontoLado, type LadosDuelo } from './PontoLado'
+
+export { PontoLado, type LadosDuelo }
 
 const FONTE = 'duelo'
 const CAMADA = 'duelo-cidades'
 
-/** Cor e nome de cada lado: a cor vem de `coresComparacao` (a mesma do resto da página). */
-export interface LadosDuelo {
-  a: { nome: string; cor: string }
-  b: { nome: string; cor: string }
-}
 
 interface Dica {
   x: number
@@ -161,10 +159,6 @@ export function MapaDuelo({ duelo, lados, rotulo, interativo = true, className }
   )
 }
 
-/** Bolinha da legenda e da dica: a cor do lado com o mesmo anel do mapa. */
-export function PontoLado({ cor }: { cor: string }) {
-  return <span className="s-ponto-lado" style={{ background: cor, borderColor: corDoAnel(cor) }} aria-hidden="true" />
-}
 
 /** Enquadra as cidades em disputa (sem passar do zoom 6, para manter o contexto do estado). */
 function enquadrar(mapa: MapaLibre, duelo: Duelo | null) {

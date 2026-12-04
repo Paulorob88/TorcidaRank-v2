@@ -4,8 +4,9 @@ import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
 import { Icone } from '../../components/Icone'
 import { RankingBarras, type LinhaRankingBarras } from '../../components/RankingBarras'
-import { MapaCalor } from '../../components/mapa/MapaCalor'
-import { MapaDuelo, PontoLado } from '../../components/mapa/MapaDuelo'
+import { HeroMapa } from '../../components/home/HeroMapa'
+import { MapaDueloSvg } from '../../components/home/MapaDueloSvg'
+import { PontoLado } from '../../components/mapa/PontoLado'
 import { BotaoGoogle } from '../../components/conta/BotaoGoogle'
 import { ErroCarga, Esqueleto, Vazio } from '../../components/site/Estados'
 import { Monograma } from '../../components/site/Monograma'
@@ -14,19 +15,17 @@ import { Seletor } from '../../components/site/Seletor'
 import { coresComparacao, EMPATE } from '../../lib/coresComparacao'
 import { formatarInteiro } from '../../lib/formatar'
 import { rotuloTorcedores } from '../../lib/lideranca'
-import { BOUNDS_BRASIL, paddingHeroBrasil } from '../../lib/focoBrasil'
-import { enquadrarBrasil, FOLGA_BRASIL, type MapaLibre } from '../../lib/maplibre'
 import { useSeo } from '../../lib/seo'
 import { useMidia } from '../../lib/useMidia'
 import { useCatalogo } from '../../lib/useCatalogo'
 import type { Time } from '../../services/catalogo'
 import { contar } from '../../services/contagem'
 import { buscarDuelo, timesMaisTorcedores, type Duelo } from '../../services/duelo'
+import { buscarCalorHero, type PontoCalor } from '../../services/heroCalor'
 import { buscarRanking, type EntradaRanking, type NivelRanking } from '../../services/ranking'
 import { totaisPorTime } from '../../services/times'
 import './home.css'
 
-const FILTROS_HERO = { timeId: null, estadoUf: null, sexo: null }
 const SEM_FILTRO = { timeId: null, sexo: null, estadoDbId: null }
 
 type Carga<T> = { tipo: 'carregando' } | { tipo: 'erro' } | { tipo: 'ok'; valor: T }
@@ -84,6 +83,7 @@ export default function Home() {
   const totais = useCarga(carregarTotais, tentativa)
   const rankings = useCarga(carregarRankings, tentativa)
   const porTime = useCarga(totaisPorTime, tentativa) // stats_contagem agrupado por time_id
+  const calor = useCarga(buscarCalorHero, tentativa)
   const { times, timePorId } = useCatalogo()
   // Um só bloco "Ranking de times": no desktop no painel de vidro à direita do hero, no celular logo depois dele.
   const desktop = useMidia('(min-width: 1024px)')
@@ -91,7 +91,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <Hero totais={totais} rankingTimes={desktop ? rankingTimes : null} />
+      <Hero totais={totais} calor={calor} rankingTimes={desktop ? rankingTimes : null} />
       {!desktop && <div className="s-container home-times-celular">{rankingTimes}</div>}
       <SecaoRanking rankings={rankings} timePorId={timePorId} onTentar={() => setTentativa((n) => n + 1)} />
       <SecaoDuelo times={times} timePorId={timePorId} />
@@ -102,126 +102,16 @@ export default function Home() {
 
 // ── Hero ─────────────────────────────────────────────────────
 
-const PASSO_VOO_MS = 8000
-const DURACAO_VOO_MS = 4500
-/** Voo do hero: Brasil → São Paulo → Rio de Janeiro → Brasil (null = Brasil inteiro). */
-const PARADAS_VOO: ({ centro: [number, number]; zoom: number } | null)[] = [
-  null,
-  { centro: [-46.633, -23.55], zoom: 9 },
-  { centro: [-43.21, -22.9], zoom: 9.4 },
-]
-
-/**
- * Mapa base do hero: estados com rótulo sutil, cidades só no zoom (SP/RJ),
- * sem nomes de países, e máscara de 0.92 na cor do fundo para nada fora do
- * Brasil aparecer.
- */
-function prepararMapaHero(m: MapaLibre) {
-  for (const camada of m.getStyle().layers ?? []) {
-    if (camada.type !== 'symbol') continue
-    const fonte = (camada as { 'source-layer'?: string })['source-layer']
-    if (fonte !== 'place') continue
-    if (/^(Country|Continent)/.test(camada.id)) m.setLayoutProperty(camada.id, 'visibility', 'none')
-    else if (/^State/.test(camada.id)) {
-      // O Brasil inteiro no hero fica perto do zoom 2,8; a camada original só começa no 3.
-      m.setLayerZoomRange(camada.id, 2, 9)
-      m.setLayoutProperty(camada.id, 'text-size', ['interpolate', ['linear'], ['zoom'], 2, 9, 6, 11])
-      m.setPaintProperty(camada.id, 'text-opacity', 0.55)
-    }
-    else m.setLayerZoomRange(camada.id, 7, 24)
-  }
-  if (m.getLayer('mascara-brasil')) m.setPaintProperty('mascara-brasil', 'fill-opacity', 0.92)
-  m.scrollZoom.disable() // não sequestra a rolagem da página
-  // No celular o mapa fica atrás do texto: arrastar com um dedo rolaria o mapa em vez da página.
-  if (!window.matchMedia('(min-width: 1024px)').matches) m.dragPan.disable()
-}
-
-/** Brasil com ~85% da altura do hero, encostado no painel; o oeste passa sob o degradê do texto. No celular, nos 55% de cima. */
-const FRACAO_BRASIL_HERO = 0.85
-
-function ajustarPaddingHero(m: MapaLibre, painel: HTMLElement | null) {
-  if (window.matchMedia('(min-width: 1024px)').matches) {
-    const c = m.getContainer()
-    const direita = painel ? Math.round(painel.getBoundingClientRect().width) : 400
-    m.setPadding(paddingHeroBrasil({ largura: c.clientWidth, altura: c.clientHeight, direita, topo: 64, fracao: FRACAO_BRASIL_HERO, folga: FOLGA_BRASIL }))
-  } else {
-    m.setPadding({ top: 72, left: 16, right: 16, bottom: Math.round(m.getContainer().clientHeight * 0.06) })
-  }
-}
-
-function Hero({ totais, rankingTimes }: { totais: Carga<Totais>; rankingTimes: ReactNode }) {
-  const mapaRef = useRef<MapaLibre | null>(null)
+function Hero({ totais, calor, rankingTimes }: { totais: Carga<Totais>; calor: Carga<PontoCalor[]>; rankingTimes: ReactNode }) {
   const painelRef = useRef<HTMLDivElement | null>(null)
-  const [pausado, setPausado] = useState(false)
-  const [mapaPronto, setMapaPronto] = useState(false)
-
-  const aoCriar = useCallback((m: MapaLibre) => {
-    mapaRef.current = m
-    prepararMapaHero(m)
-    ajustarPaddingHero(m, painelRef.current)
-    enquadrarBrasil(m, false)
-    setMapaPronto(true)
-  }, [])
-
-  useEffect(() => {
-    let quadro = 0
-    function aoRedimensionar() {
-      cancelAnimationFrame(quadro)
-      quadro = requestAnimationFrame(() => {
-        const m = mapaRef.current
-        if (m) ajustarPaddingHero(m, painelRef.current)
-      })
-    }
-    window.addEventListener('resize', aoRedimensionar)
-    return () => {
-      cancelAnimationFrame(quadro)
-      window.removeEventListener('resize', aoRedimensionar)
-    }
-  }, [])
-
-  // Voo lento e contínuo (ux-site §5.1): 8 s por parada, pausado no hover/foco
-  // e desligado com prefers-reduced-motion.
-  useEffect(() => {
-    if (!mapaPronto || pausado) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let i = 0
-    const t = setInterval(() => {
-      const m = mapaRef.current
-      if (!m) return
-      i = (i + 1) % PARADAS_VOO.length
-      const p = PARADAS_VOO[i]
-      if (p) m.flyTo({ center: p.centro, zoom: p.zoom, duration: DURACAO_VOO_MS, curve: 1.2, essential: false })
-      else m.fitBounds(BOUNDS_BRASIL, { padding: 24, duration: DURACAO_VOO_MS, essential: false })
-    }, PASSO_VOO_MS)
-    return () => clearInterval(t)
-  }, [mapaPronto, pausado])
-
+  const { status } = useAuth()
   const vazio = totais.tipo === 'ok' && totais.valor === 0
 
   return (
-    <section
-      className="home-hero"
-      aria-labelledby="home-titulo"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
-      onFocus={() => setPausado(true)}
-      onBlur={() => setPausado(false)}
-      onTouchStart={() => setPausado(true)}
-    >
+    <section className="home-hero" aria-labelledby="home-titulo">
       <div className="home-hero__mapa">
-        <MapaCalor
-          filtros={FILTROS_HERO}
-          rotulo="Mapa de calor das torcidas no Brasil, ao vivo. O Ranking de times traz os mesmos dados."
-          aoCriar={aoCriar}
-        />
-        <div className="home-hero__zoom">
-          <button type="button" className="s-botao-icone" aria-label="Aproximar o mapa" onClick={() => mapaRef.current?.zoomIn()}>
-            <Icone nome="add" tamanho={20} />
-          </button>
-          <button type="button" className="s-botao-icone" aria-label="Afastar o mapa" onClick={() => mapaRef.current?.zoomOut()}>
-            <Icone nome="remove" tamanho={20} />
-          </button>
-        </div>
+        {/* Animação própria, sem tiles (2026-12-04); o calor entra quando os dados chegam. */}
+        <HeroMapa pontos={calor.tipo === 'ok' ? calor.valor : null} painelRef={painelRef} destino={status === 'autenticado' ? '/mapa' : '/entrar'} />
       </div>
 
       <div className="s-container home-hero__conteudo">
@@ -325,19 +215,7 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
       </header>
       {carga.tipo === 'carregando' && <Esqueleto altura={96} raio={12} />}
       {carga.tipo === 'erro' && <ErroCarga mensagem="Não foi possível carregar o ranking de times." onTentar={onTentar} />}
-      {carga.tipo === 'ok' && !comTorcida && (
-        <Vazio
-          icone="emoji_events"
-          titulo="Nenhum time no placar ainda"
-          acao={
-            <Link className="s-botao s-botao--primario s-botao--pequeno" to="/cadastro">
-              Continuar com Google
-            </Link>
-          }
-        >
-          O primeiro torcedor coloca o seu time no topo.
-        </Vazio>
-      )}
+      {carga.tipo === 'ok' && !comTorcida && <PrimeiroTorcedor />}
       {carga.tipo === 'ok' && comTorcida && (
         vidro ? (
           <div
@@ -361,6 +239,38 @@ function CartaoRankingTimes({ carga, timePorId, vidro, onTentar }: { carga: Carg
         </Link>
       </footer>
     </section>
+  )
+}
+
+/** Placar vazio (banco recém-aberto): convite para ser o primeiro, com o botão do Google para o visitante. */
+function PrimeiroTorcedor() {
+  const { status, etapa } = useAuth()
+  const [erro, setErro] = useState<string | null>(null)
+  return (
+    <Vazio
+      icone="emoji_events"
+      titulo="Seja o primeiro a marcar seu território"
+      acao={
+        status === 'autenticado' ? (
+          etapa !== 'completo' && (
+            <Link className="s-botao s-botao--primario s-botao--pequeno" to={ROTA_ETAPA[etapa]}>
+              Completar cadastro
+            </Link>
+          )
+        ) : (
+          <div className="home-times__acao">
+            <BotaoGoogle onErro={setErro} />
+            {erro && (
+              <p className="s-campo__erro" role="alert">
+                {erro}
+              </p>
+            )}
+          </div>
+        )
+      }
+    >
+      O primeiro torcedor coloca o seu time no topo do ranking.
+    </Vazio>
   )
 }
 
@@ -396,7 +306,8 @@ function SecaoRanking({ rankings, timePorId, onTentar }: { rankings: Carga<Ranki
         {rankings.tipo === 'erro' ? (
           <ErroCarga onTentar={onTentar} />
         ) : (
-          <div className="home-rankings">
+          // No celular a fileira rola na horizontal; tabIndex garante o acesso pelo teclado mesmo sem links (placar vazio).
+          <div className="home-rankings" tabIndex={0} role="region" aria-label="Rankings de estados, cidades e bairros">
             {(['estado', 'municipio', 'bairro'] as const).map((nivel) => (
               <article key={nivel} className="s-cartao home-rankings__cartao" aria-labelledby={`home-ranking-${nivel}`}>
                 <h3 id={`home-ranking-${nivel}`} className="s-h3 s-cartao__titulo">
@@ -496,10 +407,9 @@ function SecaoDuelo({ times, timePorId }: { times: Time[]; timePorId: Map<number
 
         {carga.tipo === 'ok' && dados && (
           <div className="home-duelo" style={{ '--s-lado-a': cores?.a, '--s-lado-b': cores?.b } as CSSProperties}>
-            <MapaDuelo
+            <MapaDueloSvg
               duelo={dados.duelo}
               lados={{ a: { nome: dados.a.nome, cor: cores?.a ?? EMPATE }, b: { nome: dados.b.nome, cor: cores?.b ?? EMPATE } }}
-              interativo={false}
               className="home-duelo__mapa"
               rotulo={`Mapa das cidades: um círculo por cidade na cor de ${dados.a.nome} onde ele tem mais torcedores, na cor de ${dados.b.nome} onde ele tem mais, cinza no empate.`}
             />

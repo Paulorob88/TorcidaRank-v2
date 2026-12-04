@@ -19,9 +19,44 @@
   z-index: -1;
 }
 
-.home-hero__mapa .s-mapa {
+/* Mapa próprio do hero (SVG + canvas, sem tiles): o link cobre o hero inteiro, atrás do texto e do painel. */
+.hero-mapa {
   position: absolute;
   inset: 0;
+  display: block;
+  cursor: pointer;
+  background: var(--tr-bg);
+}
+
+.hero-mapa:focus-visible {
+  outline: 2px solid var(--tr-gold);
+  outline-offset: -6px;
+}
+
+.hero-mapa__svg,
+.hero-mapa__calor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-mapa__estados {
+  fill: rgba(16, 43, 69, 0.6);
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 0.5px;
+}
+
+.hero-mapa__contorno {
+  fill: none;
+  stroke: #ffc928;
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(255, 201, 40, 0.45));
+}
+
+.hero-mapa__calor {
+  opacity: 0.85;
 }
 
 /* Scrim: o Brasil ocupa ~85% da altura e o oeste passa sob o texto; o azul-noite a 86–90%
@@ -254,31 +289,11 @@
   }
 }
 
-/* Zoom do mapa (o scroll do mouse fica para a página): no vão, junto ao painel. */
-.home-hero__zoom {
-  position: absolute;
-  z-index: 3;
-  right: calc(400px + var(--s-4));
-  bottom: var(--s-6);
+/* Placar vazio no painel: o botão do Google ocupa a largura do cartão. */
+.home-times__acao {
   display: grid;
   gap: var(--s-2);
-}
-
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .home-hero__zoom {
-    right: calc(340px + var(--s-4));
-  }
-}
-
-.home-hero__zoom .s-botao-icone {
-  background: var(--s-vidro);
-  backdrop-filter: blur(10px);
-}
-
-@media (max-width: 1023px) {
-  .home-hero__zoom {
-    display: none;
-  }
+  width: 100%;
 }
 
 /* Ranking ao vivo */
@@ -350,6 +365,10 @@
 }
 
 .home-duelo__mapa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
   min-height: 360px;
   border-radius: var(--tr-r-xl);
   border: 1px solid var(--s-borda);
@@ -592,4 +611,28 @@
   .home-times {
     padding: 20px 16px;
   }
+}
+
+/* Time × Time da home em SVG (sem tiles) */
+.mapa-duelo-svg__svg {
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+}
+
+.mapa-duelo-svg__estados {
+  fill: rgba(16, 43, 69, 0.6);
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 0.5px;
+}
+
+.mapa-duelo-svg__contorno {
+  fill: none;
+  stroke: #8fa7c2;
+  stroke-width: 1px;
+  stroke-opacity: 0.6;
+}
+
+.mapa-duelo-svg circle {
+  cursor: default;
 }
