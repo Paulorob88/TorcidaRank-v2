@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { LinkInstagram } from '../../components/site/LinkInstagram'
 import { useAuth } from '../../auth/contexto'
 import { MapaCalor } from '../../components/mapa/MapaCalor'
 import { Monograma } from '../../components/site/Monograma'
@@ -84,6 +85,9 @@ export default function NoMapa() {
             Ver o ranking
           </Link>
         </div>
+        <p className="no-mapa__social">
+          <LinkInstagram texto="Siga @torcidarank no Instagram" />
+        </p>
       </div>
     </div>
   )

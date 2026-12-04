@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { EMAIL_CONTATO, SLOGAN } from '../../lib/site'
+import { LinkInstagram } from './LinkInstagram'
 
-/** Rodapé do site (ux-site §4.3). Sem redes sociais por decisão de 2026-12-03. */
+/** Rodapé do site (ux-site §4.3). Rede social: só o Instagram oficial (decisão de 2026-12-04). */
 export function Rodape() {
   return (
     <footer className="s-rodape">
@@ -10,6 +11,7 @@ export function Rodape() {
           <div className="s-rodape__marca">
             <img className="s-rodape__logo" src="/brand/logo-horizontal-600.png" alt="TorcidaRank" width={177} height={44} loading="lazy" decoding="async" />
             <p className="s-texto-2">{SLOGAN}</p>
+            <LinkInstagram />
           </div>
           <nav className="s-rodape__coluna" aria-label="Explorar">
             <h2 className="s-rodape__titulo">Explorar</h2>

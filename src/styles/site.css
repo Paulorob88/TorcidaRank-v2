@@ -1696,3 +1696,23 @@ button:disabled {
   width: auto;
   height: 44px;
 }
+
+/* Link do Instagram (rodapé e "Você está no mapa") */
+.s-link-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  justify-self: start;
+  min-height: 44px;
+  color: var(--tr-t2, inherit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.s-link-instagram:hover {
+  color: var(--tr-gold);
+}
+
+.no-mapa__social {
+  margin: 0;
+}
