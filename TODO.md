@@ -90,10 +90,15 @@
 
 ### Antes do lançamento
 
-- [ ] **Remover a base de teste** (10.000 torcedores em SP e RJ, `scripts/seed_dev.sql`, aplicada em 2026-12-04):
+- [ ] **Remover a base de teste** (10.030 torcedores: 10.000 em SP e RJ, `scripts/seed_dev.sql`, e 30 no exterior,
+      `scripts/seed_dev_exterior.sql`, aplicadas em 2026-12-04):
       `DELETE FROM public.user_profiles WHERE origem = 'seed_dev';` — o trigger desconta em cascata e zera os
-      `fan_count_*` desses perfis. Conferir depois: `SELECT sum(total_torcedores) FROM fan_count_municipio;` igual
-      ao número de perfis reais.
+      `fan_count_*` e o `fan_count_pais` desses perfis. Conferir depois: `SELECT sum(total_torcedores) FROM fan_count_municipio;`
+      igual ao número de perfis reais do Brasil, e `SELECT sum(total_torcedores) FROM fan_count_pais;` igual ao do exterior.
+- [ ] **Ativar o job `excluir-contas-abandonadas`** (pg_cron, diário 04:15 UTC, criado desativado em 2026-12-04): exclui contas
+      com cadastro incompleto há mais de 30 dias. Antes, conferir quantas sairiam:
+      `SELECT count(*) FROM auth.users u LEFT JOIN public.user_profiles up ON up.user_id = u.id WHERE u.created_at < now() - interval '30 days' AND (up.id IS NULL OR up.time_id IS NULL);`
+      Ativar: `SELECT cron.alter_job((SELECT jobid FROM cron.job WHERE jobname = 'excluir-contas-abandonadas'), active := true);`
 - [ ] **`DROP SCHEMA backup_2026_12_03 CASCADE`**: o backup da limpeza de 2026-12-04 guarda e-mails e hashes de
       senha de contas apagadas (`auth_users`, `auth_identities`, `user_profiles`). Não manter depois de
       validar a base de teste. Sem acesso para `anon`, `authenticated` e `public`.
