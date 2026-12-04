@@ -98,7 +98,7 @@ export async function rodarHeroAnimado(base, saida) {
       await pagina.waitForTimeout(600)
       await hero.screenshot({ path: join(saida, `hero-${uf.toLowerCase()}-1440.png`) })
     }
-    const axe = await new AxeBuilder({ page: pagina }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const axe = await new AxeBuilder({ page: pagina }).options({ preload: false }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     for (const v of axe.violations) if (v.impact === 'serious' || v.impact === 'critical') erros.push(`[axe ${v.impact}] ${v.id}: ${v.help}`)
     // Clique no vão entre o texto e o painel: visitante vai para /entrar.
     await pagina.mouse.click(860, 520)

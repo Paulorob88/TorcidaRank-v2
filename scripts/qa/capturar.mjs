@@ -134,15 +134,16 @@ for (const tela of TELAS) {
       .catch((e) => erros.push(`[goto] ${e.message}`))
     if (comMapa) {
       await pagina
-        .waitForFunction(() => document.querySelector('.maplibregl-canvas') !== null, null, { timeout: 20000 })
-        .catch(() => erros.push('[mapa] canvas do MapLibre não apareceu'))
+        // Com o banco vazio (lançamento), o Comparar mostra o estado vazio no lugar do mapa: os dois valem.
+        .waitForFunction(() => document.querySelector('.maplibregl-canvas, main .s-vazio') !== null, null, { timeout: 20000 })
+        .catch(() => erros.push('[mapa] nem o canvas do MapLibre nem o estado vazio apareceram'))
       await pagina.waitForTimeout(5000)
     } else {
       await pagina.waitForLoadState('networkidle').catch(() => {})
       await pagina.waitForTimeout(800)
     }
 
-    const axe = await new AxeBuilder({ page: pagina })
+    const axe = await new AxeBuilder({ page: pagina }).options({ preload: false }) // sem o fetch do CSS das fontes (bloqueado pela CSP)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .exclude('.maplibregl-canvas')
       .analyze()
