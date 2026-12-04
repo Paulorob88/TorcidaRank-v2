@@ -1,5 +1,5 @@
 // QA com CLIQUES REAIS (parte do qa:telas): navegação do topo, menu do avatar,
-// teclado, foto do Google e diálogo de exclusão, com a sessão de teste do
+// teclado, foto do Google, diálogo de exclusão e a saída "Não moro no Brasil", com a sessão de teste do
 // Playwright (nenhuma conta real; ver sessaoTeste.mjs).
 //
 // Cada passo clica uma vez e exige, nesse único clique, que a URL, o item ativo
@@ -34,9 +34,9 @@ async function novaPagina(navegador, tela, opcoes) {
   const erros = []
   pagina.on('pageerror', (e) => erros.push(`[pageerror] ${e.message}`))
   // O caminho de erro da exclusão é exercitado de propósito: a RPC recusa o token de teste (401).
-  // Esse erro (e o log "[perfil] excluir") é esperado; qualquer outra resposta >= 400 conta.
+  // Esse erro (e o log "[conta] excluir") é esperado; qualquer outra resposta >= 400 conta.
   pagina.on('console', (m) => {
-    if (m.type() !== 'error' || /GL Driver Message|GPU stall|\[perfil\] excluir|Failed to load resource/.test(m.text())) return
+    if (m.type() !== 'error' || /GL Driver Message|GPU stall|\[conta] excluir|Failed to load resource/.test(m.text())) return
     erros.push(`[console.error] ${m.text()}`)
   })
   pagina.on('response', (r) => {
@@ -198,6 +198,43 @@ export async function rodarCliques(base, saida) {
         return a && !a.querySelector('img') && a.textContent.trim() === 'S'
       }),
     ].filter(Boolean))
+    await contexto.close()
+  }
+
+  // 7) "Não moro no Brasil": etapa de endereço → aviso → Voltar → aviso → Excluir minha conta → confirmação → home.
+  for (const tela of [
+    { nome: '1440', viewport: { width: 1440, height: 900 }, mobile: false },
+    { nome: '390', viewport: { width: 390, height: 844 }, mobile: true },
+  ]) {
+    const { contexto, pagina, erros } = await novaPagina(navegador, tela, { semEndereco: true, exclusaoOk: true })
+    await pagina.goto(base + '/cadastro/endereco', { waitUntil: 'load' })
+    const falhas = []
+    falhas.push(await esperar(pagina, 'etapa de endereço não abriu', () => location.pathname === '/cadastro/endereco' && Boolean(document.querySelector('main h1'))))
+    falhas.push(await esperar(pagina, 'aviso de 30 dias ausente', () => document.body.textContent.includes('Complete seu cadastro em até 30 dias.')))
+    const link = pagina.getByRole('button', { name: 'Não moro no Brasil' })
+    await link.click()
+    const aviso = pagina.getByRole('dialog', { name: 'Por enquanto, só no Brasil' })
+    await aviso.waitFor({ timeout: PRAZO }).catch(() => falhas.push('aviso "Por enquanto, só no Brasil" não abriu'))
+    const texto = (await aviso.textContent().catch(() => '')) ?? ''
+    if (!texto.includes('O TorcidaRank ainda está disponível apenas para torcedores que moram no Brasil.')) falhas.push('texto do aviso diferente')
+    await pagina.screenshot({ path: join(saida, `nao-moro-no-brasil-aviso-${tela.nome}.png`) })
+    await aviso.getByRole('button', { name: 'Voltar' }).click()
+    falhas.push(await esperar(pagina, '"Voltar" não fechou o aviso', () => !document.querySelector('dialog[open]')))
+    falhas.push(await esperar(pagina, 'o foco não voltou para a página', () => location.pathname === '/cadastro/endereco'))
+    await link.click()
+    await aviso.getByRole('button', { name: 'Excluir minha conta' }).click()
+    const confirmacao = pagina.getByRole('dialog', { name: 'Excluir minha conta' })
+    await confirmacao.waitFor({ timeout: PRAZO }).catch(() => falhas.push('confirmação da exclusão não abriu'))
+    const definitivo = confirmacao.getByRole('button', { name: 'Excluir conta definitivamente' })
+    if (!(await definitivo.isDisabled().catch(() => false))) falhas.push('excluir habilitado sem digitar EXCLUIR')
+    await confirmacao.getByLabel('Para confirmar, digite EXCLUIR').fill('EXCLUIR')
+    await pagina.screenshot({ path: join(saida, `nao-moro-no-brasil-confirmar-${tela.nome}.png`) })
+    await definitivo.click()
+    falhas.push(await esperar(pagina, 'depois de excluir não voltou à home', () => location.pathname === '/'))
+    falhas.push(await esperar(pagina, 'aviso "Sua conta foi excluída." ausente', () => document.body.textContent.includes('Sua conta foi excluída.')))
+    await pagina.screenshot({ path: join(saida, `nao-moro-no-brasil-excluida-${tela.nome}.png`) })
+    passo(tela.nome, 'Não moro no Brasil → aviso → Voltar → Excluir minha conta → home', falhas.filter(Boolean))
+    passo(tela.nome, 'Não moro no Brasil: sem erro de console', erros)
     await contexto.close()
   }
 

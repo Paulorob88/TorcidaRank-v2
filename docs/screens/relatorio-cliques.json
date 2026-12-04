@@ -93,5 +93,25 @@
     "tela": "1440",
     "passo": "foto com falha → inicial no avatar",
     "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "Não moro no Brasil → aviso → Voltar → Excluir minha conta → home",
+    "erros": []
+  },
+  {
+    "tela": "1440",
+    "passo": "Não moro no Brasil: sem erro de console",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "Não moro no Brasil → aviso → Voltar → Excluir minha conta → home",
+    "erros": []
+  },
+  {
+    "tela": "390",
+    "passo": "Não moro no Brasil: sem erro de console",
+    "erros": []
   }
 ]

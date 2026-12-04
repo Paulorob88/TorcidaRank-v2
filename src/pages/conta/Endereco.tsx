@@ -3,10 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { useAuth } from '../../auth/contexto'
 import { ROTA_ETAPA } from '../../auth/rotas'
+import { AvisoPrazoCadastro } from '../../components/conta/AvisoPrazoCadastro'
 import { CampoCepConta } from '../../components/conta/CampoCepConta'
 import { CampoTexto, ErroFormulario } from '../../components/conta/CampoTexto'
 import { GrupoSexo } from '../../components/conta/GrupoSexo'
+import { DialogoExcluirConta } from '../../components/conta/DialogoExcluirConta'
 import { LayoutConta, Stepper } from '../../components/conta/LayoutConta'
+import { Dialogo } from '../../components/site/Dialogo'
 import { useSeo } from '../../lib/seo'
 import type { Sexo } from '../../lib/sexo'
 import {
@@ -36,6 +39,8 @@ export default function Endereco() {
   const [hoje] = useState(() => dataIsoLocal(new Date()))
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  /** Saída de quem não mora no Brasil: aviso → (opcional) exclusão da conta. */
+  const [saida, setSaida] = useState<'aviso' | 'excluir' | null>(null)
 
   const cpfDigitos = apenasDigitos(cpf)
   const erroCpf =
@@ -82,8 +87,14 @@ export default function Endereco() {
             estatísticas agregadas.
           </p>
         </header>
+        <AvisoPrazoCadastro />
 
         <CampoCepConta endereco={endereco} onEndereco={setEndereco} />
+        <p className="conta-fora">
+          <button type="button" className="conta-link" onClick={() => setSaida('aviso')}>
+            Não moro no Brasil
+          </button>
+        </p>
         <CampoTexto
           rotulo="CPF"
           icone="badge"
@@ -128,6 +139,25 @@ export default function Endereco() {
           </button>
         </p>
       </form>
+      {saida === 'aviso' && (
+        <Dialogo titulo="Por enquanto, só no Brasil" onFechar={() => setSaida(null)}>
+          <div className="s-dialogo__form">
+            <p className="s-texto-2">
+              O TorcidaRank ainda está disponível apenas para torcedores que moram no Brasil. Se quiser, você pode excluir agora a conta criada com o Google, e nenhum
+              dado seu fica guardado.
+            </p>
+            <div className="s-dialogo__acoes">
+              <button type="button" className="s-botao s-botao--fantasma" onClick={() => setSaida(null)}>
+                Voltar
+              </button>
+              <button type="button" className="s-botao s-botao--perigo" onClick={() => setSaida('excluir')}>
+                Excluir minha conta
+              </button>
+            </div>
+          </div>
+        </Dialogo>
+      )}
+      {saida === 'excluir' && <DialogoExcluirConta onFechar={() => setSaida(null)} />}
     </LayoutConta>
   )
 }

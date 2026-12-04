@@ -20,6 +20,7 @@ export default function Privacidade() {
           servem, com quem são compartilhados e como você pode excluí-los, nos termos da Lei Geral de Proteção de Dados
           (Lei 13.709/2018 — LGPD).
         </p>
+        <p>No momento, o cadastro é exclusivo para residentes no Brasil.</p>
 
         <h2>1. Dados que coletamos</h2>
         <ul>

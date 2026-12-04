@@ -1299,6 +1299,12 @@ button:disabled {
   padding: clamp(20px, 3vw, 32px);
 }
 
+/* Conteúdo de diálogo com campos: blocos em coluna. */
+.s-dialogo__form {
+  display: grid;
+  gap: var(--s-4);
+}
+
 .s-dialogo__acoes {
   display: flex;
   flex-wrap: wrap;

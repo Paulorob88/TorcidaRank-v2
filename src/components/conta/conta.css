@@ -409,3 +409,19 @@
     height: 72px;
   }
 }
+
+/* Aviso discreto do prazo de 30 dias nas etapas do cadastro. */
+.conta-prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tr-t2);
+  font-size: 13px;
+}
+
+/* "Não moro no Brasil": link logo abaixo do CEP. */
+.conta-fora {
+  margin: calc(var(--s-2) * -1) 0 0;
+  font-size: 14px;
+}

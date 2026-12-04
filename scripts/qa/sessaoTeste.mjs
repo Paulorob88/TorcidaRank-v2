@@ -53,7 +53,13 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const EXPIRA = Math.floor(Date.now() / 1000) + 6 * 3600
 const TOKEN_TESTE = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: USUARIO_TESTE.id, email: USUARIO_TESTE.email, role: 'authenticated', exp: EXPIRA })}.teste`
 
-export async function ligarSessaoDeTeste(contexto, { fotoFalha = false } = {}) {
+/**
+ * Opções: fotoFalha (a foto do Google não carrega); semEndereco (conta recém-criada,
+ * sem linha em user_profiles: cai na etapa de endereço); exclusaoOk (a RPC
+ * delete_own_account responde sucesso, para percorrer o fluxo até o fim sem
+ * excluir nada: a conta de teste não existe no Auth).
+ */
+export async function ligarSessaoDeTeste(contexto, { fotoFalha = false, semEndereco = false, exclusaoOk = false } = {}) {
   await contexto.route(FOTO_TESTE, async (rota) => {
     const referer = rota.request().headers().referer
     if (referer) REFERERS_DA_FOTO.push(referer)
@@ -68,7 +74,8 @@ export async function ligarSessaoDeTeste(contexto, { fotoFalha = false } = {}) {
     const url = req.url()
     if (url.includes('/auth/v1/user')) return rota.fulfill({ json: USUARIO_TESTE })
     if (url.includes('/auth/v1/')) return rota.fulfill({ status: 204, body: '' })
-    if (url.includes('/rest/v1/user_profiles') && req.method() === 'GET') return rota.fulfill({ json: PERFIL_TESTE })
+    if (url.includes('/rest/v1/user_profiles') && req.method() === 'GET') return rota.fulfill({ json: semEndereco ? [] : PERFIL_TESTE })
+    if (exclusaoOk && url.includes('/rest/v1/rpc/delete_own_account')) return rota.fulfill({ status: 204, body: '' })
     const cabecalhos = { ...req.headers(), authorization: `Bearer ${CHAVE_PUBLICA}` }
     return rota.continue({ headers: cabecalhos })
   })

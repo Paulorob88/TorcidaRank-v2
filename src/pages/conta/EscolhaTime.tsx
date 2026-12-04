@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/contexto'
+import { AvisoPrazoCadastro } from '../../components/conta/AvisoPrazoCadastro'
 import { ErroFormulario } from '../../components/conta/CampoTexto'
 import { EscolhaDeTime } from '../../components/conta/EscolhaDeTime'
 import { LayoutConta, Stepper } from '../../components/conta/LayoutConta'
@@ -67,6 +68,7 @@ export default function EscolhaTime() {
           </h1>
           <p className="s-texto-2">Ele vai somar no seu bairro, na sua cidade e no seu estado.</p>
         </header>
+        <AvisoPrazoCadastro />
 
         {selecionado && (
           <div className="conta-times__confirmar s-cartao" role="region" aria-label="Confirmação do time">
